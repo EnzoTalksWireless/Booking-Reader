@@ -307,3 +307,86 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .invoice-lines-table.hide-company-column th.invoice-company-heading,
 .invoice-lines-table.hide-company-column td.invoice-company-cell,
 .invoice-lines-table.hide-company-column colgroup col:first-child{display:none}
+
+
+/* Responsive viewport and touch controls: mobile portrait + mobile landscape. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+.app-shell,.workspace,.main-container{min-width:0;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+@supports(height:100dvh){
+  .app-shell{min-height:100dvh}
+}
+@media(max-width:760px){
+  html,body{overscroll-behavior-x:none}
+  .app-shell{width:100%;overflow-x:clip}
+  .workspace{width:100%;min-width:0;min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px)}
+  .main-container,.topbar-inner{width:100%;max-width:100%;min-width:0}
+  .main-container{padding-left:clamp(10px,3.5vw,16px);padding-right:clamp(10px,3.5vw,16px);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .topbar-inner{padding-left:clamp(10px,3.5vw,16px);padding-right:clamp(10px,3.5vw,16px)}
+  .surface,.invoice-card,.invoice-filter-panel,.inspector-toolbar{min-width:0;max-width:100%}
+  .grid-kpis,.grid-2,.dashboard-lower,.quick-grid{min-width:0}
+  .grid-kpis>.surface{min-width:0}
+  .page-title,.page-desc,.brand-title,.invoice-topline h3{overflow-wrap:anywhere}
+  .header-actions,.status-group,.invoice-filter-actions,.invoice-sort-control{min-width:0;max-width:100%}
+  input,select,textarea{min-width:0;max-width:100%}
+  .mobile-nav-toggle{
+    right:max(12px,env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    min-width:44px;min-height:44px;padding:10px 13px;
+    font-size:.76rem;gap:7px
+  }
+  .mobile-nav-toggle .lucide{width:17px;height:17px}
+  .sidebar.mobile-nav-open .nav-strip{
+    left:max(10px,env(safe-area-inset-left));
+    right:max(10px,env(safe-area-inset-right));
+    bottom:calc(66px + env(safe-area-inset-bottom));
+    max-height:min(65dvh,420px)
+  }
+  #tab-bookings .invoice-navigation{
+    left:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+    width:calc(100% - 84px);max-width:560px;
+    padding:7px;gap:6px
+  }
+  #tab-bookings .invoice-navigation button{min-height:40px;padding:8px 6px;font-size:.72rem}
+  #tab-bookings .invoice-position{min-width:42px;font-size:.72rem}
+  #tab-bookings .invoice-list{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+  .invoice-reset-columns{min-height:36px}
+  .table-wrap,.invoice-lines-wrap{max-width:100%;overscroll-behavior-x:contain}
+}
+
+/* Keep the desktop-style layout in phone landscape, but compact its floating controls. */
+@media(orientation:landscape) and (max-height:600px) and (pointer:coarse){
+  html,body{overflow-x:clip}
+  .app-shell{min-height:100dvh}
+  .sidebar{max-height:100dvh}
+  .main-container{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .mobile-nav-toggle{
+    right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(8px + env(safe-area-inset-bottom));
+    min-width:38px;min-height:38px;padding:8px 10px;
+    font-size:.68rem;gap:6px
+  }
+  .mobile-nav-toggle .lucide{width:15px;height:15px}
+  #tab-bookings .invoice-navigation{
+    left:50%;bottom:calc(8px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    width:min(430px,calc(100vw - 92px));
+    padding:5px 7px;gap:6px
+  }
+  #tab-bookings .invoice-navigation button{min-width:0;min-height:34px;padding:6px 8px;font-size:.68rem}
+  #tab-bookings .invoice-position{min-width:38px;font-size:.68rem}
+  #tab-bookings .invoice-list{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+  .company-filter-floating{right:10px;bottom:calc(8px + env(safe-area-inset-bottom));min-width:0;max-width:230px}
+  .company-filter-floating>summary{padding:8px 11px;font-size:.68rem;gap:7px}
+  .company-filter-floating .company-filter-list{width:min(250px,calc(100vw - 24px));max-height:42dvh}
+}
+
+/* Small-screen safeguards for narrow phones and split-screen windows. */
+@media(max-width:360px){
+  .main-container{padding-left:9px;padding-right:9px}
+  .invoice-card{padding:11px}
+  .invoice-meta-grid{gap:9px}
+  .invoice-navigation{gap:4px}
+  .invoice-navigation button{font-size:.68rem}
+  .mobile-nav-toggle{right:10px;padding:9px 11px}
+}
