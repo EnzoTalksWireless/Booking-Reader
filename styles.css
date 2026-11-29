@@ -290,3 +290,14 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
   .company-filter-floating .company-filter-summary{color:var(--primary)}
   .company-filter-floating .company-filter-list{position:static;width:auto;max-height:none;overflow:visible}
 }
+
+
+/* Drag handles and persistent sizing for Browse Booking invoice columns. */
+.invoice-lines-table th{position:relative;user-select:none}
+.invoice-column-resizer{position:absolute;top:0;right:-3px;z-index:3;width:8px;height:100%;cursor:col-resize;touch-action:none}
+.invoice-column-resizer:after{content:"";position:absolute;top:20%;bottom:20%;left:3px;width:2px;border-radius:2px;background:var(--border-strong);opacity:.55}
+.invoice-column-resizer:hover:after,.invoice-column-resizing .invoice-column-resizer:after{background:var(--primary);opacity:1}
+.invoice-column-resizing{cursor:col-resize!important;user-select:none!important}
+.invoice-column-resizing *{cursor:col-resize!important;user-select:none!important}
+.invoice-reset-columns{white-space:nowrap;padding:7px 10px;font-size:.72rem}
+@media(max-width:760px){.invoice-reset-columns{font-size:.68rem;padding:7px 8px}}
