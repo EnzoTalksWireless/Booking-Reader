@@ -495,6 +495,97 @@
         });
     }
 
+    // Invoice column widths are stored locally until the user resets them or clears browser site data.
+    const INVOICE_COLUMN_WIDTHS_KEY = "omf_invoice_column_widths_v1";
+    const DEFAULT_INVOICE_COLUMN_WIDTHS = [18, 27, 11, 11, 15, 18];
+
+    function getInvoiceColumnWidths() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(INVOICE_COLUMN_WIDTHS_KEY) || "null");
+        if (Array.isArray(saved) && saved.length === 6) {
+          return saved.map((value, index) => {
+            const width = Number(value);
+            return Number.isFinite(width) ? Math.max(7, Math.min(60, width)) : DEFAULT_INVOICE_COLUMN_WIDTHS[index];
+          });
+        }
+      } catch (error) {
+        console.warn("Could not read invoice column widths:", error);
+      }
+      return [...DEFAULT_INVOICE_COLUMN_WIDTHS];
+    }
+
+    function saveInvoiceColumnWidths(widths) {
+      try { localStorage.setItem(INVOICE_COLUMN_WIDTHS_KEY, JSON.stringify(widths)); }
+      catch (error) { console.warn("Could not save invoice column widths:", error); }
+    }
+
+    function resetInvoiceColumnWidths() {
+      try { localStorage.removeItem(INVOICE_COLUMN_WIDTHS_KEY); }
+      catch (error) { console.warn("Could not reset invoice column widths:", error); }
+      const table = document.querySelector(".invoice-lines-table");
+      if (table) initializeInvoiceColumnResizing(table);
+      showToast("Invoice column widths restored to defaults.");
+    }
+
+    function initializeInvoiceColumnResizing(table) {
+      if (!table) return;
+      const headers = Array.from(table.querySelectorAll("thead th"));
+      if (headers.length !== 6) return;
+      let colgroup = table.querySelector("colgroup");
+      if (!colgroup) {
+        colgroup = document.createElement("colgroup");
+        headers.forEach(() => colgroup.appendChild(document.createElement("col")));
+        table.insertBefore(colgroup, table.firstChild);
+      }
+      const cols = Array.from(colgroup.children);
+      const widths = getInvoiceColumnWidths();
+      const applyWidths = values => {
+        values.forEach((width, index) => {
+          cols[index].style.width = width + "%";
+          headers[index].style.width = width + "%";
+        });
+      };
+      applyWidths(widths);
+      headers.forEach((th, index) => {
+        if (th.querySelector(".invoice-column-resizer")) return;
+        const handle = document.createElement("span");
+        handle.className = "invoice-column-resizer";
+        handle.setAttribute("role", "separator");
+        handle.setAttribute("aria-orientation", "vertical");
+        handle.setAttribute("aria-label", "Resize " + th.textContent.trim() + " column");
+        handle.title = "Drag to resize column";
+        th.appendChild(handle);
+        handle.addEventListener("pointerdown", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const startX = event.clientX;
+          const startWidths = getInvoiceColumnWidths();
+          const tableWidth = table.getBoundingClientRect().width;
+          const startPixels = startWidths.map(width => tableWidth * width / 100);
+          const move = moveEvent => {
+            const delta = moveEvent.clientX - startX;
+            const nextPixels = [...startPixels];
+            const minWidth = 64;
+            nextPixels[index] = Math.max(minWidth, startPixels[index] + delta);
+            const total = nextPixels.reduce((sum, value) => sum + value, 0);
+            const nextWidths = nextPixels.map(value => value / total * 100);
+            applyWidths(nextWidths);
+            saveInvoiceColumnWidths(nextWidths);
+          };
+          const stop = () => {
+            document.removeEventListener("pointermove", move);
+            document.removeEventListener("pointerup", stop);
+            document.removeEventListener("pointercancel", stop);
+            document.body.classList.remove("invoice-column-resizing");
+          };
+          document.body.classList.add("invoice-column-resizing");
+          document.addEventListener("pointermove", move);
+          document.addEventListener("pointerup", stop);
+          document.addEventListener("pointercancel", stop);
+        });
+      });
+    }
+
     function renderBookingsTable(custMap, prodMap, direction = 0) {
       const filtered = getFilteredInvoiceBookings();
       const host = document.getElementById("invoice-list");
@@ -542,6 +633,7 @@
             <div class="invoice-meta-grid">
               <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
               <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
+              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || "-"}</strong></div>
               <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
@@ -552,6 +644,7 @@
             </table></div>
             <div class="invoice-footer"><div class="invoice-bonus-summary">${bonusCount ? `<span class="bonus-pill">${bonusCount} bonus units</span>` : '<span class="text-muted">No bonus items in displayed lines</span>'}</div><div class="invoice-total"><small>${bonusOnly ? "BONUS ITEMS VIEW" : "INVOICE TOTAL"}</small><strong>${bonusOnly ? `${bonusCount} free units` : `PKR ${Number(booking.booking_total ?? filteredTotal).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`}</strong></div></div>
           </article>`;
+        initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
       }
 
@@ -1161,6 +1254,7 @@
     document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
+    document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
     document.getElementById("company-filter-list").addEventListener("change", () => {
       updateCompanyFilterSummary();
       currentInvoiceIndex = 0; lastInvoiceKey = "";
