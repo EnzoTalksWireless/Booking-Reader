@@ -495,32 +495,99 @@
         });
     }
 
+    // Invoice column widths are stored locally until the user resets them or clears browser site data.
     const INVOICE_COLUMN_WIDTHS_KEY = "omf_invoice_column_widths_v1";
-    const INVOICE_DEFAULT_WIDTHS = [18, 27, 11, 11, 15, 18];
-    function getSavedInvoiceColumnWidths() {
-      try { const v = JSON.parse(localStorage.getItem(INVOICE_COLUMN_WIDTHS_KEY) || "null"); return Array.isArray(v) && v.length === 6 && v.every(n => Number.isFinite(n) && n >= 60) ? v : null; } catch (e) { return null; }
+    const DEFAULT_INVOICE_COLUMN_WIDTHS = [18, 27, 11, 11, 15, 18];
+
+    function getInvoiceColumnWidths() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(INVOICE_COLUMN_WIDTHS_KEY) || "null");
+        if (Array.isArray(saved) && saved.length === 6) {
+          return saved.map((value, index) => {
+            const width = Number(value);
+            return Number.isFinite(width) ? Math.max(7, Math.min(60, width)) : DEFAULT_INVOICE_COLUMN_WIDTHS[index];
+          });
+        }
+      } catch (error) {
+        console.warn("Could not read invoice column widths:", error);
+      }
+      return [...DEFAULT_INVOICE_COLUMN_WIDTHS];
     }
-    function applyInvoiceColumnWidths() {
-      const table = document.querySelector("#invoice-list .invoice-lines-table"); if (!table) return;
-      const wrap = table.closest(".invoice-lines-wrap"), saved = getSavedInvoiceColumnWidths();
-      const available = Math.max(600, wrap.clientWidth || 900), widths = saved || INVOICE_DEFAULT_WIDTHS.map(p => Math.round(available * p / 100));
-      table.style.width = saved ? Math.max(available, widths.reduce((a,b) => a+b,0)) + "px" : "100%";
-      let group = table.querySelector("colgroup"); if (!group) { group = document.createElement("colgroup"); table.insertBefore(group, table.firstChild); }
-      group.innerHTML = widths.map(w => "<col style=\"width:" + w + "px\">").join("");
-      table.querySelectorAll("thead th").forEach((th, index) => {
+
+    function saveInvoiceColumnWidths(widths) {
+      try { localStorage.setItem(INVOICE_COLUMN_WIDTHS_KEY, JSON.stringify(widths)); }
+      catch (error) { console.warn("Could not save invoice column widths:", error); }
+    }
+
+    function resetInvoiceColumnWidths() {
+      try { localStorage.removeItem(INVOICE_COLUMN_WIDTHS_KEY); }
+      catch (error) { console.warn("Could not reset invoice column widths:", error); }
+      const table = document.querySelector(".invoice-lines-table");
+      if (table) initializeInvoiceColumnResizing(table);
+      showToast("Invoice column widths restored to defaults.");
+    }
+
+    function initializeInvoiceColumnResizing(table) {
+      if (!table) return;
+      const headers = Array.from(table.querySelectorAll("thead th"));
+      if (headers.length !== 6) return;
+      let colgroup = table.querySelector("colgroup");
+      if (!colgroup) {
+        colgroup = document.createElement("colgroup");
+        headers.forEach(() => colgroup.appendChild(document.createElement("col")));
+        table.insertBefore(colgroup, table.firstChild);
+      }
+      const cols = Array.from(colgroup.children);
+      const widths = getInvoiceColumnWidths();
+      const applyWidths = values => {
+        values.forEach((width, index) => {
+          cols[index].style.width = width + "%";
+          headers[index].style.width = width + "%";
+        });
+      };
+      applyWidths(widths);
+      headers.forEach((th, index) => {
         if (th.querySelector(".invoice-column-resizer")) return;
-        const handle = document.createElement("span"); handle.className = "invoice-column-resizer"; handle.title = "Drag to resize column";
-        handle.setAttribute("role","separator"); handle.setAttribute("aria-orientation","vertical"); handle.setAttribute("aria-label","Resize " + th.textContent.trim() + " column"); th.appendChild(handle);
+        const handle = document.createElement("span");
+        handle.className = "invoice-column-resizer";
+        handle.setAttribute("role", "separator");
+        handle.setAttribute("aria-orientation", "vertical");
+        handle.setAttribute("aria-label", "Resize " + th.textContent.trim() + " column");
+        handle.title = "Drag to resize column";
+        th.appendChild(handle);
         handle.addEventListener("pointerdown", event => {
-          event.preventDefault(); event.stopPropagation(); const startX = event.clientX, startWidth = th.getBoundingClientRect().width;
-          const initial = Array.from(group.children).map(col => col.getBoundingClientRect().width);
-          const move = e => { const next = initial.slice(); next[index] = Math.max(60, Math.round(startWidth + e.clientX - startX)); table.style.width = Math.max(wrap.clientWidth, next.reduce((a,b)=>a+b,0)) + "px"; Array.from(group.children).forEach((col,i)=>col.style.width=next[i]+"px"); };
-          const finish = () => { window.removeEventListener("pointermove",move); const values=Array.from(group.children).map(col=>Math.round(col.getBoundingClientRect().width)); try { localStorage.setItem(INVOICE_COLUMN_WIDTHS_KEY,JSON.stringify(values)); } catch(e) {} };
-          window.addEventListener("pointermove",move); window.addEventListener("pointerup",finish,{once:true});
+          event.preventDefault();
+          event.stopPropagation();
+          const startX = event.clientX;
+          const startWidths = getInvoiceColumnWidths();
+          const tableWidth = table.getBoundingClientRect().width;
+          const startPixels = startWidths.map(width => tableWidth * width / 100);
+          const move = moveEvent => {
+            const delta = moveEvent.clientX - startX;
+            const nextPixels = [...startPixels];
+            const neighbor = index < nextPixels.length - 1 ? index + 1 : index - 1;
+            const minWidth = 64;
+            const boundedDelta = Math.max(minWidth - startPixels[index], Math.min(startPixels[neighbor] - minWidth, delta));
+            nextPixels[index] = startPixels[index] + boundedDelta;
+            nextPixels[neighbor] = startPixels[neighbor] - boundedDelta;
+            const nextWidths = nextPixels.map(value => value / tableWidth * 100);
+            applyWidths(nextWidths);
+            saveInvoiceColumnWidths(nextWidths);
+          };
+          const stop = () => {
+            document.removeEventListener("pointermove", move);
+            document.removeEventListener("pointerup", stop);
+            document.removeEventListener("pointercancel", stop);
+            document.body.classList.remove("invoice-column-resizing");
+          };
+          document.body.classList.add("invoice-column-resizing");
+          document.addEventListener("pointermove", move);
+          document.addEventListener("pointerup", stop);
+          document.addEventListener("pointercancel", stop);
         });
       });
     }
-    function resetInvoiceColumnWidths() { try { localStorage.removeItem(INVOICE_COLUMN_WIDTHS_KEY); } catch(e) {} applyInvoiceColumnWidths(); showToast("Invoice column widths reset to default."); }
+
     function renderBookingsTable(custMap, prodMap, direction = 0) {
       const filtered = getFilteredInvoiceBookings();
       const host = document.getElementById("invoice-list");
@@ -550,6 +617,7 @@
         const customer = custMap.get(booking.customer_code);
         const selectedCompanies = getSelectedCompanies();
         const bonusOnly = document.getElementById("filter-bonus-only").checked;
+        const hideCompanyColumn = selectedCompanies.length > 0;
         const rows = getInvoiceLineRows(booking, prodMap, {companies:selectedCompanies, bonusOnly});
         const lineRows = rows.length ? rows.map(row => `
           <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}">
@@ -559,7 +627,7 @@
             <td class="numeric-cell">${(row.bonusQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-pill">FREE</span>' : Number(row.unitPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-amount">PKR 0.00</span>' : Number(row.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
-          </tr>`).join("") : '<tr><td colspan="6" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
+          </tr>`).join("") : '<tr><td colspan="${hideCompanyColumn ? 5 : 6}" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
         const filteredTotal = rows.filter(r=>r.type==="sale").reduce((sum,r)=>sum+r.total,0);
         const bonusCount = rows.reduce((sum,r)=>sum+(Number(r.bonusQty)||0),0);
         host.innerHTML = `
@@ -568,17 +636,18 @@
             <div class="invoice-meta-grid">
               <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
               <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
+              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
               <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
             </div>
-            <div class="invoice-table-tools"><span>Drag a column edge to resize</span><button class="btn-secondary invoice-reset-columns" type="button">Reset column widths</button></div>
-            <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table">
+            <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
               <thead><tr><th class="invoice-company-heading">Company</th><th>Item description</th><th class="numeric-cell invoice-quantity-start">Sales Qty</th><th class="numeric-cell">Bonus Qty</th><th class="numeric-cell">Unit price</th><th class="numeric-cell">Amount</th></tr></thead>
               <tbody>${lineRows}</tbody>
             </table></div>
             <div class="invoice-footer"><div class="invoice-bonus-summary">${bonusCount ? `<span class="bonus-pill">${bonusCount} bonus units</span>` : '<span class="text-muted">No bonus items in displayed lines</span>'}</div><div class="invoice-total"><small>${bonusOnly ? "BONUS ITEMS VIEW" : "INVOICE TOTAL"}</small><strong>${bonusOnly ? `${bonusCount} free units` : `PKR ${Number(booking.booking_total ?? filteredTotal).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`}</strong></div></div>
           </article>`;
+        initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
         applyInvoiceColumnWidths();
         document.querySelector(".invoice-reset-columns")?.addEventListener("click", resetInvoiceColumnWidths);
@@ -1190,6 +1259,7 @@
     document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
+    document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
     document.getElementById("company-filter-list").addEventListener("change", () => {
       updateCompanyFilterSummary();
       currentInvoiceIndex = 0; lastInvoiceKey = "";
