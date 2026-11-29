@@ -565,10 +565,14 @@
           const move = moveEvent => {
             const delta = moveEvent.clientX - startX;
             const nextPixels = [...startPixels];
+            const neighbor = index < nextPixels.length - 1 ? index + 1 : index - 1;
+            const direction = neighbor > index ? 1 : -1;
+            const adjustedDelta = direction * delta;
             const minWidth = 64;
-            nextPixels[index] = Math.max(minWidth, startPixels[index] + delta);
-            const total = nextPixels.reduce((sum, value) => sum + value, 0);
-            const nextWidths = nextPixels.map(value => value / total * 100);
+            const boundedDelta = Math.max(minWidth - startPixels[index], Math.min(startPixels[neighbor] - minWidth, adjustedDelta));
+            nextPixels[index] = startPixels[index] + boundedDelta;
+            nextPixels[neighbor] = startPixels[neighbor] - boundedDelta;
+            const nextWidths = nextPixels.map(value => value / tableWidth * 100);
             applyWidths(nextWidths);
             saveInvoiceColumnWidths(nextWidths);
           };
@@ -633,7 +637,7 @@
             <div class="invoice-meta-grid">
               <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
               <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
-              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || "-"}</strong></div>
+              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
               <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
