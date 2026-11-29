@@ -617,6 +617,7 @@
         const customer = custMap.get(booking.customer_code);
         const selectedCompanies = getSelectedCompanies();
         const bonusOnly = document.getElementById("filter-bonus-only").checked;
+        const hideCompanyColumn = selectedCompanies.length > 0;
         const rows = getInvoiceLineRows(booking, prodMap, {companies:selectedCompanies, bonusOnly});
         const lineRows = rows.length ? rows.map(row => `
           <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}">
@@ -626,7 +627,7 @@
             <td class="numeric-cell">${(row.bonusQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-pill">FREE</span>' : Number(row.unitPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-amount">PKR 0.00</span>' : Number(row.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
-          </tr>`).join("") : '<tr><td colspan="6" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
+          </tr>`).join("") : '<tr><td colspan="${hideCompanyColumn ? 5 : 6}" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
         const filteredTotal = rows.filter(r=>r.type==="sale").reduce((sum,r)=>sum+r.total,0);
         const bonusCount = rows.reduce((sum,r)=>sum+(Number(r.bonusQty)||0),0);
         host.innerHTML = `
@@ -640,7 +641,7 @@
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
             </div>
-            <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table">
+            <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
               <thead><tr><th class="invoice-company-heading">Company</th><th>Item description</th><th class="numeric-cell invoice-quantity-start">Sales Qty</th><th class="numeric-cell">Bonus Qty</th><th class="numeric-cell">Unit price</th><th class="numeric-cell">Amount</th></tr></thead>
               <tbody>${lineRows}</tbody>
             </table></div>
