@@ -649,6 +649,8 @@
           </article>`;
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
+        applyInvoiceColumnWidths();
+        document.querySelector(".invoice-reset-columns")?.addEventListener("click", resetInvoiceColumnWidths);
       }
 
 
