@@ -301,3 +301,9 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .invoice-column-resizing *{cursor:col-resize!important;user-select:none!important}
 .invoice-reset-columns{white-space:nowrap;padding:7px 10px;font-size:.72rem}
 @media(max-width:760px){.invoice-reset-columns{font-size:.68rem;padding:7px 8px}}
+
+
+/* Hide the redundant company label whenever a company filter is active. */
+.invoice-lines-table.hide-company-column th.invoice-company-heading,
+.invoice-lines-table.hide-company-column td.invoice-company-cell,
+.invoice-lines-table.hide-company-column colgroup col:first-child{display:none}
