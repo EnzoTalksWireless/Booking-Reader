@@ -138,9 +138,13 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .invoice-lines-table th{position:static}
 .invoice-company-cell,.invoice-company-heading{min-width:150px;width:22%;font-weight:650;color:var(--text-secondary)}
 .invoice-product-cell{min-width:190px;width:28%}
-.invoice-quantity-start{border-left:2px solid var(--border-strong)!important;padding-left:16px!important}
-.invoice-lines-table thead .invoice-quantity-start{border-left:2px solid var(--border-strong)!important}
-.invoice-lines-table td{font-size:.76rem}
+.invoice-quantity-start{border-left:0!important;padding-left:10px!important}
+.invoice-lines-table th,.invoice-lines-table td{padding:7px 10px}
+.invoice-lines-table td{font-size:.74rem;line-height:1.3}
+.invoice-lines-table th{font-size:.66rem}
+.invoice-item-code{margin-top:1px;line-height:1.2}
+.invoice-company-cell,.invoice-company-heading{width:20%;min-width:130px}
+.invoice-product-cell{width:30%;min-width:170px}
 .invoice-item-name{display:block;font-weight:700;color:var(--text-primary)}
 .invoice-item-code{display:block;color:var(--text-muted);font-size:.67rem;margin-top:3px}
 .invoice-lines-table .numeric-cell{text-align:right;white-space:nowrap}
