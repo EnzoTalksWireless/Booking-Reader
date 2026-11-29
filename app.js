@@ -566,10 +566,8 @@
             const delta = moveEvent.clientX - startX;
             const nextPixels = [...startPixels];
             const neighbor = index < nextPixels.length - 1 ? index + 1 : index - 1;
-            const direction = neighbor > index ? 1 : -1;
-            const adjustedDelta = direction * delta;
             const minWidth = 64;
-            const boundedDelta = Math.max(minWidth - startPixels[index], Math.min(startPixels[neighbor] - minWidth, adjustedDelta));
+            const boundedDelta = Math.max(minWidth - startPixels[index], Math.min(startPixels[neighbor] - minWidth, delta));
             nextPixels[index] = startPixels[index] + boundedDelta;
             nextPixels[neighbor] = startPixels[neighbor] - boundedDelta;
             const nextWidths = nextPixels.map(value => value / tableWidth * 100);
