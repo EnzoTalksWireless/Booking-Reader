@@ -572,7 +572,7 @@
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
             </div>
-            <div class="invoice-table-tools"><span>Drag a column edge to resize</span><button class="btn-secondary invoice-reset-columns" type="button" onclick="resetInvoiceColumnWidths()">Reset column widths</button></div>
+            <div class="invoice-table-tools"><span>Drag a column edge to resize</span><button class="btn-secondary invoice-reset-columns" type="button">Reset column widths</button></div>
             <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table">
               <thead><tr><th class="invoice-company-heading">Company</th><th>Item description</th><th class="numeric-cell invoice-quantity-start">Sales Qty</th><th class="numeric-cell">Bonus Qty</th><th class="numeric-cell">Unit price</th><th class="numeric-cell">Amount</th></tr></thead>
               <tbody>${lineRows}</tbody>
@@ -581,6 +581,7 @@
           </article>`;
         lastInvoiceKey = String(booking.booking_number);
         applyInvoiceColumnWidths();
+        document.querySelector(".invoice-reset-columns")?.addEventListener("click", resetInvoiceColumnWidths);
       }
 
 
