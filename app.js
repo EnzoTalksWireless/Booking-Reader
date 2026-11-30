@@ -210,7 +210,15 @@
       const discounts = uniqueMerge(state.manualDiscountProducts, settings.manualDiscountProducts, String);
       const policies = uniqueMerge(state.bonusPolicies, settings.bonusPolicies);
       const preferenceEntries = Object.entries(settings.preferences);
-      const preferencesToAdd = preferenceEntries.filter(([key]) => SETTINGS_LOCAL_KEYS.includes(key) && localStorage.getItem(key) === null);
+      const preferencesToAdd = preferenceEntries.filter(([key, value]) => {
+        if (!SETTINGS_LOCAL_KEYS.includes(key)) return false;
+        const current = localStorage.getItem(key);
+        if (current === null) return true;
+        // The app initializes these defaults automatically; allow a non-default backup value to replace that generated default.
+        if (key === THEME_KEY && current === "light" && String(value) === "dark") return true;
+        if (key === "omf_sidebar_collapsed_v1" && current === "0" && String(value) === "1") return true;
+        return false;
+      });
       const ignoredPreferences = preferenceEntries.length - preferencesToAdd.length;
       return {
         narcotics, discounts, policies, preferencesToAdd,
@@ -251,7 +259,11 @@
         state.manualDiscountProducts = discounts;
         state.bonusPolicies = policies;
         preview.preferencesToAdd.forEach(([key, value]) => {
-          if (SETTINGS_LOCAL_KEYS.includes(key) && localStorage.getItem(key) === null) localStorage.setItem(key, String(value));
+          if (!SETTINGS_LOCAL_KEYS.includes(key)) return;
+          const current = localStorage.getItem(key);
+          const isGeneratedDefault = (key === THEME_KEY && current === "light" && String(value) === "dark") ||
+            (key === "omf_sidebar_collapsed_v1" && current === "0" && String(value) === "1");
+          if (current === null || isGeneratedDefault) localStorage.setItem(key, String(value));
         });
         pendingSettingsImport = null;
         document.getElementById("settings-import-file").value = "";
@@ -259,6 +271,9 @@
         document.getElementById("btn-import-settings").disabled = true;
         refreshAllUI();
         applyTheme(getSavedTheme());
+        if (typeof setDesktopSidebarCollapsed === "function") {
+          setDesktopSidebarCollapsed(localStorage.getItem("omf_sidebar_collapsed_v1") === "1");
+        }
         showToast("Settings imported and merged successfully.");
       } catch (error) {
         console.error("Settings import failed:", error);
