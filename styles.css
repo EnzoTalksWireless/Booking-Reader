@@ -408,3 +408,24 @@ img,svg,video,canvas{max-width:100%}
 .manual-discount-toggle{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:750;white-space:nowrap;color:var(--text-secondary)}
 .manual-discount-toggle input{width:17px;height:17px;accent-color:#d99a18}
 .invoice-manual-discount-row .invoice-product-cell{border-left:4px solid #d99a18!important}
+
+
+/* Mobile Browse Bookings: keep filter controls within the viewport. */
+@media(max-width:760px){
+  #tab-bookings .invoice-filter-panel{padding:13px 12px}
+  #tab-bookings .invoice-filter-heading{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  #tab-bookings .invoice-filter-heading>div:first-child{display:flex;justify-content:flex-start;gap:9px;flex-wrap:wrap}
+  #tab-bookings .invoice-filter-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%}
+  #tab-bookings .invoice-sort-control{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:8px;width:100%}
+  #tab-bookings .invoice-sort-control .invoice-reset-columns{grid-column:1/-1;width:100%;min-width:0}
+  #tab-bookings .invoice-sort-control label{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0}
+  #tab-bookings .invoice-sort-control label span{font-size:.72rem}
+  #tab-bookings .invoice-sort-control select{width:100%;min-width:0;max-width:100%;font-size:.78rem;padding:8px 7px}
+  #tab-bookings .bonus-only-control{align-self:flex-start}
+  #tab-bookings .invoice-source-meta{min-width:0}
+  #tab-bookings .invoice-source-file{min-width:0;max-width:100%}
+  #tab-bookings .invoice-source-file summary{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;font-size:.82rem;font-weight:750;color:var(--text-primary)}
+  #tab-bookings .invoice-source-file summary::-webkit-details-marker{display:none}
+  #tab-bookings .invoice-source-file summary:after{content:" · tap to expand";font-size:.68rem;font-weight:500;color:var(--text-muted)}
+  #tab-bookings .invoice-source-file>div{padding-top:5px;overflow-wrap:anywhere;font-size:.76rem;color:var(--text-secondary)}
+}
