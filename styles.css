@@ -390,3 +390,15 @@ img,svg,video,canvas{max-width:100%}
   .invoice-navigation button{font-size:.68rem}
   .mobile-nav-toggle{right:10px;padding:9px 11px}
 }
+
+
+/* Narcotics handling: persistent product marker + prominent restricted-order warnings. */
+.narcotics-toggle{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:750;white-space:nowrap;color:var(--text-secondary)}
+.narcotics-toggle input{width:17px;height:17px;accent-color:var(--danger)}
+.product-narcotics-row td{background:color-mix(in srgb,var(--danger) 7%,var(--bg-surface))}
+.invoice-narcotics-row td{background:color-mix(in srgb,var(--danger) 16%,var(--bg-surface))!important;border-top:1px solid color-mix(in srgb,var(--danger) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--danger) 45%,transparent)}
+.invoice-narcotics-row .invoice-item-name{color:var(--danger)}
+.narcotics-pill{display:inline-block;margin:3px 4px 0 0;padding:3px 7px;border-radius:5px;background:var(--danger);color:#fff;font-size:.6rem;font-weight:900;letter-spacing:.04em;white-space:normal}
+.narcotics-order-warning{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--danger) 55%,transparent);border-left:5px solid var(--danger);border-radius:10px;background:color-mix(in srgb,var(--danger) 10%,var(--bg-surface));color:var(--text-primary)}
+.narcotics-order-warning strong{color:var(--danger);font-size:.82rem;letter-spacing:.04em}
+.narcotics-order-warning span{font-size:.76rem;line-height:1.45}
