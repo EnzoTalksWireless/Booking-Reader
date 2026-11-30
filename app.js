@@ -134,7 +134,7 @@
     const SETTINGS_BACKUP_VERSION = 1;
     const SETTINGS_LOCAL_KEYS = [
       THEME_KEY, INVOICE_SORT_KEY, INVOICE_SORT_FIELD_KEY,
-      INVOICE_COLUMN_WIDTHS_KEY, "omf_sidebar_collapsed_v1"
+      "omf_invoice_column_widths_v1", "omf_sidebar_collapsed_v1"
     ];
     let pendingSettingsImport = null;
 
