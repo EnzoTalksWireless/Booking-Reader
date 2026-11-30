@@ -592,10 +592,14 @@
       const selected = new Set(getSelectedCompanies());
       const companies = [...new Set(state.products.map(p => (p.company || "").trim()).filter(Boolean))]
         .sort((a,b) => a.localeCompare(b));
-      host.innerHTML = companies.length ? companies.map(company => {
-        const checked = selected.has(company) ? "checked" : "";
-        return `<label class="company-filter-option"><input type="checkbox" value="${company.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${checked}><span>${company}</span></label>`;
-      }).join("") : '<span class="text-muted">No company values found in the product catalog.</span>';
+      host.innerHTML = companies.length ? `
+        <div class="company-filter-bulk-actions">
+          <button type="button" class="btn-secondary company-filter-select-all">${selected.size === companies.length ? "Unselect All" : "Select All"}</button>
+        </div>
+        <div class="company-filter-options">${companies.map(company => {
+          const checked = selected.has(company) ? "checked" : "";
+          return `<label class="company-filter-option"><input type="checkbox" value="${company.replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${checked}><span>${company}</span></label>`;
+        }).join("")}</div>` : '<span class="text-muted">No company values found in the product catalog.</span>';
       updateCompanyFilterSummary();
     }
 
@@ -1448,7 +1452,21 @@
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
+    document.getElementById("company-filter-list").addEventListener("click", event => {
+      const toggleButton = event.target.closest(".company-filter-select-all");
+      if (!toggleButton) return;
+      const checkboxes = Array.from(document.querySelectorAll("#company-filter-list input[type=checkbox]"));
+      const shouldSelectAll = checkboxes.some(checkbox => !checkbox.checked);
+      checkboxes.forEach(checkbox => { checkbox.checked = shouldSelectAll; });
+      toggleButton.textContent = shouldSelectAll ? "Unselect All" : "Select All";
+      updateCompanyFilterSummary();
+      currentInvoiceIndex = 0; lastInvoiceKey = "";
+      renderBookingsTable(getCustomerMap(), getProductMap());
+    });
     document.getElementById("company-filter-list").addEventListener("change", () => {
+      const checkboxes = Array.from(document.querySelectorAll("#company-filter-list input[type=checkbox]"));
+      const toggleButton = document.querySelector("#company-filter-list .company-filter-select-all");
+      if (toggleButton) toggleButton.textContent = checkboxes.length && checkboxes.every(checkbox => checkbox.checked) ? "Unselect All" : "Select All";
       updateCompanyFilterSummary();
       currentInvoiceIndex = 0; lastInvoiceKey = "";
       renderBookingsTable(getCustomerMap(), getProductMap());
