@@ -130,6 +130,142 @@
       });
     }
 
+    // Settings-only backup: deliberately excludes products, customers and booking/session data.
+    const SETTINGS_BACKUP_VERSION = 1;
+    const SETTINGS_LOCAL_KEYS = [
+      THEME_KEY, INVOICE_SORT_KEY, INVOICE_SORT_FIELD_KEY,
+      INVOICE_COLUMN_WIDTHS_KEY, "omf_sidebar_collapsed_v1"
+    ];
+    let pendingSettingsImport = null;
+
+    function buildSettingsBackup() {
+      const preferences = {};
+      SETTINGS_LOCAL_KEYS.forEach(key => {
+        try {
+          const value = localStorage.getItem(key);
+          if (value !== null) preferences[key] = value;
+        } catch (error) { console.warn("Could not read preference for backup:", key, error); }
+      });
+      return {
+        app: "OMF Booking Reader",
+        type: "settings-backup",
+        version: SETTINGS_BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        contents: {
+          narcoticsCodes: [...(state.narcoticsCodes || [])],
+          manualDiscountProducts: [...(state.manualDiscountProducts || [])],
+          bonusPolicies: [...(state.bonusPolicies || [])],
+          preferences
+        }
+      };
+    }
+
+    function downloadSettingsBackup() {
+      const backup = buildSettingsBackup();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `OMF_Settings_Backup_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Settings backup downloaded.");
+    }
+
+    function validateSettingsBackup(data) {
+      if (!data || data.app !== "OMF Booking Reader" || data.type !== "settings-backup" ||
+          data.version !== SETTINGS_BACKUP_VERSION || !data.contents || typeof data.contents !== "object") {
+        throw new Error("This is not a supported OMF Booking Reader settings backup.");
+      }
+      const c = data.contents;
+      for (const key of ["narcoticsCodes", "manualDiscountProducts", "bonusPolicies"]) {
+        if (c[key] !== undefined && !Array.isArray(c[key])) throw new Error(`Invalid ${key} data in backup.`);
+      }
+      if (c.preferences !== undefined && (!c.preferences || typeof c.preferences !== "object" || Array.isArray(c.preferences))) {
+        throw new Error("Invalid browser preferences in backup.");
+      }
+      return {
+        narcoticsCodes: c.narcoticsCodes || [],
+        manualDiscountProducts: c.manualDiscountProducts || [],
+        bonusPolicies: c.bonusPolicies || [],
+        preferences: c.preferences || {}
+      };
+    }
+
+    function uniqueMerge(existing, incoming, keyFn = value => JSON.stringify(value)) {
+      const result = [...(existing || [])];
+      const seen = new Set(result.map(keyFn));
+      let added = 0;
+      for (const item of incoming || []) {
+        const key = keyFn(item);
+        if (!seen.has(key)) { seen.add(key); result.push(item); added++; }
+      }
+      return { value: result, added, duplicates: (incoming || []).length - added };
+    }
+
+    function previewSettingsImport(settings) {
+      const narcotics = uniqueMerge(state.narcoticsCodes, settings.narcoticsCodes, String);
+      const discounts = uniqueMerge(state.manualDiscountProducts, settings.manualDiscountProducts, String);
+      const policies = uniqueMerge(state.bonusPolicies, settings.bonusPolicies);
+      const preferenceEntries = Object.entries(settings.preferences);
+      const preferencesToAdd = preferenceEntries.filter(([key]) => SETTINGS_LOCAL_KEYS.includes(key) && localStorage.getItem(key) === null);
+      const ignoredPreferences = preferenceEntries.length - preferencesToAdd.length;
+      return {
+        narcotics, discounts, policies, preferencesToAdd,
+        incomingPreferences: preferenceEntries.length,
+        ignoredPreferences,
+        incomingTotal: settings.narcoticsCodes.length + settings.manualDiscountProducts.length + settings.bonusPolicies.length + preferenceEntries.length
+      };
+    }
+
+    function renderSettingsImportPreview(preview) {
+      const host = document.getElementById("settings-import-preview");
+      const button = document.getElementById("btn-import-settings");
+      if (!host || !button) return;
+      host.innerHTML = `
+        <strong>Backup preview</strong>
+        <ul>
+          <li>Narcotics markings: ${preview.narcotics.added} new, ${preview.narcotics.duplicates} already present</li>
+          <li>Manual Discount markings: ${preview.discounts.added} new, ${preview.discounts.duplicates} already present</li>
+          <li>Bonus policies: ${preview.policies.added} new, ${preview.policies.duplicates} already present</li>
+          <li>Browser preferences: ${preview.preferencesToAdd.length} will be added, ${preview.ignoredPreferences} existing/unsupported entries skipped</li>
+        </ul>
+        <small>Merge only: existing settings are kept. Products, customers and booking data are excluded.</small>`;
+      button.disabled = false;
+    }
+
+    async function importPendingSettings() {
+      if (!pendingSettingsImport) return;
+      const settings = pendingSettingsImport;
+      const preview = previewSettingsImport(settings);
+      try {
+        const narcotics = preview.narcotics.value;
+        const discounts = preview.discounts.value;
+        const policies = preview.policies.value;
+        await saveMasterKey("narcoticsCodes", narcotics);
+        await saveMasterKey("manualDiscountProducts", discounts);
+        await saveMasterKey("bonusPolicies", policies);
+        state.narcoticsCodes = narcotics;
+        state.manualDiscountProducts = discounts;
+        state.bonusPolicies = policies;
+        preview.preferencesToAdd.forEach(([key, value]) => {
+          if (SETTINGS_LOCAL_KEYS.includes(key) && localStorage.getItem(key) === null) localStorage.setItem(key, String(value));
+        });
+        pendingSettingsImport = null;
+        document.getElementById("settings-import-file").value = "";
+        document.getElementById("settings-import-preview").textContent = "Import completed. Imported settings have been merged with existing data.";
+        document.getElementById("btn-import-settings").disabled = true;
+        refreshAllUI();
+        applyTheme(getSavedTheme());
+        showToast("Settings imported and merged successfully.");
+      } catch (error) {
+        console.error("Settings import failed:", error);
+        showToast("Import failed. Your existing settings were not intentionally replaced.", true);
+      }
+    }
+
     // Session Storage for Booking Data (auto-clears on tab/window close)
     function saveSessionBookings() {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({
@@ -1394,6 +1530,27 @@
       renderBookingsTable(getCustomerMap(), getProductMap());
       showToast(discountToggle.checked ? "Manual Discount marking saved." : "Manual Discount marking removed.");
     });
+
+    document.getElementById("btn-export-settings").addEventListener("click", downloadSettingsBackup);
+    document.getElementById("settings-import-file").addEventListener("change", async event => {
+      pendingSettingsImport = null;
+      const button = document.getElementById("btn-import-settings");
+      const host = document.getElementById("settings-import-preview");
+      button.disabled = true;
+      const file = event.target.files?.[0];
+      if (!file) { host.textContent = "Select a settings backup to preview its contents before importing."; return; }
+      try {
+        const parsed = JSON.parse(await file.text());
+        const settings = validateSettingsBackup(parsed);
+        const preview = previewSettingsImport(settings);
+        pendingSettingsImport = settings;
+        renderSettingsImportPreview(preview);
+      } catch (error) {
+        host.textContent = error.message || "Could not read this backup file.";
+        showToast("Invalid settings backup file.", true);
+      }
+    });
+    document.getElementById("btn-import-settings").addEventListener("click", importPendingSettings);
 
     document.getElementById("btn-export-excel").addEventListener("click", () => {
       const wb = XLSX.utils.book_new();
