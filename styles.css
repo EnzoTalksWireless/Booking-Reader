@@ -284,7 +284,7 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
   .company-filter-floating>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--primary);color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.28);font-size:.78rem;cursor:pointer}
   .company-filter-floating>summary:after{content:"⌃";color:#fff;font-size:1rem}
   .company-filter-floating .company-filter-summary{color:#fff;opacity:.9}
-  .company-filter-floating .company-filter-list{position:absolute;right:0;bottom:calc(100% + 10px);width:min(320px,calc(100vw - 40px));max-height:50vh;overflow:auto;display:grid;grid-template-columns:1fr;gap:7px;padding:12px;border:1px solid var(--border-strong);border-radius:14px;background:var(--bg-surface);box-shadow:0 12px 34px rgba(0,0,0,.32)}
+  .company-filter-floating .company-filter-list{position:absolute;right:0;bottom:calc(100% + 10px);width:min(520px,calc(100vw - 40px));max-height:60vh;overflow:auto;display:block;padding:14px;border:1px solid var(--border-strong);border-radius:14px;background:var(--bg-surface);box-shadow:0 12px 34px rgba(0,0,0,.32)}
   .company-filter-floating:not([open]) .company-filter-list{display:none}
 }
 @media(max-width:760px){
@@ -292,7 +292,9 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
   .company-filter-floating>summary{border-radius:0;background:transparent;color:var(--text-primary);box-shadow:none;padding:0}
   .company-filter-floating>summary:after{color:var(--text-muted)}
   .company-filter-floating .company-filter-summary{color:var(--primary)}
-  .company-filter-floating .company-filter-list{position:static;width:auto;max-height:none;overflow:visible}
+  .company-filter-floating .company-filter-list{position:static;width:auto;max-height:45vh;overflow:auto}
+   .company-filter-floating .company-filter-options{grid-template-columns:1fr}
+   .company-filter-floating .company-filter-option{padding:10px 11px;font-size:.82rem}
 }
 
 
