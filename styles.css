@@ -122,7 +122,7 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .company-filter-list{display:block;padding-top:13px}
 .company-filter-bulk-actions{display:flex;justify-content:flex-end;margin-bottom:9px}
 .company-filter-bulk-actions button{font-size:.74rem;padding:6px 11px}
-.company-filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.company-filter-options{display:grid;grid-template-columns:1fr;gap:8px}
 .company-filter-option{display:flex;align-items:center;gap:9px;padding:9px 11px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-page);font-size:.78rem;line-height:1.35;color:var(--text-secondary);min-width:0;width:100%;box-sizing:border-box}
 .company-filter-option input{flex:0 0 17px}
 .company-filter-option span{display:block;min-width:0;overflow-wrap:anywhere;word-break:normal}
