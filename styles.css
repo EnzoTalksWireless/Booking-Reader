@@ -407,4 +407,4 @@ img,svg,video,canvas{max-width:100%}
 /* Manual discount product markers */
 .manual-discount-toggle{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:750;white-space:nowrap;color:var(--text-secondary)}
 .manual-discount-toggle input{width:17px;height:17px;accent-color:#d99a18}
-.invoice-manual-discount-row td:first-child{border-left:4px solid #d99a18!important}
+.invoice-manual-discount-row .invoice-product-cell{border-left:4px solid #d99a18!important}
