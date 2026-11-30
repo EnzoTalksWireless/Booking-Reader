@@ -13,7 +13,8 @@
       bookingDetails: [],
       customers: [],
       products: [],
-      bonusPolicies: []
+      bonusPolicies: [],
+      narcoticsCodes: []
     };
 
     let charts = {};
@@ -354,6 +355,17 @@
       return m;
     }
 
+    const RESTRICTED_STORE_NAME_PATTERN = /medical\s*store|medicose|medical\s*hall/i;
+
+    function isRestrictedStoreCustomer(customer) {
+      return RESTRICTED_STORE_NAME_PATTERN.test(String(customer?.customer_name || customer?.name || ""));
+    }
+
+    function isNarcoticsProduct(productCode) {
+      const code = stripLeadingZeros(productCode);
+      return (state.narcoticsCodes || []).includes(code);
+    }
+
     function getProductMap() {
       const m = new Map();
       state.products.forEach(p => m.set(stripLeadingZeros(p.product_code), p));
@@ -615,19 +627,24 @@
         lastInvoiceKey = "";
       } else {
         const customer = custMap.get(booking.customer_code);
+        const restrictedStore = isRestrictedStoreCustomer(customer);
         const selectedCompanies = getSelectedCompanies();
         const bonusOnly = document.getElementById("filter-bonus-only").checked;
         const hideCompanyColumn = selectedCompanies.length > 0;
         const rows = getInvoiceLineRows(booking, prodMap, {companies:selectedCompanies, bonusOnly});
-        const lineRows = rows.length ? rows.map(row => `
-          <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}">
+        const restrictedNarcoticsRows = restrictedStore ? rows.filter(row => isNarcoticsProduct(row.code)) : [];
+        const lineRows = rows.length ? rows.map(row => {
+          const narcoticsRestricted = restrictedStore && isNarcoticsProduct(row.code);
+          return `
+          <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
-            <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
+            <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
             <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${(row.bonusQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-pill">FREE</span>' : Number(row.unitPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-amount">PKR 0.00</span>' : Number(row.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
-          </tr>`).join("") : '<tr><td colspan="${hideCompanyColumn ? 5 : 6}" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
+          </tr>`;
+        }).join("") : '<tr><td colspan="${hideCompanyColumn ? 5 : 6}" class="invoice-empty-lines">No line items match the selected filters.</td></tr>';
         const filteredTotal = rows.filter(r=>r.type==="sale").reduce((sum,r)=>sum+r.total,0);
         const bonusCount = rows.reduce((sum,r)=>sum+(Number(r.bonusQty)||0),0);
         host.innerHTML = `
@@ -641,6 +658,7 @@
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
             </div>
+            ${restrictedNarcoticsRows.length ? `<div class="narcotics-order-warning" role="alert"><strong>RESTRICTED ORDER — DO NOT ISSUE</strong><span>${restrictedNarcoticsRows.length} narcotics product line(s) found for this medical store / medicose / medical hall. Review the highlighted items before dispatch.</span></div>` : ""}
             <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
               <thead><tr><th class="invoice-company-heading" style="${hideCompanyColumn ? "display:none" : ""}">Company</th><th>Item description</th><th class="numeric-cell invoice-quantity-start">Sales Qty</th><th class="numeric-cell">Bonus Qty</th><th class="numeric-cell">Unit price</th><th class="numeric-cell">Amount</th></tr></thead>
               <tbody>${lineRows}</tbody>
@@ -692,15 +710,20 @@
       ).slice(0, 300);
 
       document.getElementById("tbody-products").innerHTML = rows.length
-        ? rows.map(p => `<tr>
-            <td class="font-mono">${stripLeadingZeros(p.product_code)}</td>
-            <td>${p.product_name || ""}</td>
-            <td>${p.packing || ""}</td>
-            <td>${p.company || ""}</td>
-            <td>${p.category || ""}</td>
-            <td>${p.trade_price || ""}</td>
-          </tr>`).join("")
-        : `<tr><td colspan="6" class="text-center text-[#8b949e] py-6">No products loaded. Upload products.csv in Import Files.</td></tr>`;
+        ? rows.map(p => {
+            const code = stripLeadingZeros(p.product_code);
+            const checked = isNarcoticsProduct(code) ? "checked" : "";
+            return `<tr class="${checked ? "product-narcotics-row" : ""}">
+              <td class="font-mono">${code}</td>
+              <td>${p.product_name || ""}</td>
+              <td>${p.packing || ""}</td>
+              <td>${p.company || ""}</td>
+              <td>${p.category || ""}</td>
+              <td>${p.trade_price || ""}</td>
+              <td><label class="narcotics-toggle"><input type="checkbox" class="narcotics-product-toggle" data-product-code="${code}" ${checked}> Narcotics</label></td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="7" class="text-center text-[#8b949e] py-6">No products loaded. Upload products.csv in Import Files.</td></tr>`;
     }
 
     function populateBonusCompanyFilters() {
@@ -1311,6 +1334,23 @@
     });
     document.getElementById("search-customers").addEventListener("input", renderCustomersTable);
     document.getElementById("search-products").addEventListener("input", renderProductsTable);
+    document.getElementById("tbody-products").addEventListener("change", async event => {
+      const toggle = event.target.closest(".narcotics-product-toggle");
+      if (!toggle) return;
+      const code = stripLeadingZeros(toggle.dataset.productCode);
+      const marked = new Set(state.narcoticsCodes || []);
+      if (toggle.checked) marked.add(code); else marked.delete(code);
+      state.narcoticsCodes = [...marked];
+      try {
+        await saveMasterKey("narcoticsCodes", state.narcoticsCodes);
+        renderProductsTable();
+        renderBookingsTable(getCustomerMap(), getProductMap());
+        showToast(toggle.checked ? "Product marked as Narcotics." : "Narcotics marking removed.");
+      } catch (error) {
+        toggle.checked = !toggle.checked;
+        showToast("Could not save Narcotics marking in browser storage.", true);
+      }
+    });
 
     document.getElementById("btn-export-excel").addEventListener("click", () => {
       const wb = XLSX.utils.book_new();
@@ -1339,6 +1379,7 @@
       state.customers = [];
       state.products = [];
       state.bonusPolicies = [];
+      state.narcoticsCodes = [];
       await clearMasterStore();
       refreshAllUI();
       showToast("Master Products, Customers, and Bonus Policies cleared from browser.");
@@ -1355,11 +1396,13 @@
         state.customers = await loadMasterKey("customers");
         state.products = await loadMasterKey("products");
         state.bonusPolicies = await loadMasterKey("bonusPolicies");
+        state.narcoticsCodes = await loadMasterKey("narcoticsCodes");
       } catch (e) {
         console.warn("IndexedDB unavailable, using memory fallback:", e);
         state.customers = state.customers || [];
         state.products = state.products || [];
         state.bonusPolicies = state.bonusPolicies || [];
+        state.narcoticsCodes = state.narcoticsCodes || [];
       }
       resetBonusDraftBuilder();
       refreshAllUI();
