@@ -14,7 +14,8 @@
       customers: [],
       products: [],
       bonusPolicies: [],
-      narcoticsCodes: []
+      narcoticsCodes: [],
+      manualDiscountProducts: []
     };
 
     let charts = {};
@@ -366,6 +367,16 @@
       return (state.narcoticsCodes || []).includes(code);
     }
 
+    function getManualDiscountKey(productCode, company) {
+      const code = stripLeadingZeros(productCode);
+      const normalizedCompany = String(company || "").trim().toLocaleLowerCase();
+      return JSON.stringify([normalizedCompany, code]);
+    }
+
+    function isManualDiscountProduct(productCode, company) {
+      return (state.manualDiscountProducts || []).includes(getManualDiscountKey(productCode, company));
+    }
+
     function getProductMap() {
       const m = new Map();
       state.products.forEach(p => m.set(stripLeadingZeros(p.product_code), p));
@@ -635,8 +646,9 @@
         const restrictedNarcoticsRows = restrictedStore ? rows.filter(row => isNarcoticsProduct(row.code)) : [];
         const lineRows = rows.length ? rows.map(row => {
           const narcoticsRestricted = restrictedStore && isNarcoticsProduct(row.code);
+          const manualDiscountMarked = isManualDiscountProduct(row.code, row.company);
           return `
-          <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}">
+          <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
             <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
             <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}</td>
@@ -713,6 +725,7 @@
         ? rows.map(p => {
             const code = stripLeadingZeros(p.product_code);
             const checked = isNarcoticsProduct(code) ? "checked" : "";
+            const discountChecked = isManualDiscountProduct(code, p.company) ? "checked" : "";
             return `<tr class="${checked ? "product-narcotics-row" : ""}">
               <td class="font-mono">${code}</td>
               <td>${p.product_name || ""}</td>
@@ -721,9 +734,10 @@
               <td>${p.category || ""}</td>
               <td>${p.trade_price || ""}</td>
               <td><label class="narcotics-toggle"><input type="checkbox" class="narcotics-product-toggle" data-product-code="${code}" ${checked}> Narcotics</label></td>
+              <td><label class="manual-discount-toggle"><input type="checkbox" class="manual-discount-product-toggle" data-product-code="${code}" data-company="${String(p.company || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;")}" ${discountChecked}> Manual Discount</label></td>
             </tr>`;
           }).join("")
-        : `<tr><td colspan="7" class="text-center text-[#8b949e] py-6">No products loaded. Upload products.csv in Import Files.</td></tr>`;
+        : `<tr><td colspan="8" class="text-center text-[#8b949e] py-6">No products loaded. Upload products.csv in Import Files.</td></tr>`;
     }
 
     function populateBonusCompanyFilters() {
@@ -1335,21 +1349,50 @@
     document.getElementById("search-customers").addEventListener("input", renderCustomersTable);
     document.getElementById("search-products").addEventListener("input", renderProductsTable);
     document.getElementById("tbody-products").addEventListener("change", async event => {
-      const toggle = event.target.closest(".narcotics-product-toggle");
-      if (!toggle) return;
-      const code = stripLeadingZeros(toggle.dataset.productCode);
-      const marked = new Set(state.narcoticsCodes || []);
-      if (toggle.checked) marked.add(code); else marked.delete(code);
-      state.narcoticsCodes = [...marked];
-      try {
-        await saveMasterKey("narcoticsCodes", state.narcoticsCodes);
+      const narcoticsToggle = event.target.closest(".narcotics-product-toggle");
+      const discountToggle = event.target.closest(".manual-discount-product-toggle");
+      if (!narcoticsToggle && !discountToggle) return;
+
+      if (narcoticsToggle) {
+        const code = stripLeadingZeros(narcoticsToggle.dataset.productCode);
+        const marked = new Set(state.narcoticsCodes || []);
+        if (narcoticsToggle.checked) marked.add(code); else marked.delete(code);
+        const previous = state.narcoticsCodes || [];
+        state.narcoticsCodes = [...marked];
+        try {
+          await saveMasterKey("narcoticsCodes", state.narcoticsCodes);
+        } catch (error) {
+          state.narcoticsCodes = previous;
+          narcoticsToggle.checked = !narcoticsToggle.checked;
+          console.error("Narcotics marking storage failed:", error);
+          showToast("Could not save Narcotics marking in browser storage.", true);
+          return;
+        }
         renderProductsTable();
         renderBookingsTable(getCustomerMap(), getProductMap());
-        showToast(toggle.checked ? "Product marked as Narcotics." : "Narcotics marking removed.");
-      } catch (error) {
-        toggle.checked = !toggle.checked;
-        showToast("Could not save Narcotics marking in browser storage.", true);
+        showToast(narcoticsToggle.checked ? "Product marked as Narcotics." : "Narcotics marking removed.");
+        return;
       }
+
+      const code = stripLeadingZeros(discountToggle.dataset.productCode);
+      const company = discountToggle.dataset.company || "";
+      const key = getManualDiscountKey(code, company);
+      const marked = new Set(state.manualDiscountProducts || []);
+      if (discountToggle.checked) marked.add(key); else marked.delete(key);
+      const previous = state.manualDiscountProducts || [];
+      state.manualDiscountProducts = [...marked];
+      try {
+        await saveMasterKey("manualDiscountProducts", state.manualDiscountProducts);
+      } catch (error) {
+        state.manualDiscountProducts = previous;
+        discountToggle.checked = !discountToggle.checked;
+        console.error("Manual discount marking storage failed:", error);
+        showToast("Could not save Manual Discount marking in browser storage.", true);
+        return;
+      }
+      renderProductsTable();
+      renderBookingsTable(getCustomerMap(), getProductMap());
+      showToast(discountToggle.checked ? "Manual Discount marking saved." : "Manual Discount marking removed.");
     });
 
     document.getElementById("btn-export-excel").addEventListener("click", () => {
@@ -1380,6 +1423,7 @@
       state.products = [];
       state.bonusPolicies = [];
       state.narcoticsCodes = [];
+      state.manualDiscountProducts = [];
       await clearMasterStore();
       refreshAllUI();
       showToast("Master Products, Customers, and Bonus Policies cleared from browser.");
@@ -1397,12 +1441,14 @@
         state.products = await loadMasterKey("products");
         state.bonusPolicies = await loadMasterKey("bonusPolicies");
         state.narcoticsCodes = await loadMasterKey("narcoticsCodes");
+        state.manualDiscountProducts = await loadMasterKey("manualDiscountProducts");
       } catch (e) {
         console.warn("IndexedDB unavailable, using memory fallback:", e);
         state.customers = state.customers || [];
         state.products = state.products || [];
         state.bonusPolicies = state.bonusPolicies || [];
         state.narcoticsCodes = state.narcoticsCodes || [];
+        state.manualDiscountProducts = state.manualDiscountProducts || [];
       }
       resetBonusDraftBuilder();
       refreshAllUI();
