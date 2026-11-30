@@ -359,19 +359,31 @@
       <section id="tab-storage" class="tab-panel hidden" style="display:none;">
         <div class="page-header">
           <div>
-            <h2 class="page-title">Storage & Clear</h2>
+            <h2 class="page-title">Settings & Storage</h2>
             <p class="page-desc">Control temporary session data and persistent browser storage.</p>
           </div>
         </div>
         <div class="grid-2">
           <div class="surface surface-pad">
+            <h3 style="margin:0 0 6px;font-size:0.98rem;">Settings Backup & Restore</h3>
+            <p class="page-desc" style="margin-bottom:14px;">Export browser settings and bonus policies to share with another device. Product and customer catalogs and booking data are never included.</p>
+            <div class="backup-actions">
+              <button id="btn-export-settings" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export Settings</button>
+            </div>
+            <div class="backup-import">
+              <label for="settings-import-file" class="backup-file-label">Choose backup file</label>
+              <input id="settings-import-file" type="file" accept=".json,application/json">
+              <div id="settings-import-preview" class="settings-import-preview" aria-live="polite">Select a settings backup to preview its contents before importing.</div>
+              <button id="btn-import-settings" class="btn-primary" type="button" disabled>Import Settings</button>
+            </div>
+          </div>
+          <div class="surface surface-pad">
             <h3 style="margin:0 0 6px;font-size:0.98rem;">Session Bookings</h3>
             <p class="page-desc" style="margin-bottom:14px;">Automatically cleared when closing this tab.</p>
             <button id="btn-clear-session" class="btn-danger">Clear Booking Session</button>
-          </div>
-          <div class="surface surface-pad">
+            <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0;">
             <h3 style="margin:0 0 6px;font-size:0.98rem;">Master Catalog & Policies</h3>
-            <p class="page-desc" style="margin-bottom:14px;">Stored in browser IndexedDB until cleared here.</p>
+            <p class="page-desc" style="margin-bottom:14px;">Products and customers are stored in this browser until cleared. Clearing removes catalogs and saved policies.</p>
             <button id="btn-clear-master" class="btn-danger">Clear Master & Bonus Data</button>
           </div>
         </div>
