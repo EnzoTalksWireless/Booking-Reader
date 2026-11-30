@@ -706,13 +706,17 @@
 
       const rows = Array.from(grouped.values());
       const maxRateByProduct = new Map();
+      const positiveRateCountByProduct = new Map();
       rows.forEach(row => {
-        if (row.rate > 0) maxRateByProduct.set(row.code, Math.max(maxRateByProduct.get(row.code) || 0, row.rate));
+        if (row.rate > 0) {
+          maxRateByProduct.set(row.code, Math.max(maxRateByProduct.get(row.code) || 0, row.rate));
+          positiveRateCountByProduct.set(row.code, (positiveRateCountByProduct.get(row.code) || 0) + 1);
+        }
       });
       rows.sort((a,b) => a.name.localeCompare(b.name, undefined, {sensitivity:"base",numeric:true}) ||
         a.rate - b.rate || a.code.localeCompare(b.code, undefined, {numeric:true}));
       host.innerHTML = rows.length ? rows.map(row => {
-        const isHighest = row.rate > 0 && row.rate === maxRateByProduct.get(row.code);
+        const isHighest = row.rate > 0 && (positiveRateCountByProduct.get(row.code) || 0) > 1 && row.rate === maxRateByProduct.get(row.code);
         return `<tr class="${isHighest ? "packing-highest-rate" : ""}">
           <td><strong>${row.name}</strong><small class="packing-product-meta">${row.code} · ${row.packing}</small></td>
           <td class="numeric-cell">${row.qty.toLocaleString()}</td>
