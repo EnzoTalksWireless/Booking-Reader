@@ -119,7 +119,10 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .company-filter summary::-webkit-details-marker{display:none}
 .company-filter summary:after{content:"⌄";color:var(--text-muted);font-size:1.1rem}
 .company-filter-summary{color:var(--primary);font-weight:600}
-.company-filter-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:13px}
+.company-filter-list{display:block;padding-top:13px}
+.company-filter-bulk-actions{display:flex;justify-content:flex-end;margin-bottom:9px}
+.company-filter-bulk-actions button{font-size:.74rem;padding:6px 11px}
+.company-filter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .company-filter-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-page);font-size:.76rem;color:var(--text-secondary);min-width:0}
 .company-filter-option span{overflow-wrap:anywhere}
 .invoice-list{display:flex;flex-direction:column;gap:16px}
