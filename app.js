@@ -572,7 +572,6 @@
 
       renderCompanyFilter();
       renderBookingsTable(custMap, prodMap);
-      renderPackingDetails();
       renderCustomersTable();
       renderProductsTable();
       populateBonusCompanyFilters();
@@ -660,76 +659,6 @@
         return comparison * (sortOrder === "desc" ? -1 : 1);
       });
       return rows;
-    }
-
-    // Consolidate all active-session booking lines by product and booked rate.
-    // Self-bonus quantities stay with their sale-rate row; cross-product FOC is shown
-    // as a separate zero-rate packing row for the actual bonus product.
-    function renderPackingDetails() {
-      const host = document.getElementById("packing-details-body");
-      const summary = document.getElementById("packing-details-summary");
-      if (!host) return;
-      const bookingMap = new Map(state.bookings.map(b => [String(b.booking_number), b]));
-      const grouped = new Map();
-      const addRow = (code, rate, qty, bonus, bookingNumber) => {
-        const normalizedCode = stripLeadingZeros(code);
-        const product = getProductMap().get(normalizedCode);
-        const numericRate = Number(rate) || 0;
-        const rateKey = numericRate.toFixed(4);
-        const key = normalizedCode + "|" + rateKey;
-        if (!grouped.has(key)) grouped.set(key, {
-          code: normalizedCode,
-          name: product?.product_name || "Unmatched product",
-          packing: product?.packing || "-",
-          company: product?.company || "Unknown company",
-          rate: numericRate,
-          qty: 0,
-          bonus: 0,
-          bills: new Set()
-        });
-        const row = grouped.get(key);
-        row.qty += Number(qty) || 0;
-        row.bonus += Number(bonus) || 0;
-        if (bookingNumber !== undefined && bookingNumber !== null) row.bills.add(String(bookingNumber));
-      };
-
-      state.bookingDetails.forEach(detail => {
-        const booking = bookingMap.get(String(detail.booking_number));
-        const orderDate = booking?.booking_date || "";
-        const qty = Number(detail.quantity) || 0;
-        const bonusInfo = computeLineBonuses(detail.product_code, qty, orderDate);
-        addRow(detail.product_code, detail.unit_price, qty, bonusInfo.selfBonus, detail.booking_number);
-        bonusInfo.crossBonuses.forEach(item => {
-          addRow(item.foc_code, 0, 0, item.qty, detail.booking_number);
-        });
-      });
-
-      const rows = Array.from(grouped.values());
-      const maxRateByProduct = new Map();
-      const positiveRateCountByProduct = new Map();
-      rows.forEach(row => {
-        if (row.rate > 0) {
-          maxRateByProduct.set(row.code, Math.max(maxRateByProduct.get(row.code) || 0, row.rate));
-          positiveRateCountByProduct.set(row.code, (positiveRateCountByProduct.get(row.code) || 0) + 1);
-        }
-      });
-      rows.sort((a,b) => a.name.localeCompare(b.name, undefined, {sensitivity:"base",numeric:true}) ||
-        a.rate - b.rate || a.code.localeCompare(b.code, undefined, {numeric:true}));
-      host.innerHTML = rows.length ? rows.map(row => {
-        const isHighest = row.rate > 0 && (positiveRateCountByProduct.get(row.code) || 0) > 1 && row.rate === maxRateByProduct.get(row.code);
-        return `<tr class="${isHighest ? "packing-highest-rate" : ""}">
-          <td><strong>${row.name}</strong><small class="packing-product-meta">${row.code} · ${row.packing}</small></td>
-          <td class="numeric-cell">${row.qty.toLocaleString()}</td>
-          <td class="numeric-cell">${row.bonus.toLocaleString()}</td>
-          <td class="numeric-cell packing-total-cell">${(row.qty + row.bonus).toLocaleString()}</td>
-          <td class="numeric-cell">${row.rate.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
-        </tr>`;
-      }).join("") : '<tr><td colspan="5" class="packing-empty">Import booking files to generate packing details.</td></tr>';
-      const totalQty = rows.reduce((sum,row) => sum + row.qty, 0);
-      const totalBonus = rows.reduce((sum,row) => sum + row.bonus, 0);
-      if (summary) summary.textContent = rows.length
-        ? `${rows.length.toLocaleString()} product/rate rows · ${totalQty.toLocaleString()} sale units · ${totalBonus.toLocaleString()} bonus units`
-        : "No booking details loaded";
     }
 
     function getFilteredInvoiceBookings() {
