@@ -668,7 +668,7 @@
               <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
               <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
-              <div><small>SOURCE FILE</small><strong>${booking.filename || "Imported booking"}</strong><span>${rows.length} displayed item(s)</span></div>
+              <div class="invoice-source-meta"><small>SOURCE FILE</small><details class="invoice-source-file"><summary>${booking.filename || "Imported booking"}</summary><div>${booking.filename || "Imported booking"}</div></details><span>${rows.length} displayed item(s)</span></div>
             </div>
             ${restrictedNarcoticsRows.length ? `<div class="narcotics-order-warning" role="alert"><strong>RESTRICTED ORDER — DO NOT ISSUE</strong><span>${restrictedNarcoticsRows.length} narcotics product line(s) found for this medical store / medicose / medical hall. Review the highlighted items before dispatch.</span></div>` : ""}
             <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
