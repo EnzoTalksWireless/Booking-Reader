@@ -25,6 +25,7 @@
         <button data-tab="dashboard" class="nav-btn active"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></button>
         <button data-tab="import" class="nav-btn"><i class="nav-icon" data-lucide="file-up" aria-hidden="true"></i><span>Import Files</span></button>
         <button data-tab="bookings" class="nav-btn"><i class="nav-icon" data-lucide="receipt-text" aria-hidden="true"></i><span>Browse Bookings</span></button>
+        <button data-tab="packing" class="nav-btn"><i class="nav-icon" data-lucide="package-check" aria-hidden="true"></i><span>Packing Detail</span></button>
         <button data-tab="customers" class="nav-btn"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i><span>Customers</span></button>
         <button data-tab="products" class="nav-btn"><i class="nav-icon" data-lucide="package" aria-hidden="true"></i><span>Products</span></button>
         <button data-tab="bonus" class="nav-btn"><i class="nav-icon" data-lucide="gift" aria-hidden="true"></i><span>Bonus Policies</span></button>
@@ -163,6 +164,26 @@
           <div id="company-filter-list" class="company-filter-list"><span class="text-muted">Import product catalog to load companies.</span></div>
         </details>
         <div class="invoice-navigation" id="invoice-navigation" aria-label="Invoice navigation"><button id="invoice-prev" class="btn-secondary" type="button">← Previous</button><span id="invoice-position" class="invoice-position">0 / 0</span><button id="invoice-next" class="btn-primary" type="button">Next →</button></div><div id="invoice-list" class="invoice-list" aria-live="polite"></div>
+      </section>
+
+      <!-- PACKING DETAIL -->
+      <section id="tab-packing" class="tab-panel hidden" style="display:none;">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">ALL IMPORTED BOOKINGS</p>
+            <h2 class="page-title">Packing Detail</h2>
+            <p class="page-desc">Combined product quantities across every booking in the current session, grouped separately by booked rate.</p>
+          </div>
+        </div>
+        <div class="surface packing-summary-panel">
+          <div><strong>Overall packing summary</strong><span id="packing-details-summary" class="text-muted">No booking details loaded</span></div>
+        </div>
+        <div class="surface table-wrap packing-table-wrap">
+          <table class="packing-table">
+            <thead><tr><th>Product</th><th class="numeric-cell">Qty.</th><th class="numeric-cell">Bonus</th><th class="numeric-cell">Total</th><th class="numeric-cell">Rate</th></tr></thead>
+            <tbody id="packing-details-body"><tr><td colspan="5" class="packing-empty">Import booking files to generate packing details.</td></tr></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- CUSTOMERS -->
