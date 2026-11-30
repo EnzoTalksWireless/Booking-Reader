@@ -402,3 +402,9 @@ img,svg,video,canvas{max-width:100%}
 .narcotics-order-warning{display:flex;flex-direction:column;gap:4px;margin:0 0 10px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--danger) 55%,transparent);border-left:5px solid var(--danger);border-radius:10px;background:color-mix(in srgb,var(--danger) 10%,var(--bg-surface));color:var(--text-primary)}
 .narcotics-order-warning strong{color:var(--danger);font-size:.82rem;letter-spacing:.04em}
 .narcotics-order-warning span{font-size:.76rem;line-height:1.45}
+
+
+/* Manual discount product markers */
+.manual-discount-toggle{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:750;white-space:nowrap;color:var(--text-secondary)}
+.manual-discount-toggle input{width:17px;height:17px;accent-color:#d99a18}
+.invoice-manual-discount-row td:first-child{border-left:4px solid #d99a18!important}
