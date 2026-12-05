@@ -433,7 +433,7 @@
     function normalizePolicies() {
       // Backward compatibility if any older flat policy items exist
       return (state.bonusPolicies || []).map((item, idx) => {
-        if (Array.isArray(item.tiers)) return item;
+        if (Array.isArray(item.tiers)) return { ...item, id: item.id || `pol_${idx}` };
         return {
           id: item.id || `pol_${idx}`,
           sale_code: stripLeadingZeros(item.product_code || item.sale_code || ""),
@@ -448,19 +448,20 @@
       });
     }
 
-    function isDateWithinWindow(orderDateStr, startStr, endStr) {
-      if (!startStr && !endStr) return true;
-      if (!orderDateStr) return true;
-      const ordTime = Date.parse(orderDateStr);
-      if (Number.isNaN(ordTime)) return true;
-      if (startStr) {
-        const st = Date.parse(startStr);
-        if (!Number.isNaN(st) && ordTime < st) return false;
-      }
-      if (endStr) {
-        const en = Date.parse(endStr);
-        if (!Number.isNaN(en) && ordTime > en) return false;
-      }
+    // Bonus policy validity is based on today's local date, never the invoice date.
+    function getLocalDateISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function isDateWithinWindow(_orderDateStr, startStr, endStr) {
+      const today = getLocalDateISO();
+      // ISO date strings compare chronologically; the end date is inclusive.
+      if (startStr && today < startStr) return false;
+      if (endStr && today > endStr) return false;
       return true;
     }
 
@@ -475,7 +476,7 @@
       for (const pol of policies) {
         const normFoc = stripLeadingZeros(pol.foc_code || pol.sale_code);
         const validTiers = (pol.tiers || [])
-          .filter(t => isDateWithinWindow(orderDate, t.start_date, t.end_date))
+          .filter(t => isDateWithinWindow("", t.start_date, t.end_date))
           .sort((a, b) => Number(b.min_qty) - Number(a.min_qty));
 
         let polBonus = 0;
@@ -632,7 +633,7 @@
         const company = p?.company || "Unknown company";
         const saleCompanyIncluded = !selectedCompanies.length || selectedCompanies.includes(company);
         const saleQty = Number(d.quantity) || 0;
-        const bInfo = computeLineBonuses(d.product_code, saleQty, orderDate);
+        const bInfo = computeLineBonuses(d.product_code, saleQty);
 
         if (saleCompanyIncluded && !bonusOnly) {
           rows.push({
@@ -1014,6 +1015,47 @@
       }
     }
 
+    let editingBonusPolicyId = null;
+
+    function resetBonusPolicyForm() {
+      editingBonusPolicyId = null;
+      document.getElementById("bonus-sale-code").value = "";
+      document.getElementById("bonus-foc-code").value = "";
+      document.getElementById("bonus-sale-select").value = "";
+      document.getElementById("bonus-foc-select").value = "";
+      resetBonusDraftBuilder();
+      const saveButton = document.getElementById("btn-save-bonus-policy");
+      saveButton.textContent = "Save Policy";
+      const cancelButton = document.getElementById("btn-cancel-bonus-edit");
+      if (cancelButton) cancelButton.style.display = "none";
+    }
+
+    function beginEditBonusPolicy(idx) {
+      state.bonusPolicies = normalizePolicies();
+      const policy = state.bonusPolicies[idx];
+      if (!policy) return;
+      editingBonusPolicyId = policy.id;
+      document.getElementById("bonus-sale-select").value = "";
+      document.getElementById("bonus-foc-select").value = "";
+      document.getElementById("bonus-sale-code").value = stripLeadingZeros(policy.sale_code);
+      document.getElementById("bonus-foc-code").value =
+        stripLeadingZeros(policy.foc_code || policy.sale_code) === stripLeadingZeros(policy.sale_code)
+          ? "" : stripLeadingZeros(policy.foc_code);
+      const tbody = document.getElementById("tbody-bonus-draft-rows");
+      tbody.innerHTML = "";
+      (policy.tiers || []).forEach(tier => {
+        addDraftTierRow(tier.min_qty, tier.bonus_qty, tier.start_date || "", tier.end_date || "");
+      });
+      if (!policy.tiers?.length) addDraftTierRow();
+      document.getElementById("btn-save-bonus-policy").textContent = "Update Policy";
+      document.getElementById("btn-cancel-bonus-edit").style.display = "inline-flex";
+      document.getElementById("bonus-sale-code").focus();
+      document.getElementById("tab-bonus").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast("Policy loaded. Edit its details and save to update the existing policy.");
+    }
+
+    window.editBonus = beginEditBonusPolicy;
+
     function resetBonusDraftBuilder() {
       const tbody = document.getElementById("tbody-bonus-draft-rows");
       if (!tbody) return;
@@ -1049,7 +1091,7 @@
               <td>${saleLabel}</td>
               <td>${focLabel}</td>
               <td>${tiersHtml}</td>
-              <td><button onclick="deleteBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#da3633] text-white">Delete</button></td>
+              <td><div class="flex gap-2"><button onclick="editBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#238636] text-white">Edit</button><button onclick="deleteBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#da3633] text-white">Delete</button></div></td>
             </tr>`;
           }).join("")
         : `<tr><td colspan="4" class="text-center text-[#8b949e] py-4">No bonus policies configured yet.</td></tr>`;
@@ -1445,6 +1487,11 @@
     document.getElementById("bonus-sale-company-filter").addEventListener("change", () => populateBonusProductDropdowns(getProductMap()));
     document.getElementById("bonus-foc-company-filter").addEventListener("change", () => populateBonusProductDropdowns(getProductMap()));
 
+    document.getElementById("btn-cancel-bonus-edit").addEventListener("click", () => {
+      resetBonusPolicyForm();
+      showToast("Policy edit cancelled.");
+    });
+
     document.getElementById("btn-save-bonus-policy").addEventListener("click", async () => {
       const rawSale = document.getElementById("bonus-sale-code").value.trim() || document.getElementById("bonus-sale-select").value.trim();
       if (!rawSale) {
@@ -1472,21 +1519,33 @@
       }
 
       state.bonusPolicies = normalizePolicies();
-      state.bonusPolicies.push({
-        id: "pol_" + Date.now(),
-        sale_code: saleCode,
-        foc_code: focCode,
-        tiers
-      });
+      if (editingBonusPolicyId) {
+        const policyIndex = state.bonusPolicies.findIndex(policy => policy.id === editingBonusPolicyId);
+        if (policyIndex < 0) {
+          showToast("The policy being edited could not be found. Please reopen it and try again.", true);
+          resetBonusPolicyForm();
+          return;
+        }
+        state.bonusPolicies[policyIndex] = {
+          ...state.bonusPolicies[policyIndex],
+          sale_code: saleCode,
+          foc_code: focCode,
+          tiers
+        };
+      } else {
+        state.bonusPolicies.push({
+          id: "pol_" + Date.now(),
+          sale_code: saleCode,
+          foc_code: focCode,
+          tiers
+        });
+      }
 
       await saveMasterKey("bonusPolicies", state.bonusPolicies);
-      document.getElementById("bonus-sale-code").value = "";
-      document.getElementById("bonus-foc-code").value = "";
-      document.getElementById("bonus-sale-select").value = "";
-      document.getElementById("bonus-foc-select").value = "";
-      resetBonusDraftBuilder();
+      const wasEditing = !!editingBonusPolicyId;
+      resetBonusPolicyForm();
       refreshAllUI();
-      showToast(`Saved policy with ${tiers.length} tier(s) in browser storage.`);
+      showToast(`${wasEditing ? "Updated" : "Saved"} policy with ${tiers.length} tier(s) in browser storage.`);
     });
 
     document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
