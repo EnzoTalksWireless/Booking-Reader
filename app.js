@@ -240,37 +240,123 @@
       };
     }
 
-    function renderSettingsImportPreview(preview) {
+    function escapeBackupHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[char]));
+    }
+
+    function getBackupImportSelection() {
+      return {
+        narcotics: !!document.getElementById("import-select-narcotics")?.checked,
+        manualDiscounts: !!document.getElementById("import-select-manual-discounts")?.checked,
+        bonusPolicies: !!document.getElementById("import-select-bonus-policies")?.checked,
+        preferences: !!document.getElementById("import-select-preferences")?.checked
+      };
+    }
+
+    function renderSettingsImportPreview(preview, settings) {
       const host = document.getElementById("settings-import-preview");
       const button = document.getElementById("btn-import-settings");
       if (!host || !button) return;
+      const products = getProductMap();
+      const productLabel = code => {
+        const normalized = stripLeadingZeros(code);
+        const product = products.get(normalized);
+        return product ? `${normalized} — ${product.product_name} (${product.company || "Company not set"})` : `${normalized} — Product not in this device's catalog`;
+      };
+      const category = (id, label, count, detail) => `
+        <section class="backup-preview-category">
+          <label class="backup-preview-heading"><input id="import-select-${id}" type="checkbox" checked>
+            <strong>${label}</strong><span>${count} item(s) in backup</span>
+          </label>
+          <div class="backup-preview-items">${detail || '<div class="text-muted">No entries in this category.</div>'}</div>
+        </section>`;
+
+      const narcoticsRows = settings.narcoticsCodes.map(code =>
+        `<div class="backup-preview-item">${escapeBackupHtml(productLabel(code))}</div>`).join("");
+      const discountRows = settings.manualDiscountProducts.map(value => {
+        let company = "Unknown company", code = String(value);
+        try {
+          const parsed = JSON.parse(value);
+          if (Array.isArray(parsed)) { company = parsed[0] || "Unknown company"; code = parsed[1] || ""; }
+        } catch (_) {}
+        return `<div class="backup-preview-item"><strong>${escapeBackupHtml(company)}</strong> — ${escapeBackupHtml(productLabel(code))}</div>`;
+      }).join("");
+      const policyRows = settings.bonusPolicies.map(policy => {
+        const sale = productLabel(policy.sale_code);
+        const foc = productLabel(policy.foc_code || policy.sale_code);
+        const tiers = (policy.tiers || []).map(t =>
+          `${escapeBackupHtml(t.min_qty)} + ${escapeBackupHtml(t.bonus_qty)} (${escapeBackupHtml(t.start_date || "No start")} → ${escapeBackupHtml(t.end_date || "No expiry")})`
+        ).join("; ");
+        return `<div class="backup-preview-item"><strong>Sale:</strong> ${escapeBackupHtml(sale)}<br><strong>FOC:</strong> ${escapeBackupHtml(foc)}<br><strong>Tiers:</strong> ${tiers || "No tiers"}</div>`;
+      }).join("");
+      const preferenceLabels = {
+        [THEME_KEY]:"Theme", [INVOICE_SORT_KEY]:"Invoice sort order",
+        [INVOICE_SORT_FIELD_KEY]:"Invoice sort field",
+        omf_invoice_column_widths_v1:"Invoice table column widths",
+        omf_sidebar_collapsed_v1:"Sidebar collapsed state"
+      };
+      const preferenceRows = Object.entries(settings.preferences).map(([key, value]) => {
+        const supported = SETTINGS_LOCAL_KEYS.includes(key);
+        return `<div class="backup-preview-item"><strong>${escapeBackupHtml(preferenceLabels[key] || key)}</strong>: ${escapeBackupHtml(value)} <span class="backup-preview-status">${supported ? "Supported" : "Unsupported — will be skipped"}</span></div>`;
+      }).join("");
+
       host.innerHTML = `
-        <strong>Backup preview</strong>
-        <ul>
-          <li>Narcotics markings: ${preview.narcotics.added} new, ${preview.narcotics.duplicates} already present</li>
-          <li>Manual Discount markings: ${preview.discounts.added} new, ${preview.discounts.duplicates} already present</li>
-          <li>Bonus policies: ${preview.policies.added} new, ${preview.policies.duplicates} already present</li>
-          <li>Browser preferences: ${preview.preferencesToAdd.length} will be added, ${preview.ignoredPreferences} existing/unsupported entries skipped</li>
-        </ul>
-        <small>Merge only: existing settings are kept. Products, customers and booking data are excluded.</small>`;
+        <div class="backup-preview-top">
+          <strong>Backup contents — inspect and select what to import</strong>
+          <small>Only checked categories will be imported. Existing data is merged, not replaced.</small>
+        </div>
+        ${category("narcotics","Narcotics markings",settings.narcoticsCodes.length,narcoticsRows)}
+        ${category("manual-discounts","Manual Discount markings",settings.manualDiscountProducts.length,discountRows)}
+        ${category("bonus-policies","Bonus policies",settings.bonusPolicies.length,policyRows)}
+        ${category("preferences","Browser preferences",Object.keys(settings.preferences).length,preferenceRows)}
+        <div class="backup-preview-summary" id="settings-import-summary"></div>
+        <small>Products, customers and booking/session data are not included in this backup.</small>`;
+      host.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        input.addEventListener("change", () => updateSettingsImportSummary(preview));
+      });
+      updateSettingsImportSummary(preview);
       button.disabled = false;
+    }
+
+    function updateSettingsImportSummary(preview) {
+      const selection = getBackupImportSelection();
+      const summary = document.getElementById("settings-import-summary");
+      const button = document.getElementById("btn-import-settings");
+      if (!summary || !button) return;
+      const selected = [];
+      if (selection.narcotics) selected.push(`${preview.narcotics.added} new narcotics markings`);
+      if (selection.manualDiscounts) selected.push(`${preview.discounts.added} new manual discount markings`);
+      if (selection.bonusPolicies) selected.push(`${preview.policies.added} new bonus policies`);
+      if (selection.preferences) selected.push(`${preview.preferencesToAdd.length} browser preferences`);
+      summary.textContent = selected.length ? `Selected for import: ${selected.join(", ")}.` : "Nothing selected. Choose at least one category to enable importing.";
+      button.disabled = selected.length === 0;
     }
 
     async function importPendingSettings() {
       if (!pendingSettingsImport) return;
       const settings = pendingSettingsImport;
       const preview = previewSettingsImport(settings);
+      const selection = getBackupImportSelection();
+      if (!Object.values(selection).some(Boolean)) {
+        showToast("Select at least one category to import.", true);
+        return;
+      }
       try {
-        const narcotics = preview.narcotics.value;
-        const discounts = preview.discounts.value;
-        const policies = preview.policies.value;
-        await saveMasterKey("narcoticsCodes", narcotics);
-        await saveMasterKey("manualDiscountProducts", discounts);
-        await saveMasterKey("bonusPolicies", policies);
-        state.narcoticsCodes = narcotics;
-        state.manualDiscountProducts = discounts;
-        state.bonusPolicies = policies;
-        preview.preferencesToAdd.forEach(([key, value]) => {
+        if (selection.narcotics) {
+          await saveMasterKey("narcoticsCodes", preview.narcotics.value);
+          state.narcoticsCodes = preview.narcotics.value;
+        }
+        if (selection.manualDiscounts) {
+          await saveMasterKey("manualDiscountProducts", preview.discounts.value);
+          state.manualDiscountProducts = preview.discounts.value;
+        }
+        if (selection.bonusPolicies) {
+          await saveMasterKey("bonusPolicies", preview.policies.value);
+          state.bonusPolicies = preview.policies.value;
+        }
+        if (selection.preferences) preview.preferencesToAdd.forEach(([key, value]) => {
           if (!SETTINGS_LOCAL_KEYS.includes(key)) return;
           const current = localStorage.getItem(key);
           const isGeneratedDefault = (key === THEME_KEY && current === "light" && String(value) === "dark") ||
@@ -279,7 +365,7 @@
         });
         pendingSettingsImport = null;
         document.getElementById("settings-import-file").value = "";
-        document.getElementById("settings-import-preview").textContent = "Import completed. Imported settings have been merged with existing data.";
+        document.getElementById("settings-import-preview").textContent = "Import completed. Only the selected categories were merged with existing data.";
         document.getElementById("btn-import-settings").disabled = true;
         refreshAllUI();
         applyTheme(getSavedTheme());
@@ -1696,7 +1782,7 @@
         const settings = validateSettingsBackup(parsed);
         const preview = previewSettingsImport(settings);
         pendingSettingsImport = settings;
-        renderSettingsImportPreview(preview);
+        renderSettingsImportPreview(preview, settings);
       } catch (error) {
         host.textContent = error.message || "Could not read this backup file.";
         showToast("Invalid settings backup file.", true);
