@@ -433,7 +433,7 @@
     function normalizePolicies() {
       // Backward compatibility if any older flat policy items exist
       return (state.bonusPolicies || []).map((item, idx) => {
-        if (Array.isArray(item.tiers)) return item;
+        if (Array.isArray(item.tiers)) return { ...item, id: item.id || `pol_${idx}` };
         return {
           id: item.id || `pol_${idx}`,
           sale_code: stripLeadingZeros(item.product_code || item.sale_code || ""),
