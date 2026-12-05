@@ -1068,12 +1068,29 @@
       const tbody = document.getElementById("tbody-bonus");
       if (!tbody) return;
 
-      tbody.innerHTML = state.bonusPolicies.length
-        ? state.bonusPolicies.map((pol, idx) => {
+      const searchInput = document.getElementById("bonus-policy-company-search");
+      const query = (searchInput?.value || "").trim().toLocaleLowerCase();
+      const filteredPolicies = state.bonusPolicies
+        .map((pol, idx) => ({ pol, idx }))
+        .filter(({ pol }) => {
+          if (!query) return true;
+          const saleCode = stripLeadingZeros(pol.sale_code);
+          const focCode = stripLeadingZeros(pol.foc_code || pol.sale_code);
+          const saleCompany = String(prodMap.get(saleCode)?.company || "");
+          const focCompany = String(prodMap.get(focCode)?.company || "");
+          return saleCompany.toLocaleLowerCase().includes(query) ||
+            focCompany.toLocaleLowerCase().includes(query);
+        });
+
+      tbody.innerHTML = filteredPolicies.length
+        ? filteredPolicies.map(({ pol, idx }) => {
             const saleCode = stripLeadingZeros(pol.sale_code);
             const focCode = stripLeadingZeros(pol.foc_code || pol.sale_code);
             const saleProd = prodMap.get(saleCode);
             const focProd = prodMap.get(focCode);
+            const saleCompany = String(saleProd?.company || "").trim();
+            const focCompany = String(focProd?.company || "").trim();
+            const companyLabel = [...new Set([saleCompany, focCompany].filter(Boolean))].join(" / ") || "—";
 
             const saleLabel = `<div><span class="font-mono">${saleCode}</span> — ${saleProd ? saleProd.product_name : "Unlisted"}</div>`;
             const focLabel = focCode === saleCode
@@ -1090,11 +1107,12 @@
             return `<tr>
               <td>${saleLabel}</td>
               <td>${focLabel}</td>
+              <td>${companyLabel}</td>
               <td>${tiersHtml}</td>
               <td><div class="flex gap-2"><button onclick="editBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#238636] text-white">Edit</button><button onclick="deleteBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#da3633] text-white">Delete</button></div></td>
             </tr>`;
           }).join("")
-        : `<tr><td colspan="4" class="text-center text-[#8b949e] py-4">No bonus policies configured yet.</td></tr>`;
+        : `<tr><td colspan="5" class="text-center text-[#8b949e] py-4">${query ? "No saved bonus policies match this company." : "No bonus policies configured yet."}</td></tr>`;
     }
 
     window.deleteBonus = async function(idx) {
@@ -1484,6 +1502,7 @@
       showToast("CSV preview discarded. No policies were changed.");
     });
 
+    document.getElementById("bonus-policy-company-search").addEventListener("input", () => renderBonusTable(getProductMap()));
     document.getElementById("bonus-sale-company-filter").addEventListener("change", () => populateBonusProductDropdowns(getProductMap()));
     document.getElementById("bonus-foc-company-filter").addEventListener("change", () => populateBonusProductDropdowns(getProductMap()));
 
