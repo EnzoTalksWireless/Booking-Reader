@@ -138,30 +138,42 @@
     ];
     let pendingSettingsImport = null;
 
-    function buildSettingsBackup() {
+    function buildSettingsBackup(selection) {
       const preferences = {};
-      SETTINGS_LOCAL_KEYS.forEach(key => {
-        try {
-          const value = localStorage.getItem(key);
-          if (value !== null) preferences[key] = value;
-        } catch (error) { console.warn("Could not read preference for backup:", key, error); }
-      });
+      if (selection.preferences) {
+        SETTINGS_LOCAL_KEYS.forEach(key => {
+          try {
+            const value = localStorage.getItem(key);
+            if (value !== null) preferences[key] = value;
+          } catch (error) { console.warn("Could not read preference for backup:", key, error); }
+        });
+      }
       return {
         app: "OMF Booking Reader",
         type: "settings-backup",
         version: SETTINGS_BACKUP_VERSION,
         exportedAt: new Date().toISOString(),
         contents: {
-          narcoticsCodes: [...(state.narcoticsCodes || [])],
-          manualDiscountProducts: [...(state.manualDiscountProducts || [])],
-          bonusPolicies: [...(state.bonusPolicies || [])],
+          narcoticsCodes: selection.narcotics ? [...(state.narcoticsCodes || [])] : [],
+          manualDiscountProducts: selection.manualDiscounts ? [...(state.manualDiscountProducts || [])] : [],
+          bonusPolicies: selection.bonusPolicies ? [...(state.bonusPolicies || [])] : [],
           preferences
         }
       };
     }
 
     function downloadSettingsBackup() {
-      const backup = buildSettingsBackup();
+      const selection = {
+        narcotics: document.getElementById("backup-narcotics").checked,
+        manualDiscounts: document.getElementById("backup-manual-discounts").checked,
+        bonusPolicies: document.getElementById("backup-bonus-policies").checked,
+        preferences: document.getElementById("backup-preferences").checked
+      };
+      if (!Object.values(selection).some(Boolean)) {
+        showToast("Select at least one settings category to export.", true);
+        return;
+      }
+      const backup = buildSettingsBackup(selection);
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -1637,15 +1649,41 @@
       showToast("Current booking session cleared.");
     });
 
-    document.getElementById("btn-clear-master").addEventListener("click", async () => {
-      state.customers = [];
-      state.products = [];
-      state.bonusPolicies = [];
-      state.narcoticsCodes = [];
-      state.manualDiscountProducts = [];
-      await clearMasterStore();
-      refreshAllUI();
-      showToast("Master Products, Customers, and Bonus Policies cleared from browser.");
+    document.getElementById("btn-clear-selected").addEventListener("click", async () => {
+      const selected = Array.from(document.querySelectorAll("[data-clear-key]:checked")).map(input => input.dataset.clearKey);
+      if (!selected.length) {
+        showToast("Select at least one data category to clear.", true);
+        return;
+      }
+      const labels = selected.map(key => ({
+        customers:"Customer catalog", products:"Product catalog", bonusPolicies:"Bonus policies",
+        narcoticsCodes:"Narcotics markings", manualDiscountProducts:"Manual Discount markings",
+        preferences:"Browser display preferences"
+      }[key] || key));
+      if (!window.confirm("Permanently clear the selected data?\n\n" + labels.join("\n") + "\n\nThis cannot be undone.")) return;
+
+      try {
+        for (const key of selected) {
+          if (key === "preferences") {
+            SETTINGS_LOCAL_KEYS.forEach(localKey => localStorage.removeItem(localKey));
+            applyTheme("light");
+            const sortField = document.getElementById("invoice-sort-field");
+            const sortOrder = document.getElementById("invoice-sort-order");
+            if (sortField) sortField.value = "item";
+            if (sortOrder) sortOrder.value = "asc";
+            const sidebar = document.querySelector(".sidebar");
+            if (sidebar && typeof setDesktopSidebarCollapsed === "function") setDesktopSidebarCollapsed(false);
+            continue;
+          }
+          await saveMasterKey(key, []);
+          state[key] = [];
+        }
+        refreshAllUI();
+        showToast("Selected data cleared successfully.");
+      } catch (error) {
+        console.error("Selective data clear failed:", error);
+        showToast("Could not clear all selected data. Please try again.", true);
+      }
     });
 
     // Boot Application (with safe fallback if IndexedDB is restricted)
