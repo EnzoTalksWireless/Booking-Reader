@@ -367,8 +367,14 @@
           <div class="surface surface-pad">
             <h3 style="margin:0 0 6px;font-size:0.98rem;">Settings Backup & Restore</h3>
             <p class="page-desc" style="margin-bottom:14px;">Export browser settings and bonus policies to share with another device. Product and customer catalogs and booking data are never included.</p>
+            <div class="storage-option-list">
+              <label><input id="backup-narcotics" type="checkbox" checked> Narcotics markings</label>
+              <label><input id="backup-manual-discounts" type="checkbox" checked> Manual Discount markings</label>
+              <label><input id="backup-bonus-policies" type="checkbox" checked> Bonus policies</label>
+              <label><input id="backup-preferences" type="checkbox" checked> Browser display preferences (theme, sorting, column widths, sidebar)</label>
+            </div>
             <div class="backup-actions">
-              <button id="btn-export-settings" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export Settings</button>
+              <button id="btn-export-settings" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export Selected Settings</button>
             </div>
             <div class="backup-import">
               <label for="settings-import-file" class="backup-file-label">Choose backup file</label>
@@ -382,9 +388,17 @@
             <p class="page-desc" style="margin-bottom:14px;">Automatically cleared when closing this tab.</p>
             <button id="btn-clear-session" class="btn-danger">Clear Booking Session</button>
             <hr style="border:0;border-top:1px solid var(--border-subtle);margin:20px 0;">
-            <h3 style="margin:0 0 6px;font-size:0.98rem;">Master Catalog & Policies</h3>
-            <p class="page-desc" style="margin-bottom:14px;">Products and customers are stored in this browser until cleared. Clearing removes catalogs and saved policies.</p>
-            <button id="btn-clear-master" class="btn-danger">Clear Master & Bonus Data</button>
+            <h3 style="margin:0 0 6px;font-size:0.98rem;">Clear Selected Data</h3>
+            <p class="page-desc" style="margin-bottom:14px;">Choose exactly which saved data to remove. Unselected data will remain untouched.</p>
+            <div class="storage-option-list">
+              <label><input type="checkbox" data-clear-key="customers"> Customer catalog</label>
+              <label><input type="checkbox" data-clear-key="products"> Product catalog</label>
+              <label><input type="checkbox" data-clear-key="bonusPolicies"> Bonus policies</label>
+              <label><input type="checkbox" data-clear-key="narcoticsCodes"> Narcotics markings</label>
+              <label><input type="checkbox" data-clear-key="manualDiscountProducts"> Manual Discount markings</label>
+              <label><input type="checkbox" data-clear-key="preferences"> Browser display preferences</label>
+            </div>
+            <button id="btn-clear-selected" class="btn-danger" type="button">Clear Selected Data</button>
           </div>
         </div>
       </section>
