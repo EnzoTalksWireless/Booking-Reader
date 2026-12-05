@@ -263,33 +263,33 @@
       const productLabel = code => {
         const normalized = stripLeadingZeros(code);
         const product = products.get(normalized);
-        return product ? \`\${normalized} — \${product.product_name} (\${product.company || "Company not set"})\` : \`\${normalized} — Product not in this device's catalog\`;
+        return product ? `${normalized} — ${product.product_name} (${product.company || "Company not set"})` : `${normalized} — Product not in this device's catalog`;
       };
-      const category = (id, label, count, detail) => \`
+      const category = (id, label, count, detail) => `
         <section class="backup-preview-category">
-          <label class="backup-preview-heading"><input id="import-select-\${id}" type="checkbox" checked>
-            <strong>\${label}</strong><span>\${count} item(s) in backup</span>
+          <label class="backup-preview-heading"><input id="import-select-${id}" type="checkbox" checked>
+            <strong>${label}</strong><span>${count} item(s) in backup</span>
           </label>
-          <div class="backup-preview-items">\${detail || '<div class="text-muted">No entries in this category.</div>'}</div>
-        </section>\`;
+          <div class="backup-preview-items">${detail || '<div class="text-muted">No entries in this category.</div>'}</div>
+        </section>`;
 
       const narcoticsRows = settings.narcoticsCodes.map(code =>
-        \`<div class="backup-preview-item">\${escapeBackupHtml(productLabel(code))}</div>\`).join("");
+        `<div class="backup-preview-item">${escapeBackupHtml(productLabel(code))}</div>`).join("");
       const discountRows = settings.manualDiscountProducts.map(value => {
         let company = "Unknown company", code = String(value);
         try {
           const parsed = JSON.parse(value);
           if (Array.isArray(parsed)) { company = parsed[0] || "Unknown company"; code = parsed[1] || ""; }
         } catch (_) {}
-        return \`<div class="backup-preview-item"><strong>\${escapeBackupHtml(company)}</strong> — \${escapeBackupHtml(productLabel(code))}</div>\`;
+        return `<div class="backup-preview-item"><strong>${escapeBackupHtml(company)}</strong> — ${escapeBackupHtml(productLabel(code))}</div>`;
       }).join("");
       const policyRows = settings.bonusPolicies.map(policy => {
         const sale = productLabel(policy.sale_code);
         const foc = productLabel(policy.foc_code || policy.sale_code);
         const tiers = (policy.tiers || []).map(t =>
-          \`\${escapeBackupHtml(t.min_qty)} + \${escapeBackupHtml(t.bonus_qty)} (\${escapeBackupHtml(t.start_date || "No start")} → \${escapeBackupHtml(t.end_date || "No expiry")})\`
+          `${escapeBackupHtml(t.min_qty)} + ${escapeBackupHtml(t.bonus_qty)} (${escapeBackupHtml(t.start_date || "No start")} → ${escapeBackupHtml(t.end_date || "No expiry")})`
         ).join("; ");
-        return \`<div class="backup-preview-item"><strong>Sale:</strong> \${escapeBackupHtml(sale)}<br><strong>FOC:</strong> \${escapeBackupHtml(foc)}<br><strong>Tiers:</strong> \${tiers || "No tiers"}</div>\`;
+        return `<div class="backup-preview-item"><strong>Sale:</strong> ${escapeBackupHtml(sale)}<br><strong>FOC:</strong> ${escapeBackupHtml(foc)}<br><strong>Tiers:</strong> ${tiers || "No tiers"}</div>`;
       }).join("");
       const preferenceLabels = {
         [THEME_KEY]:"Theme", [INVOICE_SORT_KEY]:"Invoice sort order",
@@ -299,20 +299,20 @@
       };
       const preferenceRows = Object.entries(settings.preferences).map(([key, value]) => {
         const supported = SETTINGS_LOCAL_KEYS.includes(key);
-        return \`<div class="backup-preview-item"><strong>\${escapeBackupHtml(preferenceLabels[key] || key)}</strong>: \${escapeBackupHtml(value)} <span class="backup-preview-status">\${supported ? "Supported" : "Unsupported — will be skipped"}</span></div>\`;
+        return `<div class="backup-preview-item"><strong>${escapeBackupHtml(preferenceLabels[key] || key)}</strong>: ${escapeBackupHtml(value)} <span class="backup-preview-status">${supported ? "Supported" : "Unsupported — will be skipped"}</span></div>`;
       }).join("");
 
-      host.innerHTML = \`
+      host.innerHTML = `
         <div class="backup-preview-top">
           <strong>Backup contents — inspect and select what to import</strong>
           <small>Only checked categories will be imported. Existing data is merged, not replaced.</small>
         </div>
-        \${category("narcotics","Narcotics markings",settings.narcoticsCodes.length,narcoticsRows)}
-        \${category("manual-discounts","Manual Discount markings",settings.manualDiscountProducts.length,discountRows)}
-        \${category("bonus-policies","Bonus policies",settings.bonusPolicies.length,policyRows)}
-        \${category("preferences","Browser preferences",Object.keys(settings.preferences).length,preferenceRows)}
+        ${category("narcotics","Narcotics markings",settings.narcoticsCodes.length,narcoticsRows)}
+        ${category("manual-discounts","Manual Discount markings",settings.manualDiscountProducts.length,discountRows)}
+        ${category("bonus-policies","Bonus policies",settings.bonusPolicies.length,policyRows)}
+        ${category("preferences","Browser preferences",Object.keys(settings.preferences).length,preferenceRows)}
         <div class="backup-preview-summary" id="settings-import-summary"></div>
-        <small>Products, customers and booking/session data are not included in this backup.</small>\`;
+        <small>Products, customers and booking/session data are not included in this backup.</small>`;
       host.querySelectorAll('input[type="checkbox"]').forEach(input => {
         input.addEventListener("change", () => updateSettingsImportSummary(preview));
       });
@@ -326,11 +326,11 @@
       const button = document.getElementById("btn-import-settings");
       if (!summary || !button) return;
       const selected = [];
-      if (selection.narcotics) selected.push(\`\${preview.narcotics.added} new narcotics markings\`);
-      if (selection.manualDiscounts) selected.push(\`\${preview.discounts.added} new manual discount markings\`);
-      if (selection.bonusPolicies) selected.push(\`\${preview.policies.added} new bonus policies\`);
-      if (selection.preferences) selected.push(\`\${preview.preferencesToAdd.length} browser preferences\`);
-      summary.textContent = selected.length ? \`Selected for import: \${selected.join(", ")}.\` : "Nothing selected. Choose at least one category to enable importing.";
+      if (selection.narcotics) selected.push(`${preview.narcotics.added} new narcotics markings`);
+      if (selection.manualDiscounts) selected.push(`${preview.discounts.added} new manual discount markings`);
+      if (selection.bonusPolicies) selected.push(`${preview.policies.added} new bonus policies`);
+      if (selection.preferences) selected.push(`${preview.preferencesToAdd.length} browser preferences`);
+      summary.textContent = selected.length ? `Selected for import: ${selected.join(", ")}.` : "Nothing selected. Choose at least one category to enable importing.";
       button.disabled = selected.length === 0;
     }
 
