@@ -766,6 +766,34 @@
       });
     }
 
+    function formatBookingTime(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "-";
+
+      // OMF timestamps are commonly stored as 24-hour time strings.
+      const ampm = raw.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)/i);
+      if (ampm) {
+        let hour = Number(ampm[1]) % 12;
+        if (ampm[3].toUpperCase() === "PM") hour += 12;
+        return `${hour % 12 || 12}:${ampm[2]} ${hour >= 12 ? "PM" : "AM"}`;
+      }
+
+      const time = raw.match(/(?:^|[T\s])(\d{1,2}):(\d{2})(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/i);
+      if (time) {
+        const hour24 = Number(time[1]);
+        const minute = Number(time[2]);
+        if (hour24 <= 23 && minute <= 59) {
+          return `${hour24 % 12 || 12}:${String(minute).padStart(2, "0")} ${hour24 >= 12 ? "PM" : "AM"}`;
+        }
+      }
+
+      const parsed = new Date(raw);
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+      }
+      return raw;
+    }
+
     function renderBookingsTable(custMap, prodMap, direction = 0) {
       const filtered = getFilteredInvoiceBookings();
       const host = document.getElementById("invoice-list");
@@ -822,6 +850,7 @@
               <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
               <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
               <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
+              <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
               <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
               <div class="invoice-source-meta"><small>SOURCE FILE</small><details class="invoice-source-file"><summary>${booking.filename || "Imported booking"}</summary><div>${booking.filename || "Imported booking"}</div></details><span>${rows.length} displayed item(s)</span></div>
             </div>
