@@ -447,3 +447,10 @@ img,svg,video,canvas{max-width:100%}
 .settings-import-preview ul{margin:6px 0 8px;padding-left:19px}
 .settings-import-preview small{display:block;color:var(--text-muted)}
 #btn-import-settings:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Selectable settings backup and selective storage clearing */
+.storage-option-list{display:grid;gap:9px;margin:12px 0 16px;padding:12px;border:1px solid var(--border-subtle);border-radius:10px;background:var(--bg-subtle)}
+.storage-option-list label{display:flex;align-items:flex-start;gap:9px;color:var(--text-primary);font-size:.82rem;line-height:1.4;cursor:pointer}
+.storage-option-list input[type="checkbox"]{flex:0 0 auto;margin-top:2px;accent-color:var(--accent)}
+#btn-clear-selected{margin-top:4px}
