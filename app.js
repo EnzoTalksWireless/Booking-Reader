@@ -1137,6 +1137,8 @@
       if (!total) return;
       const next = Math.max(0, Math.min(currentInvoiceIndex + direction, total - 1));
       if (next === currentInvoiceIndex) return;
+      // Collapse the order map when moving between invoices so the next order is immediately visible.
+      closeOrderMap();
       currentInvoiceIndex = next;
       renderBookingsTable(getCustomerMap(), getProductMap(), direction);
       document.getElementById("invoice-list").scrollIntoView({behavior:"smooth",block:"start"});
