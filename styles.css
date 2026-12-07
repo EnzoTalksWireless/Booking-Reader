@@ -503,3 +503,9 @@ img,svg,video,canvas{max-width:100%}
  .order-map-canvas{height:55vh;min-height:320px}
  .invoice-topline-actions{justify-content:flex-start}
 }
+
+
+/* Order map view selector */
+.map-view-field{flex:0 1 170px}
+.map-view-field select{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-page);color:var(--text-primary);font-size:.82rem}
+@media(max-width:600px){.map-view-field{flex-basis:100%}}
