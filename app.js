@@ -882,8 +882,9 @@
     }
 
     function getBookingCoordinates(booking) {
-      const lat = Number(booking?.gps_latitude);
-      const lng = Number(booking?.gps_longitude);
+      if (String(booking?.gps_latitude ?? "").trim() === "" || String(booking?.gps_longitude ?? "").trim() === "") return null;
+      const lat = Number(booking.gps_latitude);
+      const lng = Number(booking.gps_longitude);
       if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return null;
       return { lat, lng };
     }
@@ -975,6 +976,10 @@
 
     function openOrderMap(focusBookingNumber = null) {
       pendingMapFocusBooking = focusBookingNumber === null ? null : String(focusBookingNumber);
+      if (focusBookingNumber !== null) {
+        document.getElementById("map-customer-search").value = "";
+        document.getElementById("map-date-filter").value = "";
+      }
       const panel = document.getElementById("order-map-panel");
       panel?.classList.remove("hidden");
       const button = document.getElementById("btn-toggle-order-map");
