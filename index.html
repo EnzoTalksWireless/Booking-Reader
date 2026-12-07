@@ -167,6 +167,7 @@
         <div class="booking-map-toolbar"><div><strong>Customer locations</strong><span class="text-muted">Plot GPS coordinates saved in each order's SOMASTER record.</span></div><button id="btn-toggle-order-map" class="btn-primary" type="button">Show All Orders on Map</button></div>
         <section id="order-map-panel" class="surface order-map-panel hidden" aria-label="Order locations map">
           <div class="order-map-controls">
+            <div class="map-control-field map-view-field"><label for="map-view-select">Map view</label><select id="map-view-select" aria-label="Choose map view"><option value="street">Street View</option><option value="satellite">Satellite View</option><option value="hybrid">Hybrid View</option></select></div>
             <div class="map-control-field"><label for="map-customer-search">Find customer</label><input id="map-customer-search" type="search" placeholder="Name, customer code, address or city" autocomplete="off"></div>
             <div class="map-control-field"><label for="map-date-filter">Booking date</label><input id="map-date-filter" type="date"></div>
             <button id="btn-clear-map-filters" class="btn-secondary" type="button">Clear map filters</button>
@@ -174,7 +175,7 @@
           </div>
           <div class="order-map-summary"><span id="map-result-count">No mapped orders yet</span><span>Markers group orders at the same GPS location.</span></div>
           <div id="order-map" class="order-map-canvas" role="application" aria-label="Map of customer order locations"></div>
-          <p class="map-attribution-note">Map data &copy; OpenStreetMap contributors. Selecting a marker shows its orders and Google Maps directions.</p>
+          <p class="map-attribution-note">Street map data &copy; OpenStreetMap contributors. Satellite imagery and hybrid labels &copy; Esri and its imagery providers. Selecting a marker shows its orders and Google Maps directions.</p>
         </section>
         <div class="invoice-navigation" id="invoice-navigation" aria-label="Invoice navigation"><button id="invoice-prev" class="btn-secondary" type="button">← Previous</button><span id="invoice-position" class="invoice-position">0 / 0</span><button id="invoice-next" class="btn-primary" type="button">Next →</button></div><div id="invoice-list" class="invoice-list" aria-live="polite"></div>
       </section>

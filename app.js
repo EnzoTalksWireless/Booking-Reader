@@ -874,6 +874,9 @@
     let orderMap = null;
     let orderMapMarkers = [];
     let pendingMapFocusBooking = null;
+    let orderMapView = "street";
+    let orderMapBaseLayer = null;
+    let orderMapLabelLayer = null;
 
     function escapeMapText(value) {
       return String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -917,12 +920,39 @@
       }
       if (!orderMap) {
         orderMap = L.map(host, { scrollWheelZoom: true }).setView([30.3753, 69.3451], 6);
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        orderMapBaseLayer = {
+          street: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+          }),
+          satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+          })
+        };
+        orderMapLabelLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
           maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-        }).addTo(orderMap);
+          attribution: 'Labels &copy; Esri'
+        });
+        setOrderMapView(document.getElementById("map-view-select")?.value || orderMapView);
       }
       return true;
+    }
+
+    function setOrderMapView(view) {
+      const allowedViews = ["street", "satellite", "hybrid"];
+      orderMapView = allowedViews.includes(view) ? view : "street";
+      if (!orderMap || !orderMapBaseLayer) return;
+      Object.values(orderMapBaseLayer).forEach(layer => {
+        if (orderMap.hasLayer(layer)) orderMap.removeLayer(layer);
+      });
+      if (orderMapLabelLayer && orderMap.hasLayer(orderMapLabelLayer)) orderMap.removeLayer(orderMapLabelLayer);
+      const isStreet = orderMapView === "street";
+      orderMap.addLayer(orderMapBaseLayer[isStreet ? "street" : "satellite"]);
+      if (orderMapView === "hybrid" && orderMapLabelLayer) orderMap.addLayer(orderMapLabelLayer);
+      const selector = document.getElementById("map-view-select");
+      if (selector && selector.value !== orderMapView) selector.value = orderMapView;
+      orderMap.invalidateSize();
     }
 
     function renderOrderMap(focusBookingNumber = null) {
@@ -1793,6 +1823,7 @@
       else closeOrderMap();
     });
     document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
+    document.getElementById("map-view-select").addEventListener("change", event => setOrderMapView(event.target.value));
     document.getElementById("map-customer-search").addEventListener("input", () => { pendingMapFocusBooking = null; renderOrderMap(); });
     document.getElementById("map-date-filter").addEventListener("change", () => { pendingMapFocusBooking = null; renderOrderMap(); });
     document.getElementById("btn-clear-map-filters").addEventListener("click", () => {
