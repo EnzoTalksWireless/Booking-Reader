@@ -893,10 +893,11 @@
       const selectedHash = document.getElementById("filter-omf-file")?.value || "";
       const customerQuery = (document.getElementById("map-customer-search")?.value || "").trim().toLowerCase();
       const selectedDate = document.getElementById("map-date-filter")?.value || "";
+      const customerMap = getCustomerMap();
       return state.bookings.filter(booking => {
         if (selectedHash && booking.file_hash !== selectedHash) return false;
         if (pendingMapFocusBooking && String(booking.booking_number) !== String(pendingMapFocusBooking)) return false;
-        const customer = getCustomerMap().get(booking.customer_code);
+        const customer = customerMap.get(booking.customer_code);
         if (customerQuery && ![booking.customer_code, customer?.customer_name, customer?.address, customer?.city].some(v => String(v || "").toLowerCase().includes(customerQuery))) return false;
         if (selectedDate) {
           const raw = String(booking.booking_date || "").trim();
@@ -933,6 +934,7 @@
       const withCoordinates = allFiltered.map(booking => ({ booking, coordinates: getBookingCoordinates(booking) })).filter(item => item.coordinates);
       const missingCount = allFiltered.length - withCoordinates.length;
       const groups = new Map();
+      const customerMap = getCustomerMap();
       withCoordinates.forEach(item => {
         const key = `${item.coordinates.lat.toFixed(6)},${item.coordinates.lng.toFixed(6)}`;
         if (!groups.has(key)) groups.set(key, { ...item.coordinates, bookings: [] });
@@ -949,7 +951,7 @@
         });
         const marker = L.marker([group.lat, group.lng], { icon }).addTo(orderMap);
         const orderRows = group.bookings.map(booking => {
-          const customer = getCustomerMap().get(booking.customer_code);
+          const customer = customerMap.get(booking.customer_code);
           const name = customer?.customer_name || "Unknown customer";
           const destination = `https://www.google.com/maps/dir/?api=1&destination=${group.lat},${group.lng}`;
           return `<div class="map-popup-order"><strong>Order #${escapeMapText(booking.booking_number)}</strong> · ${escapeMapText(name)}<br><span>${escapeMapText(booking.customer_code)} · ${escapeMapText(formatBookingTime(booking.booking_timestamp))} · PKR ${(Number(booking.booking_total)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><br><a href="${destination}" target="_blank" rel="noopener noreferrer">Get directions</a> <button type="button" class="map-popup-open-order" data-map-booking="${escapeMapText(booking.booking_number)}">View invoice</button></div>`;
