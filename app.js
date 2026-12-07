@@ -668,6 +668,7 @@
       fileSel.innerHTML = `<option value="">All Imported Files (${state.importedFiles.length})</option>` +
         state.importedFiles.map(f => `<option value="${f.fileHash}">${f.filename}</option>`).join("");
       fileSel.value = prevFile;
+      if (!document.getElementById("order-map-panel")?.classList.contains("hidden")) renderOrderMap();
 
       renderCompanyFilter();
       renderBookingsTable(custMap, prodMap);
@@ -865,6 +866,131 @@
       });
     }
 
+    // ==========================================
+    // ORDER LOCATION MAP (SOMASTER GPS)
+    // Coordinates are read from SOMASTER fields 7 (latitude) and 8 (longitude).
+    // Leaflet + OpenStreetMap run entirely in the browser; no API key required.
+    // ==========================================
+    let orderMap = null;
+    let orderMapMarkers = [];
+    let pendingMapFocusBooking = null;
+
+    function escapeMapText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+    }
+
+    function getBookingCoordinates(booking) {
+      const lat = Number(booking?.gps_latitude);
+      const lng = Number(booking?.gps_longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat === 0 && lng === 0)) return null;
+      return { lat, lng };
+    }
+
+    function getMapBookings() {
+      const selectedHash = document.getElementById("filter-omf-file")?.value || "";
+      const customerQuery = (document.getElementById("map-customer-search")?.value || "").trim().toLowerCase();
+      const selectedDate = document.getElementById("map-date-filter")?.value || "";
+      return state.bookings.filter(booking => {
+        if (selectedHash && booking.file_hash !== selectedHash) return false;
+        if (pendingMapFocusBooking && String(booking.booking_number) !== String(pendingMapFocusBooking)) return false;
+        const customer = getCustomerMap().get(booking.customer_code);
+        if (customerQuery && ![booking.customer_code, customer?.customer_name, customer?.address, customer?.city].some(v => String(v || "").toLowerCase().includes(customerQuery))) return false;
+        if (selectedDate) {
+          const raw = String(booking.booking_date || "").trim();
+          const parts = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+          const normalized = parts ? `${parts[3]}-${String(parts[2]).padStart(2,"0")}-${String(parts[1]).padStart(2,"0")}` : raw.slice(0,10);
+          if (normalized !== selectedDate) return false;
+        }
+        return true;
+      });
+    }
+
+    function initializeOrderMap() {
+      const host = document.getElementById("order-map");
+      if (!host || !window.L) {
+        if (host) host.innerHTML = '<div class="map-unavailable">The map library could not be loaded. Check your internet connection and refresh the page.</div>';
+        return false;
+      }
+      if (!orderMap) {
+        orderMap = L.map(host, { scrollWheelZoom: true }).setView([30.3753, 69.3451], 6);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        }).addTo(orderMap);
+      }
+      return true;
+    }
+
+    function renderOrderMap(focusBookingNumber = null) {
+      if (focusBookingNumber !== null) pendingMapFocusBooking = String(focusBookingNumber);
+      if (!initializeOrderMap()) return;
+      orderMapMarkers.forEach(marker => orderMap.removeLayer(marker));
+      orderMapMarkers = [];
+      const allFiltered = getMapBookings();
+      const withCoordinates = allFiltered.map(booking => ({ booking, coordinates: getBookingCoordinates(booking) })).filter(item => item.coordinates);
+      const missingCount = allFiltered.length - withCoordinates.length;
+      const groups = new Map();
+      withCoordinates.forEach(item => {
+        const key = `${item.coordinates.lat.toFixed(6)},${item.coordinates.lng.toFixed(6)}`;
+        if (!groups.has(key)) groups.set(key, { ...item.coordinates, bookings: [] });
+        groups.get(key).bookings.push(item.booking);
+      });
+
+      groups.forEach(group => {
+        const count = group.bookings.length;
+        const icon = L.divIcon({
+          className: "order-map-marker-wrap",
+          html: `<span class="order-map-marker">${count}</span>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+        const marker = L.marker([group.lat, group.lng], { icon }).addTo(orderMap);
+        const orderRows = group.bookings.map(booking => {
+          const customer = getCustomerMap().get(booking.customer_code);
+          const name = customer?.customer_name || "Unknown customer";
+          const destination = `https://www.google.com/maps/dir/?api=1&destination=${group.lat},${group.lng}`;
+          return `<div class="map-popup-order"><strong>Order #${escapeMapText(booking.booking_number)}</strong> · ${escapeMapText(name)}<br><span>${escapeMapText(booking.customer_code)} · ${escapeMapText(formatBookingTime(booking.booking_timestamp))} · PKR ${(Number(booking.booking_total)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span><br><a href="${destination}" target="_blank" rel="noopener noreferrer">Get directions</a> <button type="button" class="map-popup-open-order" data-map-booking="${escapeMapText(booking.booking_number)}">View invoice</button></div>`;
+        }).join("");
+        marker.bindPopup(`<div class="map-popup"><strong>${count} order${count===1?"":"s"} at this location</strong>${orderRows}</div>`);
+        orderMapMarkers.push(marker);
+      });
+
+      const countEl = document.getElementById("map-result-count");
+      if (countEl) countEl.textContent = `${withCoordinates.length} mapped orders · ${groups.size} locations · ${missingCount} without GPS`;
+      const bounds = orderMapMarkers.map(marker => marker.getLatLng());
+      if (bounds.length) {
+        if (pendingMapFocusBooking) {
+          const target = withCoordinates.find(item => String(item.booking.booking_number) === pendingMapFocusBooking);
+          if (target) orderMap.setView([target.coordinates.lat, target.coordinates.lng], 16);
+          else orderMap.fitBounds(L.latLngBounds(bounds), { padding: [28, 28], maxZoom: 14 });
+        } else if (bounds.length === 1) orderMap.setView(bounds[0], 14);
+        else orderMap.fitBounds(L.latLngBounds(bounds), { padding: [28, 28], maxZoom: 14 });
+      } else {
+        orderMap.setView([30.3753, 69.3451], 6);
+      }
+      orderMap.invalidateSize();
+    }
+
+    function openOrderMap(focusBookingNumber = null) {
+      pendingMapFocusBooking = focusBookingNumber === null ? null : String(focusBookingNumber);
+      const panel = document.getElementById("order-map-panel");
+      panel?.classList.remove("hidden");
+      const button = document.getElementById("btn-toggle-order-map");
+      if (button) button.textContent = "Hide Map";
+      renderOrderMap();
+      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => orderMap?.invalidateSize(), 120);
+    }
+
+    function closeOrderMap() {
+      document.getElementById("order-map-panel")?.classList.add("hidden");
+      const button = document.getElementById("btn-toggle-order-map");
+      if (button) button.textContent = "Show All Orders on Map";
+      pendingMapFocusBooking = null;
+    }
+
     function formatBookingTime(value) {
       const raw = String(value || "").trim();
       if (!raw) return "-";
@@ -943,7 +1069,7 @@
         const bonusCount = rows.reduce((sum,r)=>sum+(Number(r.bonusQty)||0),0);
         host.innerHTML = `
           <article class="invoice-card invoice-enter-${direction < 0 ? "prev" : direction > 0 ? "next" : "none"}">
-            <div class="invoice-topline"><div><span class="invoice-kicker">SALES INVOICE</span><h3>Order #${booking.booking_number}</h3></div><span class="invoice-date">${booking.booking_date || "Date unavailable"}</span></div>
+            <div class="invoice-topline"><div><span class="invoice-kicker">SALES INVOICE</span><h3>Order #${booking.booking_number}</h3></div><div class="invoice-topline-actions"><span class="invoice-date">${booking.booking_date || "Date unavailable"}</span>${getBookingCoordinates(booking) ? `<button type="button" class="btn-secondary invoice-map-button" data-map-booking="${escapeMapText(booking.booking_number)}" aria-label="Show location for order ${escapeMapText(booking.booking_number)}">⌖ View Location</button>` : `<span class="map-no-gps" title="No valid GPS coordinates in SOMASTER">GPS unavailable</span>`}</div></div>
             <div class="invoice-meta-grid">
               <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
               <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
@@ -1653,7 +1779,39 @@
       showToast(`${wasEditing ? "Updated" : "Saved"} policy with ${tiers.length} tier(s) in browser storage.`);
     });
 
-    document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
+    document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); if (!document.getElementById("order-map-panel")?.classList.contains("hidden")) { pendingMapFocusBooking = null; renderOrderMap(); } });
+    document.getElementById("btn-toggle-order-map").addEventListener("click", () => {
+      const panel = document.getElementById("order-map-panel");
+      if (panel.classList.contains("hidden")) openOrderMap();
+      else closeOrderMap();
+    });
+    document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
+    document.getElementById("map-customer-search").addEventListener("input", () => { pendingMapFocusBooking = null; renderOrderMap(); });
+    document.getElementById("map-date-filter").addEventListener("change", () => { pendingMapFocusBooking = null; renderOrderMap(); });
+    document.getElementById("btn-clear-map-filters").addEventListener("click", () => {
+      document.getElementById("map-customer-search").value = "";
+      document.getElementById("map-date-filter").value = "";
+      pendingMapFocusBooking = null;
+      renderOrderMap();
+    });
+    document.getElementById("invoice-list").addEventListener("click", event => {
+      const button = event.target.closest("[data-map-booking]");
+      if (button) openOrderMap(button.dataset.mapBooking);
+    });
+    document.getElementById("order-map").addEventListener("click", event => {
+      const button = event.target.closest("[data-map-booking]");
+      if (!button) return;
+      const bookingNumber = button.dataset.mapBooking;
+      closeOrderMap();
+      const filtered = getFilteredInvoiceBookings();
+      const index = filtered.findIndex(booking => String(booking.booking_number) === String(bookingNumber));
+      if (index >= 0) {
+        currentInvoiceIndex = index;
+        lastInvoiceKey = "";
+        renderBookingsTable(getCustomerMap(), getProductMap());
+        document.getElementById("invoice-list").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    });
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
