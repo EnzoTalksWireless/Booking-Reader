@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OMF Booking Suite — Minimalist</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
 <body>
   <div class="app-shell">
@@ -162,6 +164,18 @@
           <summary><span class="company-filter-bubble-label">Company filter</span><span id="company-filter-summary" class="company-filter-summary">All companies</span></summary>
           <div id="company-filter-list" class="company-filter-list"><span class="text-muted">Import product catalog to load companies.</span></div>
         </details>
+        <div class="booking-map-toolbar"><div><strong>Customer locations</strong><span class="text-muted">Plot GPS coordinates saved in each order's SOMASTER record.</span></div><button id="btn-toggle-order-map" class="btn-primary" type="button">Show All Orders on Map</button></div>
+        <section id="order-map-panel" class="surface order-map-panel hidden" aria-label="Order locations map">
+          <div class="order-map-controls">
+            <div class="map-control-field"><label for="map-customer-search">Find customer</label><input id="map-customer-search" type="search" placeholder="Name, customer code, address or city" autocomplete="off"></div>
+            <div class="map-control-field"><label for="map-date-filter">Booking date</label><input id="map-date-filter" type="date"></div>
+            <button id="btn-clear-map-filters" class="btn-secondary" type="button">Clear map filters</button>
+            <button id="btn-close-order-map" class="btn-secondary" type="button">Close map</button>
+          </div>
+          <div class="order-map-summary"><span id="map-result-count">No mapped orders yet</span><span>Markers group orders at the same GPS location.</span></div>
+          <div id="order-map" class="order-map-canvas" role="application" aria-label="Map of customer order locations"></div>
+          <p class="map-attribution-note">Map data &copy; OpenStreetMap contributors. Selecting a marker shows its orders and Google Maps directions.</p>
+        </section>
         <div class="invoice-navigation" id="invoice-navigation" aria-label="Invoice navigation"><button id="invoice-prev" class="btn-secondary" type="button">← Previous</button><span id="invoice-position" class="invoice-position">0 / 0</span><button id="invoice-next" class="btn-primary" type="button">Next →</button></div><div id="invoice-list" class="invoice-list" aria-live="polite"></div>
       </section>
 
