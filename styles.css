@@ -1124,3 +1124,56 @@ body, button, input, select, textarea {
     width: min(340px, calc(100vw - 48px));
   }
 }
+
+
+/* Custom scrollbar — theme-aware styling for page and nested scroll areas. */
+:root {
+  --scrollbar-track: #E8DACA;
+  --scrollbar-thumb: #B89A7D;
+  --scrollbar-thumb-hover: #96765D;
+}
+:root[data-theme="dark"] {
+  --scrollbar-track: #211710;
+  --scrollbar-thumb: #8F6B50;
+  --scrollbar-thumb-hover: #B58A68;
+}
+
+/* Firefox */
+html,
+body,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Chromium, Edge and Safari */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb {
+  min-height: 30px;
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  border-color: var(--scrollbar-track);
+}
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+/* Keep scrollbars visually lighter on narrow touch screens. */
+@media (max-width: 760px) {
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+}
