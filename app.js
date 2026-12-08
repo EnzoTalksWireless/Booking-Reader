@@ -1980,16 +1980,11 @@
     });
     document.getElementById("btn-import-settings").addEventListener("click", importPendingSettings);
 
-    document.getElementById("btn-export-excel").addEventListener("click", () => {
-      if (!state.bookings.length || !state.bookingDetails.length) {
-        showToast("Import at least one OMF booking before exporting.", true);
-        return;
-      }
-
+    function buildBookingExportRows(bonusOnly = false) {
       const customerMap = getCustomerMap();
       const productMap = getProductMap();
       const bookingMap = new Map(state.bookings.map(b => [String(b.booking_number), b]));
-      const exportRows = [];
+      const rows = [];
 
       state.bookingDetails.forEach(detail => {
         const booking = bookingMap.get(String(detail.booking_number));
@@ -2003,21 +1998,22 @@
         const productName = product?.product_name || product?.name || "Unmatched product";
         const quantities = computeLineBonuses(detail.product_code, detail.quantity);
 
-        // Keep the sold product on its own row. Same-product bonus is shown beside its sales quantity.
-        exportRows.push({
-          "Customer Name": customerName,
-          "Customer Code": customerCode,
-          "Product Name": productName,
-          "Product Code": productCode,
-          "Sales Quantity": Number(detail.quantity) || 0,
-          "Bonus Quantity": Number(quantities.selfBonus) || 0
-        });
+        if (!bonusOnly || Number(quantities.selfBonus) > 0) {
+          rows.push({
+            "Customer Name": customerName,
+            "Customer Code": customerCode,
+            "Product Name": productName,
+            "Product Code": productCode,
+            "Sales Quantity": Number(detail.quantity) || 0,
+            "Bonus Quantity": Number(quantities.selfBonus) || 0
+          });
+        }
 
-        // A bonus of a different product is represented as a separate product row.
         quantities.crossBonuses.forEach(bonus => {
+          if (Number(bonus.qty) <= 0) return;
           const bonusCode = String(bonus.foc_code || "");
           const bonusProduct = productMap.get(stripLeadingZeros(bonusCode));
-          exportRows.push({
+          rows.push({
             "Customer Name": customerName,
             "Customer Code": customerCode,
             "Product Name": bonusProduct?.product_name || bonusProduct?.name || "Unmatched bonus product",
@@ -2028,23 +2024,68 @@
         });
       });
 
+      return bonusOnly ? rows.filter(row => Number(row["Bonus Quantity"]) > 0) : rows;
+    }
+
+    function makeBookingExportSheet(rows) {
+      const headers = ["Customer Name", "Customer Code", "Product Name", "Product Code", "Sales Quantity", "Bonus Quantity"];
+      const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
+      worksheet["!cols"] = [
+        { wch: 30 }, { wch: 16 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+      ];
+      if (worksheet["!ref"]) {
+        worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+        worksheet["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+      }
+      return worksheet;
+    }
+
+    function ensureBookingDataAvailable() {
+      if (!state.bookings.length || !state.bookingDetails.length) {
+        showToast("Import at least one OMF booking before exporting.", true);
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById("btn-export-excel").addEventListener("click", () => {
+      if (!ensureBookingDataAvailable()) return;
+      const exportRows = buildBookingExportRows(false);
       if (!exportRows.length) {
         showToast("No matching booking details were found to export.", true);
         return;
       }
 
-      const headers = ["Customer Name", "Customer Code", "Product Name", "Product Code", "Sales Quantity", "Bonus Quantity"];
-      const worksheet = XLSX.utils.json_to_sheet(exportRows, { header: headers });
-      worksheet["!cols"] = [
-        { wch: 30 }, { wch: 16 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
-      ];
-      worksheet["!autofilter"] = { ref: worksheet["!ref"] };
-      worksheet["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, makeBookingExportSheet(exportRows), "All Bookings");
+
+      // Preserve the original imported booking records in hidden sheets so this
+      // complete export can be imported back without losing order boundaries or fields.
+      const headersSheet = XLSX.utils.json_to_sheet(state.bookings);
+      const linesSheet = XLSX.utils.json_to_sheet(state.bookingDetails);
+      XLSX.utils.book_append_sheet(workbook, headersSheet, "Booking Headers");
+      XLSX.utils.book_append_sheet(workbook, linesSheet, "Booking Lines");
+      if (workbook.Workbook && Array.isArray(workbook.Workbook.Sheets)) {
+        workbook.Workbook.Sheets[1].Hidden = 1;
+        workbook.Workbook.Sheets[2].Hidden = 1;
+      }
+
+      XLSX.writeFile(workbook, "OMF_Complete_Booking.xlsx");
+      showToast(`Exported ${exportRows.length.toLocaleString()} booking line(s) to Excel.`);
+    });
+
+    document.getElementById("btn-export-bonus-items").addEventListener("click", () => {
+      if (!ensureBookingDataAvailable()) return;
+      const bonusRows = buildBookingExportRows(true);
+      if (!bonusRows.length) {
+        showToast("No bonus-bearing items were found in the current booking session.", true);
+        return;
+      }
 
       const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "All Bookings");
-      XLSX.writeFile(workbook, "OMF_All_Bookings.xlsx");
-      showToast(`Exported ${exportRows.length.toLocaleString()} booking line(s) to Excel.`);
+      XLSX.utils.book_append_sheet(workbook, makeBookingExportSheet(bonusRows), "Bonus Items");
+      XLSX.writeFile(workbook, "OMF_Bonus_Items.xlsx");
+      showToast(`Exported ${bonusRows.length.toLocaleString()} bonus item(s) to Excel.`);
     });
 
     document.getElementById("btn-clear-session").addEventListener("click", () => {
