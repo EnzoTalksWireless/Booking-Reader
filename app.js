@@ -1890,10 +1890,6 @@
     const desktopSidebarToggle = document.getElementById("desktop-sidebar-toggle");
     const SIDEBAR_COLLAPSED_KEY = "omf_sidebar_collapsed_v1";
     function setDesktopSidebarCollapsed(collapsed) {
-      sidebar.classList.remove("liquid-collapse", "liquid-expand");
-      if (window.matchMedia("(min-width: 761px)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        sidebar.classList.add(collapsed ? "liquid-collapse" : "liquid-expand");
-      }
       sidebar.classList.toggle("desktop-collapsed", collapsed);
       desktopSidebarToggle.setAttribute("aria-expanded", String(!collapsed));
       desktopSidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
@@ -1906,11 +1902,6 @@
     let savedSidebarState = false;
     try { savedSidebarState = localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1"; } catch (error) {}
     setDesktopSidebarCollapsed(savedSidebarState);
-    sidebar.addEventListener("animationend", event => {
-      if (event.target === sidebar && (event.animationName === "sidebar-liquid-sweep" || event.animationName === "sidebar-liquid-sweep-reverse")) {
-        sidebar.classList.remove("liquid-collapse", "liquid-expand");
-      }
-    });
     desktopSidebarToggle.addEventListener("click", () => {
       setDesktopSidebarCollapsed(!sidebar.classList.contains("desktop-collapsed"));
     });
