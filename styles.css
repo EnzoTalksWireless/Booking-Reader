@@ -1263,3 +1263,58 @@ html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
     cursor: auto !important;
   }
 }
+
+
+/* Company filter: use a Lucide chevron and a numeric-only selection badge. */
+.company-filter-floating > summary::after {
+  content: none !important;
+  display: none !important;
+}
+.company-filter-chevron {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  transition: transform .2s ease;
+}
+.company-filter-chevron svg,
+.company-filter-chevron.lucide {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
+}
+.company-filter-floating[open] .company-filter-chevron {
+  transform: rotate(180deg);
+}
+.company-filter-floating .company-filter-summary {
+  display: inline-flex;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0 .38rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.company-filter-floating .company-filter-summary[hidden] {
+  display: none !important;
+}
+
+/* Match all Quick Action arrow glyphs to the same crisp Lucide icon. */
+.quick-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.quick-arrow .lucide,
+.quick-arrow svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2;
+}
