@@ -808,7 +808,7 @@ body, button, input, select, textarea {
 /* From Uiverse.io by Galahhad - https://uiverse.io/Galahhad/strong-squid-82
    MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) */
 .omf-theme-switch {
-  --toggle-size: 30px;
+  --toggle-size: 12px;
   --container-width: 5.625em;
   --container-height: 2.5em;
   --container-radius: 6.25em;
