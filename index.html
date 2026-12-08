@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
@@ -30,7 +29,6 @@
         <button data-tab="customers" class="nav-btn"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i><span>Customers</span></button>
         <button data-tab="products" class="nav-btn"><i class="nav-icon" data-lucide="package" aria-hidden="true"></i><span>Products</span></button>
         <button data-tab="bonus" class="nav-btn"><i class="nav-icon" data-lucide="gift" aria-hidden="true"></i><span>Bonus Policies</span></button>
-        <button data-tab="analytics" class="nav-btn"><i class="nav-icon" data-lucide="chart-no-axes-combined" aria-hidden="true"></i><span>Sales Analysis</span></button>
         <button data-tab="validation" class="nav-btn"><i class="nav-icon" data-lucide="shield-check" aria-hidden="true"></i><span>Validation</span></button>
         <button data-tab="export" class="nav-btn"><i class="nav-icon" data-lucide="file-spreadsheet" aria-hidden="true"></i><span>Export Excel</span></button>
         <button data-tab="storage" class="nav-btn"><i class="nav-icon" data-lucide="database" aria-hidden="true"></i><span>Storage</span></button>
@@ -87,7 +85,6 @@
               <button class="quick-action" data-tab="import"><span class="quick-icon blue">⇧</span><span><strong>Import booking files</strong><small>Load OMF or CSV master data</small></span><span class="quick-arrow">↗</span></button>
               <button class="quick-action" data-tab="bookings"><span class="quick-icon mint">▤</span><span><strong>Browse bookings</strong><small>Inspect orders and bonus lines</small></span><span class="quick-arrow">↗</span></button>
               <button class="quick-action" data-tab="bonus"><span class="quick-icon violet">✳</span><span><strong>Manage bonus policies</strong><small>Create tiers and FOC rules</small></span><span class="quick-arrow">↗</span></button>
-              <button class="quick-action" data-tab="analytics"><span class="quick-icon amber">▥</span><span><strong>Open sales analysis</strong><small>Review routes and sales trends</small></span><span class="quick-arrow">↗</span></button>
             </div>
           </section>
           <section class="surface workspace-note">
@@ -322,21 +319,6 @@
         </div>
       </section>
 
-      <!-- ANALYTICS -->
-      <section id="tab-analytics" class="tab-panel hidden" style="display:none;">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">Sales Analysis</h2>
-            <p class="page-desc">Visual breakdown of active session bookings.</p>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="surface surface-pad"><canvas id="chart-daily" height="190"></canvas></div>
-          <div class="surface surface-pad"><canvas id="chart-salesperson" height="190"></canvas></div>
-          <div class="surface surface-pad" style="grid-column:1 / -1;"><canvas id="chart-route" height="110"></canvas></div>
-        </div>
-      </section>
-
       <!-- VALIDATION -->
       <section id="tab-validation" class="tab-panel hidden" style="display:none;">
         <div class="page-header">
@@ -365,13 +347,24 @@
       <section id="tab-export" class="tab-panel hidden" style="display:none;">
         <div class="page-header">
           <div>
-            <h2 class="page-title">Export Report</h2>
-            <p class="page-desc">Download a multi-sheet Excel workbook generated locally.</p>
+            <h2 class="page-title">Export Excel</h2>
+            <p class="page-desc">Export every currently imported OMF booking as a readable Excel worksheet with customer and product names alongside their codes.</p>
           </div>
         </div>
-        <div class="surface surface-pad" style="max-width:520px;">
-          <p class="page-desc" style="margin-bottom:14px;">Includes Booking Summary, Booking Details (with Bonuses), Customer Summary, and Product Summary.</p>
-          <button id="btn-export-excel" class="btn-primary">Download OMF_Comprehensive_Report.xlsx</button>
+        <div class="surface surface-pad" style="max-width:760px;">
+          <div class="topbar-row" style="margin-bottom:10px;">
+            <h3 style="margin:0;font-size:1rem;">All Imported Bookings</h3>
+            <span class="pill pill-primary"><span id="export-booking-count">0</span> booking line(s)</span>
+          </div>
+          <p class="page-desc" style="margin-bottom:16px;">Each sales product is listed with its customer name, customer code, product name, product code, sales quantity and calculated bonus quantity. Cross-product bonus items appear as separate rows with zero sales quantity.</p>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead><tr><th>Customer Name</th><th>Customer Code</th><th>Product Name</th><th>Product Code</th><th>Sales Quantity</th><th>Bonus Quantity</th></tr></thead>
+              <tbody><tr><td colspan="6" class="text-muted">The export includes all booking lines currently loaded in this session.</td></tr></tbody>
+            </table>
+          </div>
+          <button id="btn-export-excel" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export All Bookings to Excel</button>
+          <p class="page-desc" style="margin:12px 0 0;">The export is generated locally. Customer and product codes are written as text to avoid Excel changing their format.</p>
         </div>
       </section>
 
