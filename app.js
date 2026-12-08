@@ -1434,6 +1434,12 @@
       if (!activePanel) return;
       activePanel.classList.remove("hidden");
       activePanel.style.display = "block";
+
+      // Re-render catalog rows after the panel becomes visible. The scroll-reveal
+      // observer cannot calculate intersections while its table is inside a hidden tab.
+      if (tab === "customers") renderCustomersTable();
+      if (tab === "products") renderProductsTable();
+
       document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".quick-action[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelector(".sidebar")?.classList.remove("mobile-nav-open");
