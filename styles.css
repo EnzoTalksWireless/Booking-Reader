@@ -1,20 +1,20 @@
 :root {
   color-scheme: light;
-  --bg-page:#f3f6fc; --bg-surface:#ffffff; --bg-subtle:#f2f5fb; --bg-hover:#f5f8ff;
-  --text-primary:#14213d; --text-secondary:#53627e; --text-muted:#7e8ba5;
-  --border-subtle:#e5ebf5; --border-strong:#d5deed;
-  --primary:#2675e8; --primary-hover:#155fc9; --success:#12a875; --danger:#dc4c64; --warn:#c77b22;
-  --sidebar:#142541; --sidebar-2:#1b3153; --shadow-sm:0 2px 8px rgba(22,45,82,.04);
-  --shadow-md:0 14px 34px rgba(22,45,82,.08);
+  --bg-page:#F2E8DA; --bg-surface:#fffaf3; --bg-subtle:#eadccb; --bg-hover:#e8f2ff;
+  --text-primary:#3B2418; --text-secondary:#604b3d; --text-muted:#8b7565;
+  --border-subtle:#e4d5c4; --border-strong:#d3beaa;
+  --primary:#8EC5FF; --primary-hover:#69adf2; --success:#397b65; --danger:#b94d4d; --warn:#a66b25;
+  --sidebar:#3B2418; --sidebar-2:#503324; --shadow-sm:0 2px 8px rgba(59,36,24,.06);
+  --shadow-md:0 14px 34px rgba(59,36,24,.12);
 }
 :root[data-theme="dark"] {
   color-scheme:dark;
-  --bg-page:#0c1422; --bg-surface:#121e30; --bg-subtle:#1b2a40; --bg-hover:#1a2a43;
-  --text-primary:#eef4ff; --text-secondary:#c0cde0; --text-muted:#8fa2bd;
-  --border-subtle:#263750; --border-strong:#354965;
-  --primary:#5b9cff; --primary-hover:#83b4ff; --success:#48d5a4; --danger:#ff7d91; --warn:#f3bb69;
-  --sidebar:#091426; --sidebar-2:#12233c; --shadow-sm:0 2px 10px rgba(0,0,0,.18);
-  --shadow-md:0 14px 34px rgba(0,0,0,.28);
+  --bg-page:#241811; --bg-surface:#332219; --bg-subtle:#463025; --bg-hover:#493b37;
+  --text-primary:#F2E8DA; --text-secondary:#ddcaba; --text-muted:#b39a86;
+  --border-subtle:#594131; --border-strong:#73543e;
+  --primary:#8EC5FF; --primary-hover:#acd4ff; --success:#77c7a6; --danger:#ff9292; --warn:#efbd76;
+  --sidebar:#1e120d; --sidebar-2:#3B2418; --shadow-sm:0 2px 10px rgba(0,0,0,.2);
+  --shadow-md:0 14px 34px rgba(0,0,0,.34);
 }
 *{box-sizing:border-box}
 html{min-height:100%;background:var(--bg-page)}
@@ -25,17 +25,17 @@ button{cursor:pointer;transition:background .18s ease,border-color .18s ease,col
 .sidebar{width:248px;flex:0 0 248px;min-height:100vh;padding:28px 16px 18px;background:linear-gradient(180deg,var(--sidebar),var(--sidebar-2));color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
 .brand-lockup{display:flex;align-items:center;gap:12px;padding:0 10px;color:#fff;text-decoration:none}
 .brand-mark{height:34px;display:flex;align-items:flex-end;gap:4px}
-.brand-mark span{display:block;width:9px;border-radius:3px 3px 1px 1px;background:#36a0ff}
-.brand-mark span:nth-child(1){height:15px}.brand-mark span:nth-child(2){height:25px;background:#2588ef}.brand-mark span:nth-child(3){height:34px;background:#27c99a}
+.brand-mark span{display:block;width:9px;border-radius:3px 3px 1px 1px;background:#8EC5FF}
+.brand-mark span:nth-child(1){height:15px}.brand-mark span:nth-child(2){height:25px;background:#6eafea}.brand-mark span:nth-child(3){height:34px;background:#F2E8DA}
 .brand-name{font-size:1.25rem;font-weight:800;letter-spacing:-.04em;line-height:1}.brand-name span{display:block}
 .sidebar-caption{margin:10px 10px 34px;color:#9eb3d1;font-size:.67rem;letter-spacing:.12em;font-weight:700}
 .sidebar-section-label,.eyebrow{font-size:.65rem;letter-spacing:.13em;font-weight:800;color:var(--text-muted);margin:0 0 10px}
-.sidebar-section-label{color:#7890b2;padding:0 12px}
+.sidebar-section-label{color:#d9c3ae;padding:0 12px}
 .nav-strip{display:flex;flex-direction:column;gap:5px}
-.nav-btn{border:0;background:transparent;color:#c7d5e9;border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:.84rem;font-weight:550;width:100%}
+.nav-btn{border:0;background:transparent;color:#F2E8DA;border-radius:10px;padding:11px 12px;display:flex;align-items:center;gap:12px;text-align:left;font-size:.84rem;font-weight:550;width:100%}
 .nav-btn:hover{background:rgba(255,255,255,.09);color:#fff}
 .nav-btn.active{background:linear-gradient(100deg,#2679e8,#1764cf);color:#fff;box-shadow:0 7px 18px rgba(0,0,0,.14)}
-.nav-icon{width:22px;text-align:center;font-size:1.1rem;color:#a9c3e7}
+.nav-icon{width:22px;text-align:center;font-size:1.1rem;color:#c6dfff}
 .nav-btn.active .nav-icon{color:#fff}
 .sidebar-bottom{margin-top:auto;padding-top:24px}
 .system-status{display:flex;align-items:center;gap:10px;padding:13px 12px;border:1px solid rgba(64,205,159,.28);background:rgba(20,169,122,.1);border-radius:12px}
