@@ -1347,3 +1347,62 @@ html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
     padding: 8px 10px !important;
   }
 }
+
+
+/* Company filter: staged reveal animation when the filter is opened. */
+@keyframes company-filter-panel-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(.965);
+    filter: blur(2px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.008);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes company-filter-option-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.company-filter-floating[open] .company-filter-list {
+  transform-origin: bottom right;
+  animation: company-filter-panel-reveal 320ms cubic-bezier(.2,.75,.25,1) both;
+}
+.company-filter-floating[open] .company-filter-option {
+  animation: company-filter-option-reveal 240ms cubic-bezier(.2,.7,.25,1) both;
+}
+.company-filter-floating[open] .company-filter-option:nth-child(1) { animation-delay: 35ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(2) { animation-delay: 65ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(3) { animation-delay: 95ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(4) { animation-delay: 125ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(5) { animation-delay: 155ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(6) { animation-delay: 185ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(7) { animation-delay: 215ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(8) { animation-delay: 245ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(9) { animation-delay: 275ms; }
+.company-filter-floating[open] .company-filter-option:nth-child(10) { animation-delay: 305ms; }
+@media (max-width: 760px) {
+  .company-filter-floating[open] .company-filter-list {
+    transform-origin: top right;
+    animation-name: company-filter-panel-reveal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .company-filter-floating[open] .company-filter-list,
+  .company-filter-floating[open] .company-filter-option {
+    animation: none !important;
+  }
+}
