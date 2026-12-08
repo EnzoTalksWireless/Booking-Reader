@@ -743,7 +743,17 @@
     function updateCompanyFilterSummary() {
       const selected = getSelectedCompanies();
       const label = document.getElementById("company-filter-summary");
-      if (label) label.textContent = selected.length ? `${selected.length} selected` : "All companies";
+      const summary = document.querySelector("#company-filter-details > summary");
+      if (label) {
+        label.textContent = selected.length ? String(selected.length) : "";
+        label.hidden = selected.length === 0;
+      }
+      if (summary) {
+        summary.setAttribute(
+          "aria-label",
+          selected.length ? `Company filter, ${selected.length} companies selected` : "Company filter, all companies"
+        );
+      }
     }
 
     function getInvoiceLineRows(booking, prodMap, options = {}) {
