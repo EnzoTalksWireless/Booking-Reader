@@ -48,17 +48,11 @@
     function applyTheme(theme) {
       const isDark = theme === "dark";
       document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-      const btn = document.getElementById("btn-theme-toggle");
-      if (btn) {
-        const icon = btn.querySelector(".theme-icon");
-        const label = btn.querySelector(".theme-label");
-        if (icon) {
-          icon.setAttribute("data-lucide", isDark ? "sun" : "moon");
-          if (window.lucide?.createIcons) window.lucide.createIcons();
-        }
-        if (label) label.textContent = isDark ? "Light mode" : "Dark mode";
-        btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
-        btn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+      const toggle = document.getElementById("btn-theme-toggle");
+      if (toggle) {
+        toggle.checked = isDark;
+        toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        toggle.title = isDark ? "Switch to light mode" : "Switch to dark mode";
       }
       try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); }
       catch (error) { console.warn("Theme preference could not be saved:", error); }
@@ -66,9 +60,8 @@
 
     // Apply the saved preference before the rest of the interface initializes.
     applyTheme(getSavedTheme());
-    document.getElementById("btn-theme-toggle")?.addEventListener("click", () => {
-      const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
+      applyTheme(event.currentTarget.checked ? "dark" : "light");
     });
 
 
