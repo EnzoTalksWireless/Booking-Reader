@@ -1056,8 +1056,8 @@
       return raw;
     }
 
-    function revealInvoiceRowsOnScroll(host) {
-      const rows = host.querySelectorAll(".invoice-lines-table tbody tr.order-reveal-item");
+    function revealRowsOnScroll(host, selector) {
+      const rows = host.querySelectorAll(selector);
       if (!rows.length) return;
 
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
@@ -1151,7 +1151,7 @@
             </table></div>
             <div class="invoice-footer"><div class="invoice-bonus-summary">${bonusCount ? `<span class="bonus-pill">${bonusCount} bonus units</span>` : '<span class="text-muted">No bonus items in displayed lines</span>'}</div><div class="invoice-total"><small>${bonusOnly ? "BONUS ITEMS VIEW" : "INVOICE TOTAL"}</small><strong>${bonusOnly ? `${bonusCount} free units` : `PKR ${Number(booking.booking_total ?? filteredTotal).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`}</strong></div></div>
           </article>`;
-        revealInvoiceRowsOnScroll(host);
+        revealRowsOnScroll(host, ".invoice-lines-table tbody tr.order-reveal-item");
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
         applyInvoiceColumnWidths();
@@ -1181,7 +1181,7 @@
       ).slice(0, 300);
 
       document.getElementById("tbody-customers").innerHTML = rows.length
-        ? rows.map(c => `<tr>
+        ? rows.map(c => `<tr class="scroll-reveal-item">
             <td class="font-mono">${c.customer_code || ""}</td>
             <td>${c.customer_name || ""}</td>
             <td>${c.city || ""}</td>
@@ -1189,6 +1189,7 @@
             <td class="text-xs text-[#8b949e]">${c.address || ""}</td>
           </tr>`).join("")
         : `<tr><td colspan="5" class="text-center text-[#8b949e] py-6">No customers loaded. Upload customers.csv in Import Files.</td></tr>`;
+      revealRowsOnScroll(document.getElementById("tbody-customers"), "tr.scroll-reveal-item");
     }
 
     function renderProductsTable() {
@@ -1203,7 +1204,7 @@
             const code = stripLeadingZeros(p.product_code);
             const checked = isNarcoticsProduct(code) ? "checked" : "";
             const discountChecked = isManualDiscountProduct(code, p.company) ? "checked" : "";
-            return `<tr class="${checked ? "product-narcotics-row" : ""}">
+            return `<tr class="${checked ? "product-narcotics-row " : ""}scroll-reveal-item">
               <td class="font-mono">${code}</td>
               <td>${p.product_name || ""}</td>
               <td>${p.packing || ""}</td>
@@ -1215,6 +1216,7 @@
             </tr>`;
           }).join("")
         : `<tr><td colspan="8" class="text-center text-[#8b949e] py-6">No products loaded. Upload products.csv in Import Files.</td></tr>`;
+      revealRowsOnScroll(document.getElementById("tbody-products"), "tr.scroll-reveal-item");
     }
 
     function populateBonusCompanyFilters() {
@@ -1384,7 +1386,7 @@
               return `<span class="inline-block mr-2 mb-1 px-2 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-xs font-mono text-[#3fb950]">${t.min_qty} + ${t.bonus_qty}${dateRange}</span>`;
             }).join("");
 
-            return `<tr>
+            return `<tr class="scroll-reveal-item">
               <td>${saleLabel}</td>
               <td>${focLabel}</td>
               <td>${companyLabel}</td>
@@ -1393,6 +1395,7 @@
             </tr>`;
           }).join("")
         : `<tr><td colspan="5" class="text-center text-[#8b949e] py-4">${query ? "No saved bonus policies match this company." : "No bonus policies configured yet."}</td></tr>`;
+      revealRowsOnScroll(tbody, "tr.scroll-reveal-item");
     }
 
     window.deleteBonus = async function(idx) {
