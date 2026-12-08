@@ -650,3 +650,16 @@ body, button, input, select, textarea {
 :root:not([data-theme="dark"]) .theme-icon {
   color: #285F87 !important;
 }
+
+
+/* Mobile menu icons: use readable brown in light mode, not Baby Blue. */
+@media (max-width: 760px) {
+  :root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn .nav-icon {
+    color: #3B2418 !important;
+    stroke: #3B2418;
+  }
+  :root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active .nav-icon {
+    color: #3B2418 !important;
+    stroke: #3B2418;
+  }
+}
