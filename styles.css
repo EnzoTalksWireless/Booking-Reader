@@ -663,3 +663,24 @@ body, button, input, select, textarea {
     stroke: #3B2418;
   }
 }
+
+
+/* Browse Bookings: reveal invoice line items as they enter the viewport. */
+#tab-bookings .invoice-lines-table tbody tr.order-reveal-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 420ms ease var(--reveal-delay, 0ms),
+    transform 420ms cubic-bezier(.2,.7,.25,1) var(--reveal-delay, 0ms);
+}
+#tab-bookings .invoice-lines-table tbody tr.order-reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-bookings .invoice-lines-table tbody tr.order-reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
