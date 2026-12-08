@@ -1014,3 +1014,113 @@ body, button, input, select, textarea {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* Browse Bookings: keep invoice filters within reach while scrolling invoices. */
+#tab-bookings .invoice-filter-panel {
+  position: sticky;
+  top: 68px;
+  z-index: 25;
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+  box-shadow: var(--shadow-md);
+  scroll-margin-top: 76px;
+}
+#tab-bookings .invoice-source-compact {
+  position: relative;
+  display: inline-flex;
+  max-width: min(260px, 38vw);
+  color: var(--text-secondary);
+  font-size: .7rem;
+}
+#tab-bookings .invoice-source-compact summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  font-size: .7rem;
+  font-weight: 700;
+}
+#tab-bookings .invoice-source-compact summary::-webkit-details-marker {
+  display: none;
+}
+#tab-bookings .invoice-source-compact summary::after {
+  content: "⌄";
+  color: var(--text-muted);
+  font-size: .85rem;
+  line-height: 1;
+}
+#tab-bookings .invoice-source-count {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 13%, var(--bg-surface));
+  color: var(--primary);
+  font-size: .62rem;
+  font-weight: 800;
+}
+#tab-bookings .invoice-source-filename {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 45;
+  width: min(360px, calc(100vw - 32px));
+  padding: 11px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+  font-size: .74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#tab-bookings .invoice-source-compact[open] summary {
+  border-color: var(--primary);
+}
+@media (max-width: 760px) {
+  #tab-bookings .invoice-filter-panel {
+    top: 8px;
+    padding: 9px 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  }
+  #tab-bookings .invoice-filter-heading {
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  #tab-bookings .invoice-filter-heading > div:first-child {
+    align-items: center;
+  }
+  #tab-bookings .invoice-filter-actions {
+    gap: 7px;
+  }
+  #tab-bookings .invoice-sort-control {
+    gap: 6px;
+  }
+  #tab-bookings .invoice-topline-actions {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 7px;
+  }
+  #tab-bookings .invoice-source-compact {
+    max-width: min(240px, 58vw);
+  }
+  #tab-bookings .invoice-source-compact summary {
+    min-height: 29px;
+    padding: 5px 7px;
+  }
+  #tab-bookings .invoice-source-filename {
+    left: 0;
+    right: auto;
+    width: min(340px, calc(100vw - 48px));
+  }
+}
