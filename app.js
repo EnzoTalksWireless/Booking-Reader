@@ -1056,6 +1056,34 @@
       return raw;
     }
 
+    function revealInvoiceRowsOnScroll(host) {
+      const rows = host.querySelectorAll(".invoice-lines-table tbody tr.order-reveal-item");
+      if (!rows.length) return;
+
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+          !("IntersectionObserver" in window)) {
+        rows.forEach(row => row.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      }, {
+        root: null,
+        rootMargin: "0px 0px -36px 0px",
+        threshold: 0.06
+      });
+
+      rows.forEach((row, index) => {
+        row.style.setProperty("--reveal-delay", `${Math.min(index, 7) * 45}ms`);
+        observer.observe(row);
+      });
+    }
+
     function renderBookingsTable(custMap, prodMap, direction = 0) {
       const filtered = getFilteredInvoiceBookings();
       const host = document.getElementById("invoice-list");
@@ -1093,7 +1121,7 @@
           const narcoticsRestricted = restrictedStore && isNarcoticsProduct(row.code);
           const manualDiscountMarked = isManualDiscountProduct(row.code, row.company);
           return `
-          <tr class="${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
+          <tr class="order-reveal-item ${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
             <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
             <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}</td>
@@ -1123,6 +1151,7 @@
             </table></div>
             <div class="invoice-footer"><div class="invoice-bonus-summary">${bonusCount ? `<span class="bonus-pill">${bonusCount} bonus units</span>` : '<span class="text-muted">No bonus items in displayed lines</span>'}</div><div class="invoice-total"><small>${bonusOnly ? "BONUS ITEMS VIEW" : "INVOICE TOTAL"}</small><strong>${bonusOnly ? `${bonusCount} free units` : `PKR ${Number(booking.booking_total ?? filteredTotal).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`}</strong></div></div>
           </article>`;
+        revealInvoiceRowsOnScroll(host);
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
         applyInvoiceColumnWidths();
