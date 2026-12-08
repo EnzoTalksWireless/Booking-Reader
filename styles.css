@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
   color-scheme: light;
   --bg-page:#F2E8DA; --bg-surface:#fffaf3; --bg-subtle:#eadccb; --bg-hover:#e8f2ff;
@@ -512,7 +513,6 @@ img,svg,video,canvas{max-width:100%}
 
 
 /* Approved visual refresh: warm espresso dark mode, Inter typography, and accessible text contrast */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
