@@ -631,6 +631,50 @@
       return m;
     }
 
+    // Animate dashboard KPIs from their last displayed value to the refreshed total.
+    const kpiAnimationStates = new WeakMap();
+    function animateKpiNumber(id, value, options = {}) {
+      const element = document.getElementById(id);
+      if (!element) return;
+      const target = Number(value) || 0;
+      const prefix = options.prefix || "";
+      const fractionDigits = Number.isInteger(options.fractionDigits) ? options.fractionDigits : 0;
+      const format = number => prefix + number.toLocaleString(undefined, {
+        minimumFractionDigits: fractionDigits,
+        maximumFractionDigits: fractionDigits
+      });
+      const active = kpiAnimationStates.get(element);
+      if (active?.frame) cancelAnimationFrame(active.frame);
+      const storedValue = Number(element.dataset.counterValue);
+      const start = active ? active.current : (Number.isFinite(storedValue) ? storedValue : 0);
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      if (reducedMotion || start === target) {
+        element.textContent = format(target);
+        element.dataset.counterValue = String(target);
+        kpiAnimationStates.delete(element);
+        return;
+      }
+
+      const state = { current: start, frame: 0 };
+      const duration = 950;
+      const startedAt = performance.now();
+      kpiAnimationStates.set(element, state);
+      const tick = now => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        state.current = start + (target - start) * eased;
+        element.textContent = format(state.current);
+        if (progress < 1) {
+          state.frame = requestAnimationFrame(tick);
+        } else {
+          element.textContent = format(target);
+          element.dataset.counterValue = String(target);
+          kpiAnimationStates.delete(element);
+        }
+      };
+      state.frame = requestAnimationFrame(tick);
+    }
+
     function refreshAllUI() {
       const custMap = getCustomerMap();
       const prodMap = getProductMap();
@@ -647,14 +691,14 @@
       const totalUnits = state.bookingDetails.reduce((acc, d) => acc + (Number(d.quantity) || 0), 0);
       const avgVal = totalBookings > 0 ? totalRev / totalBookings : 0;
 
-      document.getElementById("kpi-bookings").textContent = totalBookings.toLocaleString();
-      document.getElementById("kpi-revenue").textContent = `PKR ${totalRev.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById("kpi-lines").textContent = totalLines.toLocaleString();
-      document.getElementById("kpi-files").textContent = state.importedFiles.length;
-      document.getElementById("kpi-units").textContent = totalUnits.toLocaleString();
-      document.getElementById("kpi-avg").textContent = `PKR ${avgVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      document.getElementById("kpi-customers").textContent = state.customers.length.toLocaleString();
-      document.getElementById("kpi-products").textContent = state.products.length.toLocaleString();
+      animateKpiNumber("kpi-bookings", totalBookings);
+      animateKpiNumber("kpi-revenue", totalRev, { prefix: "PKR ", fractionDigits: 2 });
+      animateKpiNumber("kpi-lines", totalLines);
+      animateKpiNumber("kpi-files", state.importedFiles.length);
+      animateKpiNumber("kpi-units", totalUnits);
+      animateKpiNumber("kpi-avg", avgVal, { prefix: "PKR ", fractionDigits: 2 });
+      animateKpiNumber("kpi-customers", state.customers.length);
+      animateKpiNumber("kpi-products", state.products.length);
 
       // Imported OMF list
       const omfList = document.getElementById("omf-file-list");
@@ -1084,9 +1128,46 @@
       });
     }
 
-    function renderBookingsTable(custMap, prodMap, direction = 0) {
-      const filtered = getFilteredInvoiceBookings();
+    function captureInvoiceRowPositions(host) {
+      const positions = new Map();
+      host?.querySelectorAll(".invoice-lines-table tbody tr[data-flip-key]").forEach(row => {
+        positions.set(row.dataset.flipKey, row.getBoundingClientRect().top);
+      });
+      return positions;
+    }
+
+    function animateInvoiceRowReorder(host, previousPositions) {
+      if (!previousPositions?.size ||
+          window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+      const rows = Array.from(host.querySelectorAll(".invoice-lines-table tbody tr[data-flip-key]"));
+      const movingRows = [];
+      rows.forEach(row => {
+        const previousTop = previousPositions.get(row.dataset.flipKey);
+        if (previousTop === undefined) return;
+        const deltaY = previousTop - row.getBoundingClientRect().top;
+        if (Math.abs(deltaY) < 1) return;
+        row.style.transition = "none";
+        row.style.transform = `translateY(${deltaY}px)`;
+        row.getBoundingClientRect();
+        movingRows.push(row);
+      });
+      if (!movingRows.length) return;
+      requestAnimationFrame(() => {
+        movingRows.forEach(row => {
+          row.style.transition = "transform 420ms cubic-bezier(.2,.7,.25,1)";
+          row.style.transform = "translateY(0)";
+        });
+        window.setTimeout(() => movingRows.forEach(row => {
+          row.style.removeProperty("transition");
+          row.style.removeProperty("transform");
+        }), 470);
+      });
+    }
+
+    function renderBookingsTable(custMap, prodMap, direction = 0, animateSort = false) {
       const host = document.getElementById("invoice-list");
+      const previousRowPositions = animateSort ? captureInvoiceRowPositions(host) : null;
+      const filtered = getFilteredInvoiceBookings();
       const oldKey = lastInvoiceKey;
       // Preserve the currently viewed invoice when filters or data are re-rendered,
       // but never restore the previous invoice during an explicit Next/Previous action.
@@ -1120,8 +1201,9 @@
         const lineRows = rows.length ? rows.map(row => {
           const narcoticsRestricted = restrictedStore && isNarcoticsProduct(row.code);
           const manualDiscountMarked = isManualDiscountProduct(row.code, row.company);
+          const flipKey = encodeURIComponent([row.type, row.code, row.company, row.saleQty, row.bonusQty].join("|"));
           return `
-          <tr class="order-reveal-item ${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
+          <tr data-flip-key="${flipKey}" class="order-reveal-item ${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
             <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
             <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}</td>
@@ -1151,7 +1233,15 @@
             </table></div>
             <div class="invoice-footer"><div class="invoice-bonus-summary">${bonusCount ? `<span class="bonus-pill">${bonusCount} bonus units</span>` : '<span class="text-muted">No bonus items in displayed lines</span>'}</div><div class="invoice-total"><small>${bonusOnly ? "BONUS ITEMS VIEW" : "INVOICE TOTAL"}</small><strong>${bonusOnly ? `${bonusCount} free units` : `PKR ${Number(booking.booking_total ?? filteredTotal).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`}</strong></div></div>
           </article>`;
-        revealRowsOnScroll(host, ".invoice-lines-table tbody tr.order-reveal-item");
+        if (animateSort) {
+          host.querySelectorAll(".invoice-lines-table tbody tr.order-reveal-item").forEach(row => {
+            if (previousRowPositions?.has(row.dataset.flipKey)) row.classList.add("is-visible");
+          });
+          revealRowsOnScroll(host, ".invoice-lines-table tbody tr.order-reveal-item");
+          requestAnimationFrame(() => animateInvoiceRowReorder(host, previousRowPositions));
+        } else {
+          revealRowsOnScroll(host, ".invoice-lines-table tbody tr.order-reveal-item");
+        }
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
         applyInvoiceColumnWidths();
@@ -1886,11 +1976,11 @@
     invoiceSortFieldSelect.addEventListener("change", () => {
       saveInvoiceSortField(invoiceSortFieldSelect.value);
       updateInvoiceSortOrderLabel();
-      renderBookingsTable(getCustomerMap(), getProductMap());
+      renderBookingsTable(getCustomerMap(), getProductMap(), 0, true);
     });
     invoiceSortOrderSelect.addEventListener("change", () => {
       saveInvoiceSortOrder(invoiceSortOrderSelect.value);
-      renderBookingsTable(getCustomerMap(), getProductMap());
+      renderBookingsTable(getCustomerMap(), getProductMap(), 0, true);
     });
     const sidebar = document.querySelector(".sidebar");
     const desktopSidebarToggle = document.getElementById("desktop-sidebar-toggle");
