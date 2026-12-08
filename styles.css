@@ -756,3 +756,50 @@ body, button, input, select, textarea {
 :root[data-theme="dark"] .pill-primary {
   color: #C49A78;
 }
+
+
+/* Table row hover elevation for Browse Booking, Products, Customers and saved Bonus Policies. */
+#tab-bookings .invoice-lines-table tbody tr,
+#tab-products #tbody-products tr,
+#tab-customers #tbody-customers tr,
+#tab-bonus #tbody-bonus tr {
+  transition: background-color .16s ease, transform .16s ease, filter .16s ease;
+  transform-origin: center;
+}
+#tab-bookings .invoice-lines-table tbody tr:hover,
+#tab-products #tbody-products tr:hover,
+#tab-customers #tbody-customers tr:hover,
+#tab-bonus #tbody-bonus tr:hover {
+  position: relative;
+  z-index: 2;
+  transform: translateY(-1px) scale(1.002);
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.16));
+}
+#tab-bookings .invoice-lines-table tbody tr:hover td,
+#tab-products #tbody-products tr:hover td,
+#tab-customers #tbody-customers tr:hover td,
+#tab-bonus #tbody-bonus tr:hover td {
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg-surface));
+}
+:root[data-theme="dark"] #tab-bookings .invoice-lines-table tbody tr:hover,
+:root[data-theme="dark"] #tab-products #tbody-products tr:hover,
+:root[data-theme="dark"] #tab-customers #tbody-customers tr:hover,
+:root[data-theme="dark"] #tab-bonus #tbody-bonus tr:hover {
+  filter: drop-shadow(0 4px 7px rgba(0,0,0,.34));
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-bookings .invoice-lines-table tbody tr,
+  #tab-products #tbody-products tr,
+  #tab-customers #tbody-customers tr,
+  #tab-bonus #tbody-bonus tr {
+    transition: none;
+  }
+  #tab-bookings .invoice-lines-table tbody tr:hover,
+  #tab-products #tbody-products tr:hover,
+  #tab-customers #tbody-customers tr:hover,
+  #tab-bonus #tbody-bonus tr:hover {
+    transform: none;
+  }
+}
+
+/* Honor reduced-motion settings for the dashboard number ticker. */
