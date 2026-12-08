@@ -18,7 +18,6 @@
       manualDiscountProducts: []
     };
 
-    let charts = {};
     let currentInvoiceIndex = 0;
     let lastInvoiceKey = "";
 
@@ -63,7 +62,6 @@
       }
       try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); }
       catch (error) { console.warn("Theme preference could not be saved:", error); }
-      if (typeof charts !== "undefined" && document.getElementById("tab-analytics")?.style.display === "block") renderCharts();
     }
 
     // Apply the saved preference before the rest of the interface initializes.
@@ -640,6 +638,8 @@
       // Header badges & KPIs
       document.getElementById("badge-master").textContent = `Master: ${state.customers.length} Cust | ${state.products.length} Prod`;
       document.getElementById("badge-session").textContent = `Session Bookings: ${state.bookings.length}`;
+      const exportCount = document.getElementById("export-booking-count");
+      if (exportCount) exportCount.textContent = state.bookingDetails.length.toLocaleString();
 
       const totalBookings = state.bookings.length;
       const totalRev = state.bookings.reduce((acc, b) => acc + (Number(b.booking_total) || 0), 0);
@@ -1425,45 +1425,6 @@
         : `<tr><td class="text-[#3fb950]">All product codes match catalog.</td></tr>`;
     }
 
-    function renderCharts() {
-      const byDate = {}, bySP = {}, byRoute = {};
-      state.bookings.forEach(b => {
-        const val = Number(b.booking_total) || 0;
-        byDate[b.booking_date] = (byDate[b.booking_date] || 0) + val;
-        bySP[b.salesperson] = (bySP[b.salesperson] || 0) + val;
-        byRoute[b.route_code] = (byRoute[b.route_code] || 0) + val;
-      });
-
-      const draw = (id, type, label, dataObj) => {
-        if (charts[id]) charts[id].destroy();
-        const ctx = document.getElementById(id).getContext("2d");
-        const themeStyles = getComputedStyle(document.documentElement);
-        const textColor = themeStyles.getPropertyValue("--text-secondary").trim() || "#53627e";
-        const mutedColor = themeStyles.getPropertyValue("--text-muted").trim() || "#7e8ba5";
-        const gridColor = themeStyles.getPropertyValue("--border-subtle").trim() || "#e5ebf5";
-        charts[id] = new Chart(ctx, {
-          type,
-          data: {
-            labels: Object.keys(dataObj),
-            datasets: [{ label, data: Object.values(dataObj), backgroundColor: ["#2675e8", "#12a875", "#8b6be8", "#e9a23b", "#dc4c64", "#31a7b8"] }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            plugins: { legend: { labels: { color: textColor } }, title: { display: true, text: label, color: textColor } },
-            scales: type === "pie" ? {} : {
-              x: { ticks: { color: mutedColor }, grid: { color: gridColor } },
-              y: { ticks: { color: mutedColor }, grid: { color: gridColor } }
-            }
-          }
-        });
-      };
-
-      draw("chart-daily", "bar", "Daily Booking Value (PKR)", byDate);
-      draw("chart-salesperson", "pie", "Salesperson Revenue Share", bySP);
-      draw("chart-route", "bar", "Route-wise Sales Performance", byRoute);
-    }
-
     // ==========================================
     // 4. EVENT LISTENERS
     // ==========================================
@@ -1477,7 +1438,6 @@
       document.querySelectorAll(".quick-action[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelector(".sidebar")?.classList.remove("mobile-nav-open");
       document.getElementById("mobile-nav-toggle")?.setAttribute("aria-expanded","false");
-      if (tab === "analytics") renderCharts();
     }
 
     document.querySelectorAll(".nav-btn[data-tab], .quick-action[data-tab]").forEach(btn => {
@@ -2021,17 +1981,70 @@
     document.getElementById("btn-import-settings").addEventListener("click", importPendingSettings);
 
     document.getElementById("btn-export-excel").addEventListener("click", () => {
-      const wb = XLSX.utils.book_new();
-      const detailsWithBonus = state.bookingDetails.map(d => ({
-        ...d,
-        bonus_qty: computeBonus(d.product_code, d.quantity)
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.bookings), "Booking Summary");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailsWithBonus), "Booking Details");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.customers), "Customer Summary");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.products), "Product Summary");
-      XLSX.writeFile(wb, "OMF_Comprehensive_Report.xlsx");
-      showToast("Excel report downloaded!");
+      if (!state.bookings.length || !state.bookingDetails.length) {
+        showToast("Import at least one OMF booking before exporting.", true);
+        return;
+      }
+
+      const customerMap = getCustomerMap();
+      const productMap = getProductMap();
+      const bookingMap = new Map(state.bookings.map(b => [String(b.booking_number), b]));
+      const exportRows = [];
+
+      state.bookingDetails.forEach(detail => {
+        const booking = bookingMap.get(String(detail.booking_number));
+        if (!booking) return;
+
+        const customer = customerMap.get(String(booking.customer_code || "").trim());
+        const product = productMap.get(stripLeadingZeros(detail.product_code));
+        const customerName = customer?.customer_name || customer?.name || "Unmatched customer";
+        const customerCode = String(booking.customer_code || "");
+        const productCode = String(detail.product_code || "");
+        const productName = product?.product_name || product?.name || "Unmatched product";
+        const quantities = computeLineBonuses(detail.product_code, detail.quantity);
+
+        // Keep the sold product on its own row. Same-product bonus is shown beside its sales quantity.
+        exportRows.push({
+          "Customer Name": customerName,
+          "Customer Code": customerCode,
+          "Product Name": productName,
+          "Product Code": productCode,
+          "Sales Quantity": Number(detail.quantity) || 0,
+          "Bonus Quantity": Number(quantities.selfBonus) || 0
+        });
+
+        // A bonus of a different product is represented as a separate product row.
+        quantities.crossBonuses.forEach(bonus => {
+          const bonusCode = String(bonus.foc_code || "");
+          const bonusProduct = productMap.get(stripLeadingZeros(bonusCode));
+          exportRows.push({
+            "Customer Name": customerName,
+            "Customer Code": customerCode,
+            "Product Name": bonusProduct?.product_name || bonusProduct?.name || "Unmatched bonus product",
+            "Product Code": bonusCode,
+            "Sales Quantity": 0,
+            "Bonus Quantity": Number(bonus.qty) || 0
+          });
+        });
+      });
+
+      if (!exportRows.length) {
+        showToast("No matching booking details were found to export.", true);
+        return;
+      }
+
+      const headers = ["Customer Name", "Customer Code", "Product Name", "Product Code", "Sales Quantity", "Bonus Quantity"];
+      const worksheet = XLSX.utils.json_to_sheet(exportRows, { header: headers });
+      worksheet["!cols"] = [
+        { wch: 30 }, { wch: 16 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+      ];
+      worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+      worksheet["!freeze"] = { xSplit: 0, ySplit: 1, topLeftCell: "A2", activePane: "bottomLeft", state: "frozen" };
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "All Bookings");
+      XLSX.writeFile(workbook, "OMF_All_Bookings.xlsx");
+      showToast(`Exported ${exportRows.length.toLocaleString()} booking line(s) to Excel.`);
     });
 
     document.getElementById("btn-clear-session").addEventListener("click", () => {
