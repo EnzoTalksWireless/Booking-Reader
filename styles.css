@@ -627,3 +627,26 @@ body, button, input, select, textarea {
 :root[data-theme="dark"] .note-footer {
   color: #A7DDBB;
 }
+
+
+/* Light-mode accessibility: Baby Blue remains a decorative accent, not small text. */
+:root {
+  --primary: #285F87;
+  --primary-hover: #1F4F73;
+  --bg-hover: #E5F1FB;
+}
+:root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active {
+  background: #DCEEFF;
+  color: #244F70;
+}
+:root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active .nav-icon {
+  color: #244F70;
+}
+:root:not([data-theme="dark"]) .pill-primary,
+:root:not([data-theme="dark"]) .text-accent-blue,
+:root:not([data-theme="dark"]) .company-filter-summary,
+:root:not([data-theme="dark"]) .invoice-kicker,
+:root:not([data-theme="dark"]) .text-link,
+:root:not([data-theme="dark"]) .theme-icon {
+  color: #285F87 !important;
+}
