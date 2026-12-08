@@ -1318,3 +1318,32 @@ html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
   height: 17px;
   stroke-width: 2;
 }
+
+
+/* Company filter control: shrink-wrap the chevron/count pill. */
+.company-filter-floating {
+  width: fit-content !important;
+  min-width: 0 !important;
+  max-width: 100%;
+}
+.company-filter-floating > summary {
+  display: inline-flex !important;
+  width: fit-content !important;
+  min-width: 0 !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  padding: 10px 12px !important;
+}
+@media (max-width: 760px) {
+  .company-filter-floating {
+    width: fit-content !important;
+    margin-left: auto;
+    margin-right: 0;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .company-filter-floating > summary {
+    width: fit-content !important;
+    padding: 8px 10px !important;
+  }
+}
