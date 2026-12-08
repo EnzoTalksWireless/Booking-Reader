@@ -106,8 +106,8 @@
             </div>
             <div class="quick-grid">
               <button class="quick-action" data-tab="import"><span class="quick-icon blue"><i data-lucide="file-up" aria-hidden="true"></i></span><span><strong>Import booking files</strong><small>Load OMF or CSV master data</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
-              <button class="quick-action" data-tab="bookings"><span class="quick-icon mint"><i data-lucide="receipt-text" aria-hidden="true"></i></span><span><strong>Browse bookings</strong><small>Inspect orders and bonus lines</small></span><span class="quick-arrow">↗</span></button>
-              <button class="quick-action" data-tab="bonus"><span class="quick-icon violet"><i data-lucide="gift" aria-hidden="true"></i></span><span><strong>Manage bonus policies</strong><small>Create tiers and FOC rules</small></span><span class="quick-arrow">↗</span></button>
+              <button class="quick-action" data-tab="bookings"><span class="quick-icon mint"><i data-lucide="receipt-text" aria-hidden="true"></i></span><span><strong>Browse bookings</strong><small>Inspect orders and bonus lines</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
+              <button class="quick-action" data-tab="bonus"><span class="quick-icon violet"><i data-lucide="gift" aria-hidden="true"></i></span><span><strong>Manage bonus policies</strong><small>Create tiers and FOC rules</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
             </div>
           </section>
           <section class="surface workspace-note">
@@ -181,7 +181,7 @@
           </div>
         </div>
         <details class="company-filter company-filter-floating" id="company-filter-details">
-          <summary><span class="company-filter-bubble-label">Company filter</span><span id="company-filter-summary" class="company-filter-summary">All companies</span></summary>
+          <summary aria-label="Company filter, all companies"><span class="company-filter-bubble-label">Company filter</span><span id="company-filter-summary" class="company-filter-summary" hidden></span><i class="company-filter-chevron" data-lucide="chevron-down" aria-hidden="true"></i></summary>
           <div id="company-filter-list" class="company-filter-list"><span class="text-muted">Import product catalog to load companies.</span></div>
         </details>
         <div class="booking-map-toolbar"><div><strong>Customer locations</strong><span class="text-muted">Plot GPS coordinates saved in each order's SOMASTER record.</span></div><button id="btn-toggle-order-map" class="btn-primary" type="button">Show All Orders on Map</button></div>
