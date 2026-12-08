@@ -348,7 +348,7 @@
         <div class="page-header">
           <div>
             <h2 class="page-title">Export Excel</h2>
-            <p class="page-desc">Export every currently imported OMF booking as a readable Excel worksheet with customer and product names alongside their codes.</p>
+            <p class="page-desc">Export the complete booking session or create a separate Excel file containing only bonus-bearing items.</p>
           </div>
         </div>
         <div class="surface surface-pad" style="max-width:760px;">
@@ -363,8 +363,11 @@
               <tbody><tr><td colspan="6" class="text-muted">The export includes all booking lines currently loaded in this session.</td></tr></tbody>
             </table>
           </div>
-          <button id="btn-export-excel" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export All Bookings to Excel</button>
-          <p class="page-desc" style="margin:12px 0 0;">The export is generated locally. Customer and product codes are written as text to avoid Excel changing their format.</p>
+          <div class="flex flex-wrap gap-3">
+            <button id="btn-export-excel" class="btn-primary" type="button"><i data-lucide="download" aria-hidden="true"></i> Export Complete Booking</button>
+            <button id="btn-export-bonus-items" class="btn-secondary" type="button"><i data-lucide="gift" aria-hidden="true"></i> Export Bonus Items</button>
+          </div>
+          <p class="page-desc" style="margin:12px 0 0;">Files are generated locally. The complete workbook includes readable booking rows plus hidden source-data sheets to preserve the original orders. Bonus export includes only rows with a bonus quantity greater than zero.</p>
         </div>
       </section>
 
