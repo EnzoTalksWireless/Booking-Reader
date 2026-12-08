@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
   color-scheme: light;
   --bg-page:#F2E8DA; --bg-surface:#fffaf3; --bg-subtle:#eadccb; --bg-hover:#e8f2ff;
@@ -509,3 +510,143 @@ img,svg,video,canvas{max-width:100%}
 .map-view-field{flex:0 1 170px}
 .map-view-field select{width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--border-subtle);border-radius:9px;background:var(--bg-page);color:var(--text-primary);font-size:.82rem}
 @media(max-width:600px){.map-view-field{flex-basis:100%}}
+
+
+/* Approved visual refresh: warm espresso dark mode, Inter typography, and accessible text contrast */
+
+:root {
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+body, button, input, select, textarea {
+  font-family: var(--font-ui);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #17120F;
+  --bg-surface: #241A14;
+  --bg-subtle: #30231B;
+  --bg-hover: #3B2B21;
+  --text-primary: #F2E8DA;
+  --text-secondary: #D1BFAE;
+  --text-muted: #A99787;
+  --border-subtle: #49372B;
+  --border-strong: #634A39;
+  --primary: #8EC5FF;
+  --primary-hover: #A9D3FF;
+  --success: #83C99B;
+  --danger: #FF9292;
+  --warn: #E6B66D;
+  --sidebar: #17100C;
+  --sidebar-2: #261910;
+  --shadow-sm: 0 2px 10px rgba(0,0,0,.22);
+  --shadow-md: 0 14px 34px rgba(0,0,0,.38);
+}
+:root[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #17100C, #261910);
+}
+:root[data-theme="dark"] .nav-btn.active {
+  background: #8EC5FF;
+  color: #24170F;
+  box-shadow: 0 7px 18px rgba(0,0,0,.24);
+}
+:root[data-theme="dark"] .nav-btn.active .nav-icon {
+  color: #24170F;
+}
+:root[data-theme="dark"] .nav-btn:hover {
+  background: rgba(242,232,218,.10);
+}
+:root[data-theme="dark"] .sidebar-section-label {
+  color: #D1BFAE;
+}
+:root[data-theme="dark"] .sidebar-caption,
+:root[data-theme="dark"] .sidebar-footnote,
+:root[data-theme="dark"] .system-status small {
+  color: #A99787;
+}
+:root[data-theme="dark"] .system-status {
+  border-color: rgba(131,201,155,.28);
+  background: rgba(131,201,155,.09);
+}
+:root[data-theme="dark"] .system-status strong {
+  color: #83C99B;
+}
+:root[data-theme="dark"] .btn-primary {
+  background: #8EC5FF;
+  border-color: #8EC5FF;
+  color: #24170F;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: #A9D3FF;
+  border-color: #A9D3FF;
+  color: #24170F;
+}
+:root[data-theme="dark"] .theme-toggle {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+:root[data-theme="dark"] .theme-icon,
+:root[data-theme="dark"] .section-mark,
+:root[data-theme="dark"] .privacy-icon {
+  color: #8EC5FF;
+}
+:root[data-theme="dark"] .invoice-kicker,
+:root[data-theme="dark"] .company-filter-summary,
+:root[data-theme="dark"] .text-link {
+  color: #8EC5FF !important;
+}
+:root[data-theme="dark"] .quick-icon.blue {
+  background: #20364A;
+  color: #A9D3FF;
+}
+:root[data-theme="dark"] .quick-icon.mint {
+  background: #203A30;
+  color: #83C99B;
+}
+:root[data-theme="dark"] .quick-icon.violet {
+  background: #342B43;
+  color: #C5B3F2;
+}
+:root[data-theme="dark"] .quick-icon.amber {
+  background: #44331F;
+  color: #E6B66D;
+}
+:root[data-theme="dark"] .pill-primary {
+  color: #A9D3FF;
+}
+:root[data-theme="dark"] .bonus-only-control,
+:root[data-theme="dark"] .bonus-pill,
+:root[data-theme="dark"] .bonus-amount {
+  color: #83C99B;
+}
+:root[data-theme="dark"] .btn-secondary {
+  color: var(--text-primary);
+}
+:root[data-theme="dark"] .invoice-bonus-row td {
+  background: color-mix(in srgb, var(--success) 10%, var(--bg-surface));
+}
+:root[data-theme="dark"] .note-footer {
+  color: #A7DDBB;
+}
+
+
+/* Light-mode accessibility: Baby Blue remains a decorative accent, not small text. */
+:root {
+  --primary: #285F87;
+  --primary-hover: #1F4F73;
+  --bg-hover: #E5F1FB;
+}
+:root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active {
+  background: #DCEEFF;
+  color: #244F70;
+}
+:root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active .nav-icon {
+  color: #244F70;
+}
+:root:not([data-theme="dark"]) .pill-primary,
+:root:not([data-theme="dark"]) .text-accent-blue,
+:root:not([data-theme="dark"]) .company-filter-summary,
+:root:not([data-theme="dark"]) .invoice-kicker,
+:root:not([data-theme="dark"]) .text-link,
+:root:not([data-theme="dark"]) .theme-icon {
+  color: #285F87 !important;
+}
