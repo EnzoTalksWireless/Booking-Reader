@@ -2228,6 +2228,91 @@
       }
     });
 
+
+    // Desktop custom cursor: muted-bronze dot with a softly trailing interactive ring.
+    function initializeCustomCursor() {
+      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (!finePointer?.matches || reducedMotion?.matches) return;
+
+      const cursorRoot = document.documentElement;
+      const cursorRing = document.createElement("div");
+      const cursorDot = document.createElement("div");
+      cursorRing.className = "omf-custom-cursor omf-custom-cursor-ring";
+      cursorDot.className = "omf-custom-cursor omf-custom-cursor-dot";
+      cursorRing.setAttribute("aria-hidden", "true");
+      cursorDot.setAttribute("aria-hidden", "true");
+      document.body.append(cursorRing, cursorDot);
+
+      let targetX = 0;
+      let targetY = 0;
+      let ringX = 0;
+      let ringY = 0;
+      let animationFrame = 0;
+
+      function placeCursor(element, x, y) {
+        element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      }
+
+      function animateRing() {
+        ringX += (targetX - ringX) * 0.22;
+        ringY += (targetY - ringY) * 0.22;
+        placeCursor(cursorRing, ringX, ringY);
+        if (Math.abs(targetX - ringX) > 0.35 || Math.abs(targetY - ringY) > 0.35) {
+          animationFrame = requestAnimationFrame(animateRing);
+        } else {
+          ringX = targetX;
+          ringY = targetY;
+          placeCursor(cursorRing, ringX, ringY);
+          animationFrame = 0;
+        }
+      }
+
+      document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+        const target = event.target instanceof Element ? event.target : null;
+        const isNativeControl = !!target?.closest(
+          'input, textarea, select, [contenteditable="true"], .invoice-column-resizer'
+        );
+        cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
+        cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
+
+        if (isNativeControl) return;
+
+        targetX = event.clientX;
+        targetY = event.clientY;
+        if (!animationFrame) {
+          ringX = ringX || targetX;
+          ringY = ringY || targetY;
+          placeCursor(cursorRing, ringX, ringY);
+          animationFrame = requestAnimationFrame(animateRing);
+        }
+        placeCursor(cursorDot, targetX, targetY);
+
+        const hoverTarget = target?.closest(
+          'a, button, label, summary, [role="button"], .nav-btn, .quick-action, .invoice-map-button'
+        );
+        cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
+      }, { passive: true });
+
+      document.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" || event.pointerType === "pen") {
+          cursorRoot.classList.add("omf-custom-cursor-pressed");
+        }
+      });
+      ["pointerup", "pointercancel"].forEach(type => {
+        document.addEventListener(type, () => cursorRoot.classList.remove("omf-custom-cursor-pressed"));
+      });
+      document.documentElement.addEventListener("pointerleave", () => {
+        cursorRoot.classList.remove(
+          "omf-custom-cursor-active", "omf-custom-cursor-hover",
+          "omf-custom-cursor-pressed", "omf-cursor-native"
+        );
+      });
+    }
+
+    initializeCustomCursor();
+
     // Boot Application (with safe fallback if IndexedDB is restricted)
     (async function init() {
       try {
