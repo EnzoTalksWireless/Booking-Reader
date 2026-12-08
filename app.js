@@ -1994,6 +1994,8 @@
         const product = productMap.get(stripLeadingZeros(detail.product_code));
         const customerName = customer?.customer_name || customer?.name || "Unmatched customer";
         const customerCode = String(booking.customer_code || "");
+        const customerArea = customer?.area || customer?.customer_area || customer?.town || customer?.city || "";
+        const customerRegion = customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "";
         const productCode = String(detail.product_code || "");
         const productName = product?.product_name || product?.name || "Unmatched product";
         const quantities = computeLineBonuses(detail.product_code, detail.quantity);
@@ -2002,6 +2004,8 @@
           rows.push({
             "Customer Name": customerName,
             "Customer Code": customerCode,
+            "Customer Area": customerArea,
+            "Customer Region": customerRegion,
             "Product Name": productName,
             "Product Code": productCode,
             "Sales Quantity": Number(detail.quantity) || 0,
@@ -2016,6 +2020,8 @@
           rows.push({
             "Customer Name": customerName,
             "Customer Code": customerCode,
+            "Customer Area": customerArea,
+            "Customer Region": customerRegion,
             "Product Name": bonusProduct?.product_name || bonusProduct?.name || "Unmatched bonus product",
             "Product Code": bonusCode,
             "Sales Quantity": 0,
@@ -2028,10 +2034,10 @@
     }
 
     function makeBookingExportSheet(rows) {
-      const headers = ["Customer Name", "Customer Code", "Product Name", "Product Code", "Sales Quantity", "Bonus Quantity"];
+      const headers = ["Customer Name", "Customer Code", "Customer Area", "Customer Region", "Product Name", "Product Code", "Sales Quantity", "Bonus Quantity"];
       const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
       worksheet["!cols"] = [
-        { wch: 30 }, { wch: 16 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
+        { wch: 30 }, { wch: 16 }, { wch: 22 }, { wch: 22 }, { wch: 36 }, { wch: 16 }, { wch: 16 }, { wch: 16 }
       ];
       if (worksheet["!ref"]) {
         worksheet["!autofilter"] = { ref: worksheet["!ref"] };
