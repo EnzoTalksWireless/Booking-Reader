@@ -714,3 +714,45 @@ body, button, input, select, textarea {
     transition: none;
   }
 }
+
+
+/* Dark-mode accent: muted bronze replaces blue interactive accents. */
+:root[data-theme="dark"] {
+  --primary: #B58A68;
+  --primary-hover: #C49A78;
+}
+:root[data-theme="dark"] .nav-btn.active {
+  background: #B58A68;
+  color: #1D140F;
+}
+:root[data-theme="dark"] .nav-btn.active .nav-icon {
+  color: #1D140F;
+}
+:root[data-theme="dark"] .btn-primary {
+  background: #B58A68;
+  border-color: #B58A68;
+  color: #1D140F;
+}
+:root[data-theme="dark"] .btn-primary:hover {
+  background: #C49A78;
+  border-color: #C49A78;
+  color: #1D140F;
+}
+:root[data-theme="dark"] .theme-icon,
+:root[data-theme="dark"] .section-mark,
+:root[data-theme="dark"] .privacy-icon,
+:root[data-theme="dark"] .invoice-kicker,
+:root[data-theme="dark"] .company-filter-summary,
+:root[data-theme="dark"] .text-link {
+  color: #B58A68 !important;
+}
+:root[data-theme="dark"] .text-link:hover {
+  color: #C49A78 !important;
+}
+:root[data-theme="dark"] .quick-icon.blue {
+  background: #403025;
+  color: #C49A78;
+}
+:root[data-theme="dark"] .pill-primary {
+  color: #C49A78;
+}
