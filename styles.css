@@ -4,7 +4,7 @@
   --bg-page:#F2E8DA; --bg-surface:#fffaf3; --bg-subtle:#eadccb; --bg-hover:#e8f2ff;
   --text-primary:#3B2418; --text-secondary:#604b3d; --text-muted:#8b7565;
   --border-subtle:#e4d5c4; --border-strong:#d3beaa;
-  --primary:#8EC5FF; --primary-hover:#69adf2; --success:#397b65; --danger:#b94d4d; --warn:#a66b25;
+  --primary:#8EC5FF; --primary-hover:#69adf2; --success:#397b65; --danger:#b94d4d; --warn:#a66b25; --primary-contrast:#fff;
   --sidebar:#3B2418; --sidebar-2:#503324; --shadow-sm:0 2px 8px rgba(59,36,24,.06);
   --shadow-md:0 14px 34px rgba(59,36,24,.12);
 }
@@ -13,7 +13,7 @@
   --bg-page:#241811; --bg-surface:#332219; --bg-subtle:#463025; --bg-hover:#493b37;
   --text-primary:#F2E8DA; --text-secondary:#ddcaba; --text-muted:#b39a86;
   --border-subtle:#594131; --border-strong:#73543e;
-  --primary:#8EC5FF; --primary-hover:#acd4ff; --success:#77c7a6; --danger:#ff9292; --warn:#efbd76;
+  --primary:#8EC5FF; --primary-hover:#acd4ff; --success:#77c7a6; --danger:#ff9292; --warn:#efbd76; --primary-contrast:#1D140F;
   --sidebar:#1e120d; --sidebar-2:#3B2418; --shadow-sm:0 2px 10px rgba(0,0,0,.2);
   --shadow-md:0 14px 34px rgba(0,0,0,.34);
 }
@@ -1306,11 +1306,11 @@ label:has(:disabled) {
 /* Keep the selected-company count legible on the floating filter button. */
 @media (min-width: 761px) {
   :root:not([data-theme="dark"]) .company-filter-floating > summary .company-filter-summary {
-    color: #fff !important;
+    color: var(--primary-contrast) !important;
     opacity: 1;
   }
   :root[data-theme="dark"] .company-filter-floating > summary .company-filter-summary {
-    color: #1D140F !important;
+    color: var(--primary-contrast) !important;
     opacity: 1;
   }
 }
