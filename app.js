@@ -111,6 +111,34 @@
       document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
         if (!event.currentTarget.checked) clearSpotlight();
       });
+
+      // Subtle 3D tilt on dashboard cards, active in dark mode on desktop.
+      const dashboardCards = dashboard.querySelectorAll(".surface");
+      dashboardCards.forEach(card => {
+        card.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") return;
+          const rect = card.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          const rotateY = (x - 0.5) * 7;
+          const rotateX = (0.5 - y) * 7;
+          card.style.setProperty("--card-tilt-x", `${rotateX.toFixed(2)}deg`);
+          card.style.setProperty("--card-tilt-y", `${rotateY.toFixed(2)}deg`);
+          card.classList.add("dashboard-tilt-active");
+        }, { passive: true });
+        card.addEventListener("pointerleave", () => {
+          card.classList.remove("dashboard-tilt-active");
+          card.style.removeProperty("--card-tilt-x");
+          card.style.removeProperty("--card-tilt-y");
+        });
+      });
+      document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
+        if (!event.currentTarget.checked) dashboardCards.forEach(card => {
+          card.classList.remove("dashboard-tilt-active");
+          card.style.removeProperty("--card-tilt-x");
+          card.style.removeProperty("--card-tilt-y");
+        });
+      });
     })();
 
 
