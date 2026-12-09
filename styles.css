@@ -1179,91 +1179,41 @@ body,
 }
 
 
-/* Animated custom pointer for desktop mouse/pen input only. */
+/* Animated Accent cursor: white arrow, charcoal edge and bronze highlight. */
 .omf-custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10000;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: opacity .16s ease, width .2s ease, height .2s ease,
-    border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+  position: fixed; top: 0; left: 0; z-index: 10000;
+  width: 32px; height: 38px; pointer-events: none; opacity: 0;
+  will-change: transform, opacity; transition: opacity .16s ease;
 }
-.omf-custom-cursor-ring {
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid rgba(181,138,104,.78);
-  border-radius: 50%;
-  background: rgba(181,138,104,.045);
-  box-shadow: 0 2px 9px rgba(36,24,17,.12);
+.omf-cursor-art {
+  display: block; width: 32px; height: 38px; overflow: visible;
+  transform-origin: 3px 2px;
+  filter: drop-shadow(0 2px 3px rgba(36,24,17,.24));
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), filter .2s ease;
 }
-.omf-custom-cursor-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #B58A68;
-  box-shadow: 0 0 0 3px rgba(181,138,104,.13);
+.omf-cursor-shape { fill: #fff; stroke: #34251e; stroke-width: 1.8; stroke-linejoin: round; }
+.omf-cursor-accent {
+  fill: none; stroke: #B58A68; stroke-width: 2.6; stroke-linecap: round;
+  animation: omf-cursor-glint 2.4s ease-in-out infinite;
 }
-html.omf-custom-cursor-active,
-html.omf-custom-cursor-active * {
-  cursor: none !important;
-}
-html.omf-custom-cursor-active .omf-custom-cursor {
-  opacity: 1;
-}
+@keyframes omf-cursor-glint { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+html.omf-custom-cursor-active, html.omf-custom-cursor-active * { cursor: none !important; }
+html.omf-custom-cursor-active .omf-custom-cursor { opacity: 1; }
 html.omf-custom-cursor-active.omf-cursor-native,
-html.omf-custom-cursor-active.omf-cursor-native * {
-  cursor: auto !important;
-}
+html.omf-custom-cursor-active.omf-cursor-native * { cursor: auto !important; }
 html.omf-custom-cursor-active.omf-cursor-native input,
 html.omf-custom-cursor-active.omf-cursor-native textarea,
-html.omf-custom-cursor-active.omf-cursor-native [contenteditable="true"] {
-  cursor: text !important;
+html.omf-custom-cursor-active.omf-cursor-native [contenteditable="true"] { cursor: text !important; }
+html.omf-custom-cursor-active.omf-cursor-native .omf-custom-cursor { opacity: 0; }
+html.omf-custom-cursor-hover .omf-cursor-art {
+  transform: scale(1.12) translateY(-1px);
+  filter: drop-shadow(0 3px 5px rgba(181,138,104,.34));
 }
-html.omf-custom-cursor-active.omf-cursor-native .omf-custom-cursor {
-  opacity: 0;
-}
-html.omf-custom-cursor-hover .omf-custom-cursor-ring {
-  width: 46px;
-  height: 46px;
-  border-color: rgba(181,138,104,.96);
-  background: rgba(181,138,104,.12);
-  box-shadow: 0 3px 14px rgba(181,138,104,.2);
-}
-html.omf-custom-cursor-hover .omf-custom-cursor-dot {
-  width: 4px;
-  height: 4px;
-}
-html.omf-custom-cursor-pressed .omf-custom-cursor-ring {
-  width: 27px;
-  height: 27px;
-  background: rgba(181,138,104,.2);
-}
-html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
-  width: 8px;
-  height: 8px;
-}
-:root[data-theme="dark"] .omf-custom-cursor-ring {
-  border-color: rgba(196,154,120,.9);
-  background: rgba(181,138,104,.07);
-  box-shadow: 0 2px 12px rgba(0,0,0,.3);
-}
-:root[data-theme="dark"] .omf-custom-cursor-dot {
-  background: #C49A78;
-  box-shadow: 0 0 0 3px rgba(196,154,120,.16);
-}
+html.omf-custom-cursor-pressed .omf-cursor-art { transform: scale(.9) rotate(-5deg); }
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .omf-custom-cursor {
-    display: none !important;
-  }
-  html.omf-custom-cursor-active,
-  html.omf-custom-cursor-active * {
-    cursor: auto !important;
-  }
+  .omf-custom-cursor { display: none !important; }
+  html.omf-custom-cursor-active, html.omf-custom-cursor-active * { cursor: auto !important; }
 }
-
 
 /* Company filter: use a Lucide chevron and a numeric-only selection badge. */
 .company-filter-floating > summary::after {
