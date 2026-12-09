@@ -1942,6 +1942,43 @@
         document.getElementById("invoice-list").scrollIntoView({behavior:"smooth",block:"start"});
       }
     });
+    // Subtle magnetic attraction for the Browse Booking invoice navigation buttons.
+    function initializeInvoiceMagneticButtons() {
+      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (!finePointer?.matches || reducedMotion?.matches) return;
+
+      ["invoice-prev", "invoice-next"].forEach(id => {
+        const button = document.getElementById(id);
+        if (!button) return;
+
+        button.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          if (button.disabled) return;
+          const rect = button.getBoundingClientRect();
+          const offsetX = (event.clientX - rect.left) / rect.width - 0.5;
+          const offsetY = (event.clientY - rect.top) / rect.height - 0.5;
+          const strength = 9;
+          button.style.setProperty("--magnetic-x", `${offsetX * strength}px`);
+          button.style.setProperty("--magnetic-y", `${offsetY * strength}px`);
+          button.classList.add("invoice-nav-magnetic-active");
+        });
+
+        button.addEventListener("pointerleave", () => {
+          button.classList.remove("invoice-nav-magnetic-active");
+          button.style.setProperty("--magnetic-x", "0px");
+          button.style.setProperty("--magnetic-y", "0px");
+        });
+        button.addEventListener("blur", () => {
+          button.classList.remove("invoice-nav-magnetic-active");
+          button.style.setProperty("--magnetic-x", "0px");
+          button.style.setProperty("--magnetic-y", "0px");
+        });
+      });
+    }
+
+    initializeInvoiceMagneticButtons();
+
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
@@ -2239,45 +2276,37 @@
     });
 
 
-    // Desktop custom cursor: muted-bronze dot with a softly trailing interactive ring.
+    // Desktop Accent cursor: white pointer, charcoal outline and a muted-bronze detail.
     function initializeCustomCursor() {
       const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
       const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
       if (!finePointer?.matches || reducedMotion?.matches) return;
-
       const cursorRoot = document.documentElement;
-      const cursorRing = document.createElement("div");
-      const cursorDot = document.createElement("div");
-      cursorRing.className = "omf-custom-cursor omf-custom-cursor-ring";
-      cursorDot.className = "omf-custom-cursor omf-custom-cursor-dot";
-      cursorRing.setAttribute("aria-hidden", "true");
-      cursorDot.setAttribute("aria-hidden", "true");
-      document.body.append(cursorRing, cursorDot);
-
-      let targetX = 0;
-      let targetY = 0;
-      let ringX = 0;
-      let ringY = 0;
-      let animationFrame = 0;
-
-      function placeCursor(element, x, y) {
-        element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      const cursor = document.createElement("div");
+      cursor.className = "omf-custom-cursor";
+      cursor.setAttribute("aria-hidden", "true");
+      cursor.innerHTML = `
+        <svg class="omf-cursor-art" viewBox="0 0 32 38" aria-hidden="true" focusable="false">
+          <path class="omf-cursor-shape" d="M3 2.5v26l7.2-7.1 5.2 13.1 5.1-2.1-5.2-13H26L3 2.5Z"/>
+          <path class="omf-cursor-accent" d="m10.2 21.4 5.2 13.1"/>
+        </svg>`;
+      document.body.append(cursor);
+      let targetX = 0, targetY = 0, cursorX = 0, cursorY = 0, animationFrame = 0;
+      function placeCursor(x, y) {
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       }
-
-      function animateRing() {
-        ringX += (targetX - ringX) * 0.22;
-        ringY += (targetY - ringY) * 0.22;
-        placeCursor(cursorRing, ringX, ringY);
-        if (Math.abs(targetX - ringX) > 0.35 || Math.abs(targetY - ringY) > 0.35) {
-          animationFrame = requestAnimationFrame(animateRing);
+      function animateCursor() {
+        cursorX += (targetX - cursorX) * 0.32;
+        cursorY += (targetY - cursorY) * 0.32;
+        placeCursor(cursorX, cursorY);
+        if (Math.abs(targetX - cursorX) > 0.25 || Math.abs(targetY - cursorY) > 0.25) {
+          animationFrame = requestAnimationFrame(animateCursor);
         } else {
-          ringX = targetX;
-          ringY = targetY;
-          placeCursor(cursorRing, ringX, ringY);
+          cursorX = targetX; cursorY = targetY;
+          placeCursor(cursorX, cursorY);
           animationFrame = 0;
         }
       }
-
       document.addEventListener("pointermove", event => {
         if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
         const target = event.target instanceof Element ? event.target : null;
@@ -2286,41 +2315,28 @@
         );
         cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
         cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
-
         if (isNativeControl) return;
-
-        targetX = event.clientX;
-        targetY = event.clientY;
+        targetX = event.clientX; targetY = event.clientY;
         if (!animationFrame) {
-          ringX = ringX || targetX;
-          ringY = ringY || targetY;
-          placeCursor(cursorRing, ringX, ringY);
-          animationFrame = requestAnimationFrame(animateRing);
+          cursorX = cursorX || targetX; cursorY = cursorY || targetY;
+          placeCursor(cursorX, cursorY);
+          animationFrame = requestAnimationFrame(animateCursor);
         }
-        placeCursor(cursorDot, targetX, targetY);
-
         const hoverTarget = target?.closest(
           'a, button, label, summary, [role="button"], .nav-btn, .quick-action, .invoice-map-button'
         );
         cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
       }, { passive: true });
-
       document.addEventListener("pointerdown", event => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") {
-          cursorRoot.classList.add("omf-custom-cursor-pressed");
-        }
+        if (event.pointerType === "mouse" || event.pointerType === "pen") cursorRoot.classList.add("omf-custom-cursor-pressed");
       });
       ["pointerup", "pointercancel"].forEach(type => {
         document.addEventListener(type, () => cursorRoot.classList.remove("omf-custom-cursor-pressed"));
       });
       document.documentElement.addEventListener("pointerleave", () => {
-        cursorRoot.classList.remove(
-          "omf-custom-cursor-active", "omf-custom-cursor-hover",
-          "omf-custom-cursor-pressed", "omf-cursor-native"
-        );
+        cursorRoot.classList.remove("omf-custom-cursor-active", "omf-custom-cursor-hover", "omf-custom-cursor-pressed", "omf-cursor-native");
       });
     }
-
     initializeCustomCursor();
 
     // Boot Application (with safe fallback if IndexedDB is restricted)
