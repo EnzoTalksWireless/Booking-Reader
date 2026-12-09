@@ -2396,7 +2396,7 @@
         if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
         const target = event.target instanceof Element ? event.target : null;
         const isNativeControl = !!target?.closest(
-          'input:not([type="checkbox"]), textarea, select, [contenteditable="true"], .invoice-column-resizer'
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"], .invoice-column-resizer, :disabled, label:has(:disabled)'
         );
         cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
         cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
@@ -2414,7 +2414,7 @@
         placeCursor(cursorDot, targetX, targetY);
 
         const hoverTarget = target?.closest(
-          'a, button, label, summary, [role="button"], .nav-btn, .quick-action, .invoice-map-button'
+          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
         );
         cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
       }, { passive: true });
