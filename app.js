@@ -1942,6 +1942,43 @@
         document.getElementById("invoice-list").scrollIntoView({behavior:"smooth",block:"start"});
       }
     });
+    // Subtle magnetic attraction for the Browse Booking invoice navigation buttons.
+    function initializeInvoiceMagneticButtons() {
+      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (!finePointer?.matches || reducedMotion?.matches) return;
+
+      ["invoice-prev", "invoice-next"].forEach(id => {
+        const button = document.getElementById(id);
+        if (!button) return;
+
+        button.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse") return;
+          if (button.disabled) return;
+          const rect = button.getBoundingClientRect();
+          const offsetX = (event.clientX - rect.left) / rect.width - 0.5;
+          const offsetY = (event.clientY - rect.top) / rect.height - 0.5;
+          const strength = 9;
+          button.style.setProperty("--magnetic-x", `${offsetX * strength}px`);
+          button.style.setProperty("--magnetic-y", `${offsetY * strength}px`);
+          button.classList.add("invoice-nav-magnetic-active");
+        });
+
+        button.addEventListener("pointerleave", () => {
+          button.classList.remove("invoice-nav-magnetic-active");
+          button.style.setProperty("--magnetic-x", "0px");
+          button.style.setProperty("--magnetic-y", "0px");
+        });
+        button.addEventListener("blur", () => {
+          button.classList.remove("invoice-nav-magnetic-active");
+          button.style.setProperty("--magnetic-x", "0px");
+          button.style.setProperty("--magnetic-y", "0px");
+        });
+      });
+    }
+
+    initializeInvoiceMagneticButtons();
+
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
