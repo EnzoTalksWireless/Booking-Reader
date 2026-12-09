@@ -2378,32 +2378,6 @@
         element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       }
 
-      let hasCursorPosition = false;
-
-      function updateCursorPosition(event) {
-        const coalesced = typeof event.getCoalescedEvents === "function"
-          ? event.getCoalescedEvents()
-          : null;
-        const sample = coalesced?.length ? coalesced[coalesced.length - 1] : event;
-
-        targetX = sample.clientX;
-        targetY = sample.clientY;
-
-        if (!hasCursorPosition) {
-          ringX = targetX;
-          ringY = targetY;
-          hasCursorPosition = true;
-          placeCursor(cursorRing, ringX, ringY);
-        }
-
-        // Keep the small pointer dot locked to the latest hardware pointer sample.
-        placeCursor(cursorDot, targetX, targetY);
-
-        if (!animationFrame) {
-          animationFrame = requestAnimationFrame(animateRing);
-        }
-      }
-
       function animateRing() {
         ringX += (targetX - ringX) * 0.22;
         ringY += (targetY - ringY) * 0.22;
@@ -2429,23 +2403,21 @@
 
         if (isNativeControl) return;
 
-        updateCursorPosition(event);
+        targetX = event.clientX;
+        targetY = event.clientY;
+        if (!animationFrame) {
+          ringX = ringX || targetX;
+          ringY = ringY || targetY;
+          placeCursor(cursorRing, ringX, ringY);
+          animationFrame = requestAnimationFrame(animateRing);
+        }
+        placeCursor(cursorDot, targetX, targetY);
 
         const hoverTarget = target?.closest(
           'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
         );
         cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
       }, { passive: true });
-
-      // Use high-frequency raw pointer samples when the browser supports them.
-      // pointermove remains the compatibility fallback and continues to manage hover state.
-      if ("onpointerrawupdate" in window) {
-        document.addEventListener("pointerrawupdate", event => {
-          if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-          if (!cursorRoot.classList.contains("omf-custom-cursor-active")) return;
-          updateCursorPosition(event);
-        }, { passive: true });
-      }
 
       document.addEventListener("pointerdown", event => {
         if (event.pointerType === "mouse" || event.pointerType === "pen") {
