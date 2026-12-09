@@ -205,6 +205,27 @@ td{color:var(--text-secondary)}tr:hover td{background:var(--bg-hover)}
 .invoice-navigation{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:11px 13px;border:1px solid var(--border-subtle);border-radius:13px;background:var(--bg-surface);box-shadow:var(--shadow-sm)}
 .invoice-navigation button{min-width:112px}
 .invoice-navigation button:disabled{opacity:.4;cursor:not-allowed}
+.invoice-navigation button {
+  --magnetic-x: 0px;
+  --magnetic-y: 0px;
+  transform: translate3d(var(--magnetic-x), var(--magnetic-y), 0);
+  transition: transform .18s cubic-bezier(.2,.75,.25,1), box-shadow .18s ease;
+  will-change: transform;
+}
+.invoice-navigation button.invoice-nav-magnetic-active:not(:disabled) {
+  box-shadow: 0 7px 18px rgba(59,36,24,.16);
+}
+.invoice-navigation button:disabled {
+  transform: none;
+  will-change: auto;
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .invoice-navigation button {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+}
 .invoice-position{font-size:.8rem;font-weight:800;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .invoice-list{display:block}
 .invoice-card{width:100%}
