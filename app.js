@@ -2396,7 +2396,7 @@
         if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
         const target = event.target instanceof Element ? event.target : null;
         const isNativeControl = !!target?.closest(
-          'input, textarea, select, [contenteditable="true"], .invoice-column-resizer'
+          'input:not([type="checkbox]), textarea, select, [contenteditable="true"], .invoice-column-resizer'
         );
         cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
         cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
