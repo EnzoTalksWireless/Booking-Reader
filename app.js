@@ -64,6 +64,55 @@
       applyTheme(event.currentTarget.checked ? "dark" : "light");
     });
 
+    // Dashboard-only dark cursor spotlight and proximity-lit card borders.
+    (() => {
+      const dashboard = document.getElementById("tab-dashboard");
+      if (!dashboard || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      const cards = () => dashboard.querySelectorAll(".surface");
+
+      function clearSpotlight() {
+        dashboard.classList.remove("dashboard-spotlight-active");
+        cards().forEach(card => {
+          card.classList.remove("spotlight-card");
+          card.style.removeProperty("--spotlight-strength");
+        });
+      }
+
+      dashboard.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") {
+          clearSpotlight();
+          return;
+        }
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const bounds = dashboard.getBoundingClientRect();
+          dashboard.style.setProperty("--spotlight-x", `${pointerX - bounds.left}px`);
+          dashboard.style.setProperty("--spotlight-y", `${pointerY - bounds.top}px`);
+          dashboard.classList.add("dashboard-spotlight-active");
+          cards().forEach(card => {
+            const rect = card.getBoundingClientRect();
+            const nearestX = Math.max(rect.left, Math.min(pointerX, rect.right));
+            const nearestY = Math.max(rect.top, Math.min(pointerY, rect.bottom));
+            const distance = Math.hypot(pointerX - nearestX, pointerY - nearestY);
+            const strength = Math.max(0, 1 - distance / 190);
+            card.style.setProperty("--spotlight-strength", strength.toFixed(2));
+            card.classList.toggle("spotlight-card", strength > 0.02);
+          });
+        });
+      }, { passive: true });
+
+      dashboard.addEventListener("pointerleave", clearSpotlight);
+      document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
+        if (!event.currentTarget.checked) clearSpotlight();
+      });
+    })();
+
 
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
