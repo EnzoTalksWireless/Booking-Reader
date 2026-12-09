@@ -1535,3 +1535,22 @@ html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
 @media (hover: none), (pointer: coarse) {
   #tab-dashboard.dashboard-spotlight-active::before { display: none; }
 }
+
+
+/* Subtle 3D tilt for dashboard cards in dark mode. */
+:root[data-theme="dark"] #tab-dashboard .surface {
+  transform: perspective(900px) rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform .22s ease, border-color .2s ease, box-shadow .2s ease;
+}
+:root[data-theme="dark"] #tab-dashboard .surface.dashboard-tilt-active {
+  transition: border-color .2s ease, box-shadow .2s ease;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .28);
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  #tab-dashboard .surface {
+    transform: none !important;
+    will-change: auto;
+  }
+}
