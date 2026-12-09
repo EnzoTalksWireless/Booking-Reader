@@ -1285,6 +1285,36 @@ html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
   }
 }
 
+/* Shared pointer affordance for interactive selectors, uploads, and choice controls. */
+select,
+input[type="file"],
+input[type="checkbox"],
+input[type="radio"],
+label[for],
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  cursor: pointer;
+}
+button:disabled,
+select:disabled,
+input:disabled,
+textarea:disabled,
+label:has(:disabled) {
+  cursor: not-allowed;
+}
+
+/* Keep the selected-company count legible on the floating filter button. */
+@media (min-width: 761px) {
+  :root:not([data-theme="dark"]) .company-filter-floating > summary .company-filter-summary {
+    color: #fff !important;
+    opacity: 1;
+  }
+  :root[data-theme="dark"] .company-filter-floating > summary .company-filter-summary {
+    color: #1D140F !important;
+    opacity: 1;
+  }
+}
+
 /* Company filter: use a Lucide chevron and a numeric-only selection badge. */
 .company-filter-floating > summary::after {
   content: none !important;
