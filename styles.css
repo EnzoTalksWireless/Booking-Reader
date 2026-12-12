@@ -1712,3 +1712,65 @@ label:has(:disabled) {
     max-height: calc(100dvh - 66px);
   }
 }
+
+
+/* Reversible liquid-lens hover treatment (feature/liquid-hover-effect). */
+.omf-custom-cursor-ring {
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.42), transparent 34%),
+    radial-gradient(circle at 68% 72%, rgba(142,197,255,.16), transparent 54%),
+    rgba(181,138,104,.055);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+}
+.omf-custom-cursor-ring::before,
+.omf-custom-cursor-ring::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(255,255,255,.42);
+  border-radius: 50%;
+  opacity: .65;
+  transform: scale(.82);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+}
+.omf-custom-cursor-ring::after {
+  inset: -5px;
+  border-color: rgba(142,197,255,.42);
+  opacity: 0;
+}
+html.omf-custom-cursor-hover .omf-custom-cursor-ring::before {
+  transform: scale(1.08);
+  opacity: .9;
+}
+html.omf-custom-cursor-hover .omf-custom-cursor-ring::after {
+  animation: omf-liquid-ripple .72s ease-out both;
+}
+@keyframes omf-liquid-ripple {
+  0% { transform: scale(.72); opacity: .62; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.omf-liquid-hover-target {
+  border-color: color-mix(in srgb, var(--primary) 48%, var(--border-subtle)) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--primary) 14%, transparent),
+    0 8px 24px rgba(60, 110, 150, .10),
+    var(--shadow-sm);
+  transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.omf-liquid-hover-target.surface,
+.omf-liquid-hover-target.invoice-card,
+.omf-liquid-hover-target.quick-action {
+  filter: saturate(1.035);
+}
+:root[data-theme="dark"] .omf-liquid-hover-target {
+  box-shadow:
+    0 0 0 1px rgba(142,197,255,.13),
+    0 8px 26px rgba(0,0,0,.24),
+    var(--shadow-sm);
+}
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .omf-liquid-hover-target { box-shadow: var(--shadow-sm); filter: none; }
+  .omf-custom-cursor-ring::before,
+  .omf-custom-cursor-ring::after { display: none; }
+}
