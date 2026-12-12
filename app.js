@@ -2414,18 +2414,8 @@
         placeCursor(cursorDot, targetX, targetY);
 
         const hoverTarget = target?.closest(
-          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button, .surface, .invoice-card, .pill, .section-heading, .kpi-value, .booking-map-toolbar'
+          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
         );
-        if (window.__omfLiquidHoverTarget && window.__omfLiquidHoverTarget !== hoverTarget) {
-          window.__omfLiquidHoverTarget.classList.remove("omf-liquid-hover-target");
-        }
-        window.__omfLiquidHoverTarget = hoverTarget || null;
-        if (hoverTarget) {
-          hoverTarget.classList.add("omf-liquid-hover-target");
-          const rect = hoverTarget.getBoundingClientRect();
-          hoverTarget.style.setProperty("--liquid-x", `${event.clientX - rect.left}px`);
-          hoverTarget.style.setProperty("--liquid-y", `${event.clientY - rect.top}px`);
-        }
         cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
       }, { passive: true });
 
