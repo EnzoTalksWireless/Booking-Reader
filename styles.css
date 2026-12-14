@@ -1712,3 +1712,60 @@ label:has(:disabled) {
     max-height: calc(100dvh - 66px);
   }
 }
+
+/* =========================================================
+   GLOBAL OPTICAL ALIGNMENT
+   Align by perceived visual weight, not bounding-box math.
+   Shared across every app page, theme, and viewport.
+   ========================================================= */
+:root {
+  --optical-icon-size: 1.05em;
+  --optical-icon-gap: .58em;
+  --optical-icon-nudge-y: -.04em;
+  --optical-icon-nudge-x: 0em;
+}
+
+/* Normalize icon geometry without forcing unrelated controls into new layouts. */
+:where(button, a, .nav-btn, .quick-action, .theme-toggle, .mobile-nav-toggle, .desktop-sidebar-toggle, .company-filter-floating > summary, .invoice-sort-control label) :where(svg.lucide, i[data-lucide], .lucide) {
+  flex: 0 0 auto;
+  vertical-align: middle;
+  transform: translate(var(--optical-icon-nudge-x), var(--optical-icon-nudge-y));
+}
+
+/* Icon-and-label controls share a predictable visual gap and centerline. */
+:where(button, a, .nav-btn, .quick-action, .theme-toggle, .mobile-nav-toggle, .desktop-sidebar-toggle, .company-filter-floating > summary) {
+  --optical-icon-nudge-x: 0em;
+  --optical-icon-nudge-y: -.035em;
+}
+:where(button, a, .nav-btn, .quick-action, .theme-toggle, .mobile-nav-toggle, .desktop-sidebar-toggle, .company-filter-floating > summary) > :where(svg.lucide, i[data-lucide], .lucide) {
+  margin-inline: 0;
+}
+
+/* Bottom-heavy download/save-to-device glyphs sit a touch high optically. */
+:where(.lucide-download, .lucide-file-down, .lucide-arrow-down-to-line, .lucide-save, [data-lucide="download"], [data-lucide="file-down"], [data-lucide="arrow-down-to-line"], [data-lucide="save"]) {
+  transform: translateY(-1.5px) !important;
+}
+
+/* Directional glyphs have asymmetric internal whitespace; compensate on the
+   icon itself instead of shifting the whole label/button. */
+:where(.lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-right, .lucide-arrow-left, .lucide-arrow-up-right, .lucide-external-link, [data-lucide="chevron-right"], [data-lucide="chevron-left"], [data-lucide="arrow-right"], [data-lucide="arrow-left"], [data-lucide="arrow-up-right"], [data-lucide="external-link"]) {
+  transform: translate(1px, -0.5px) !important;
+}
+
+/* Compact icon-only controls: center the visible strokes, not the SVG box. */
+:where(.mobile-nav-toggle, .desktop-sidebar-toggle, .invoice-reset-columns, .quick-arrow, .section-mark, .privacy-icon) :where(svg.lucide, .lucide) {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Prevent inherited line-height from making inline SVGs appear low. */
+:where(button, a, .nav-btn, .quick-action) :where(svg.lucide, .lucide) {
+  line-height: 1;
+}
+
+/* Keep optical corrections subtle and stable in both themes and on touch. */
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a, .nav-btn, .quick-action, .theme-toggle, .mobile-nav-toggle, .desktop-sidebar-toggle) :where(svg.lucide, .lucide) {
+    transition: none !important;
+  }
+}
