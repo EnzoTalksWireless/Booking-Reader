@@ -2253,3 +2253,9 @@ tr:hover td { background: var(--bg-hover); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Preserve numeric column scanning while keeping surrounding card content left-aligned. */
+.invoice-lines-table .numeric-cell,
+.numeric-cell,
+td.numeric-cell,
+th.numeric-cell { text-align: right !important; }
