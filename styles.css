@@ -1918,3 +1918,31 @@ label:has(:disabled) {
 @media (orientation:landscape) and (max-height:600px) and (pointer:coarse) {
   .mobile-nav-toggle { top:auto !important; }
 }
+
+
+/* Drawer visibility/layering fix: keep the drawer above its backdrop. */
+@media (max-width: 760px) {
+  .sidebar {
+    z-index: 2002 !important;
+    background: linear-gradient(180deg,var(--sidebar),var(--sidebar-2)) !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    pointer-events:auto;
+    transform:translate3d(-105%,0,0) !important;
+  }
+  .sidebar.mobile-nav-open {
+    transform:translate3d(0,0,0) !important;
+  }
+  .mobile-drawer-backdrop {
+    z-index:2001 !important;
+  }
+  body.mobile-drawer-open .mobile-drawer-backdrop {
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .sidebar.mobile-nav-open .nav-strip {
+    visibility:visible !important;
+    opacity:1 !important;
+  }
+}
