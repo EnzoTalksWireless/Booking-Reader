@@ -1877,3 +1877,44 @@ label:has(:disabled) {
     transition:none !important;animation:none !important;
   }
 }
+
+
+/* Final cascade overrides for legacy mobile menu rules. */
+@media (max-width: 760px) {
+  .mobile-nav-toggle {
+    top:auto !important;
+  }
+  .sidebar.mobile-nav-open .nav-strip {
+    position:static !important;
+    inset:auto !important;
+    top:auto !important;
+    left:auto !important;
+    right:auto !important;
+    bottom:auto !important;
+    z-index:auto !important;
+    display:flex !important;
+    width:100% !important;
+    max-height:none !important;
+    margin:0 !important;
+    overflow:visible !important;
+    padding:0 !important;
+    background:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+  }
+  .sidebar.mobile-nav-open .nav-btn.active,
+  :root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active,
+  :root[data-theme="dark"] .sidebar.mobile-nav-open .nav-btn.active {
+    background:#DCEEFF !important;
+    color:#3B2418 !important;
+  }
+  .sidebar.mobile-nav-open .nav-btn.active .nav-icon,
+  :root:not([data-theme="dark"]) .sidebar.mobile-nav-open .nav-btn.active .nav-icon,
+  :root[data-theme="dark"] .sidebar.mobile-nav-open .nav-btn.active .nav-icon {
+    color:#3B2418 !important;
+  }
+}
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse) {
+  .mobile-nav-toggle { top:auto !important; }
+}
