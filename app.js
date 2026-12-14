@@ -1611,10 +1611,8 @@
 
       document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".quick-action[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      closeMobileDrawer();
-      const pageTitles = { dashboard: "Dashboard", import: "Import Files", bookings: "Browse Bookings", customers: "Customers", products: "Products", bonus: "Bonus Policies", validation: "Validation", export: "Export Excel", storage: "Settings & Storage" };
-      const pageTitle = document.getElementById("brand-title");
-      if (pageTitle) pageTitle.textContent = pageTitles[tab] || "Booking Reader";
+      document.querySelector(".sidebar")?.classList.remove("mobile-nav-open");
+      document.getElementById("mobile-nav-toggle")?.setAttribute("aria-expanded","false");
     }
 
     document.querySelectorAll(".nav-btn[data-tab], .quick-action[data-tab]").forEach(btn => {
@@ -2119,39 +2117,11 @@
     desktopSidebarToggle.addEventListener("click", () => {
       setDesktopSidebarCollapsed(!sidebar.classList.contains("desktop-collapsed"));
     });
-    const mobileNavToggle = document.getElementById("mobile-nav-toggle");
-    const mobileDrawerBackdrop = document.getElementById("mobile-drawer-backdrop");
-    function closeMobileDrawer() {
-      sidebar.classList.remove("mobile-nav-open");
-      document.body.classList.remove("mobile-drawer-open");
-      mobileNavToggle?.setAttribute("aria-expanded", "false");
-      mobileNavToggle?.setAttribute("aria-label", "Open navigation menu");
-      if (mobileNavToggle) mobileNavToggle.innerHTML = '<i data-lucide="menu" aria-hidden="true"></i>';
-      if (window.lucide?.createIcons) window.lucide.createIcons();
-    }
-    function openMobileDrawer() {
-      sidebar.classList.add("mobile-nav-open");
-      document.body.classList.add("mobile-drawer-open");
-      mobileNavToggle?.setAttribute("aria-expanded", "true");
-      mobileNavToggle?.setAttribute("aria-label", "Close navigation menu");
-      if (mobileNavToggle) mobileNavToggle.innerHTML = '<i data-lucide="x" aria-hidden="true"></i>';
-      if (window.lucide?.createIcons) window.lucide.createIcons();
-      const firstLink = sidebar.querySelector(".nav-btn");
-      firstLink?.focus({ preventScroll: true });
-    }
-    mobileNavToggle?.addEventListener("click", () => {
-      sidebar.classList.contains("mobile-nav-open") ? closeMobileDrawer() : openMobileDrawer();
+    document.getElementById("mobile-nav-toggle").addEventListener("click", () => {
+      const sidebar = document.querySelector(".sidebar");
+      const isOpen = sidebar.classList.toggle("mobile-nav-open");
+      document.getElementById("mobile-nav-toggle").setAttribute("aria-expanded", String(isOpen));
     });
-    mobileDrawerBackdrop?.addEventListener("click", closeMobileDrawer);
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && sidebar.classList.contains("mobile-nav-open")) {
-        closeMobileDrawer();
-        mobileNavToggle?.focus({ preventScroll: true });
-      }
-    });
-    window.addEventListener("resize", () => {
-      if (window.innerWidth > 760) closeMobileDrawer();
-    }, { passive: true });
     document.getElementById("search-customers").addEventListener("input", renderCustomersTable);
     document.getElementById("search-products").addEventListener("input", renderProductsTable);
     document.getElementById("tbody-products").addEventListener("change", async event => {
