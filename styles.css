@@ -1925,3 +1925,52 @@ label:has(:disabled) {
 @media (prefers-reduced-motion: reduce) {
   .sidebar,.mobile-drawer-backdrop,.nav-btn,.invoice-enter-next,.invoice-enter-prev { transition:none !important;animation:none !important; }
 }
+
+
+/* Drawer contrast and surface correction — keep the menu on the drawer itself. */
+@media (max-width: 760px) {
+  .sidebar.mobile-nav-open .nav-strip,
+  .sidebar .nav-strip {
+    background:transparent !important;
+    background-color:transparent !important;
+    border:0 !important;
+    border-radius:0 !important;
+    box-shadow:none !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+  .sidebar .nav-btn,
+  .sidebar.mobile-nav-open .nav-btn {
+    color:#F2E8DA !important;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none;
+    min-height:52px;
+    padding:13px 13px !important;
+    border-radius:12px !important;
+    font-weight:600;
+    opacity:1 !important;
+  }
+  .sidebar .nav-btn .nav-icon,
+  .sidebar.mobile-nav-open .nav-btn .nav-icon {
+    color:#E8D6C4 !important;
+    opacity:1 !important;
+  }
+  .sidebar .nav-btn:hover,
+  .sidebar.mobile-nav-open .nav-btn:hover {
+    color:#FFFFFF !important;
+    background:rgba(255,255,255,.09) !important;
+  }
+  .sidebar .nav-btn.active,
+  .sidebar.mobile-nav-open .nav-btn.active {
+    color:#24170F !important;
+    background:#DCEAF3 !important;
+    border:1px solid rgba(255,255,255,.62) !important;
+    box-shadow:inset 3px 0 0 #78B9EC !important;
+  }
+  .sidebar .nav-btn.active .nav-icon,
+  .sidebar.mobile-nav-open .nav-btn.active .nav-icon {
+    color:#3A281D !important;
+  }
+  .sidebar-section-label { color:#D9C3AE !important; }
+}
