@@ -1379,13 +1379,15 @@
                 <small>BILL TO</small>
                 <div class="invoice-bill-to-name-row">
                   <strong>${customer?.customer_name || "Unknown customer"}</strong>
+                  <div class="invoice-bill-to-inline-details">
+                    <span><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></span>
+                    <span><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></span>
+                  </div>
                   <button type="button" class="invoice-customer-details-toggle" aria-label="${customerDetailsCollapsedMobile ? "Expand" : "Collapse"} customer details" aria-expanded="${!customerDetailsCollapsedMobile}" title="${customerDetailsCollapsedMobile ? "Expand customer details" : "Collapse customer details"}"><span aria-hidden="true"></span></button>
                 </div>
-                <span>${booking.customer_code}</span>
+                <span class="invoice-customer-code">${booking.customer_code}</span>
               </div>
               <div class="invoice-customer-extra${customerDetailsCollapsedMobile ? " is-collapsed" : ""}" ${customerDetailsCollapsedMobile ? 'aria-hidden="true"' : 'aria-hidden="false"'}>
-                <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
-                <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
                 <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
                 <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
                 <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
