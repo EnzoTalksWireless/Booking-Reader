@@ -968,7 +968,8 @@ body > #order-map-panel.map-modal-open .order-map-canvas {
 
 /* Compact invoice customer information: keep the bill-to identity and key
    location fields together, with address and booking details below. */
-#tab-bookings .invoice-bill-to { min-width:0; }
+#tab-bookings .invoice-bill-to { grid-column:1/-1; min-width:0; }
+#tab-bookings .invoice-customer-extra { grid-column:1/-1; }
 #tab-bookings .invoice-bill-to > small { display:block; margin-bottom:8px; }
 #tab-bookings .invoice-bill-to-name-row {
   display:flex;
