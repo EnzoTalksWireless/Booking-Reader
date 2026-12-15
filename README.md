@@ -15,7 +15,8 @@ A browser-based workspace for importing, reviewing, validating, analyzing, and e
 - **Validation** — Identify booking records whose customer or product codes do not match the imported master catalogs.
 - **Excel export** — Download a workbook containing booking summary, booking details, customer summary, and product summary sheets.
 - **Local storage management** — Review and clear saved master data or the current booking session.
-- **Light and dark themes** — Switch the interface theme.
+- **Light and dark themes** — "Ink & Lime" theme with an animated circular theme reveal.
+- **Mobile app layout** — Floating bottom dock and a "More" sheet on phones.
 
 ## Getting started
 
@@ -101,7 +102,7 @@ Use the **Storage** section to manage saved data. The app provides separate acti
 
 ## Technology
 
-- HTML, CSS, and vanilla JavaScript
+- HTML, CSS (`styles.css` base + `theme.css` redesign layer), and vanilla JavaScript (`app.js` logic + `motion.js` animations)
 - IndexedDB, session storage, and local storage
 - [Chart.js](https://www.chartjs.org/) for charts
 - [SheetJS (xlsx)](https://sheetjs.com/) for Excel export
