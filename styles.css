@@ -1750,3 +1750,8 @@ body.order-map-modal-active{overflow:hidden}
   .invoice-meta-grid>div{padding:8px}
   .invoice-meta-grid>div:nth-child(4){grid-column:1/-1}
 }
+
+/* Keep the map dialog above a viewport-wide dimmed backdrop. */
+.order-map-panel.map-modal-open::before{display:none}
+body.order-map-modal-active::after{content:"";position:fixed;inset:0;z-index:1999;background:rgba(10,12,16,.68);backdrop-filter:blur(4px)}
+.order-map-panel.map-modal-open{z-index:2000}
