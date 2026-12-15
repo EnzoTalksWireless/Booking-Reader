@@ -82,7 +82,7 @@ button{cursor:pointer;transition:background .18s ease,border-color .18s ease,col
 :root[data-theme="dark"] .quick-icon.blue{background:#19375b;color:#85b8ff}:root[data-theme="dark"] .quick-icon.mint{background:#153e38;color:#65dbb1}:root[data-theme="dark"] .quick-icon.violet{background:#342b57;color:#b8a4ff}:root[data-theme="dark"] .quick-icon.amber{background:#49371f;color:#f3bd73}
 .quick-arrow{color:var(--text-muted);font-size:1rem}
 .workspace-note>p{font-size:.82rem;color:var(--text-secondary);line-height:1.75;margin:4px 0 18px}
-.note-footer{display:flex;align-items:center;gap:9px;font-size:.72rem;color:var(--success);padding:12px;background:var(--bg-subtle);border-radius:10px}
+.note-footer{display:flex;align-items:center;gap:9px;font-size:.72rem;color:#000000;padding:12px;background:var(--bg-subtle);border-radius:10px}
 .text-link{margin-top:15px!important;padding:4px 0!important;color:var(--primary)!important;display:inline-flex!important;width:auto!important;font-weight:700!important}
 .text-link:hover{background:transparent!important;color:var(--primary-hover)!important}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
@@ -640,7 +640,7 @@ body, button, input, select, textarea {
 :root[data-theme="dark"] .bonus-only-control,
 :root[data-theme="dark"] .bonus-pill,
 :root[data-theme="dark"] .bonus-amount {
-  color: #83C99B;
+  color: #000000;
 }
 :root[data-theme="dark"] .btn-secondary {
   color: var(--text-primary);
@@ -1083,7 +1083,6 @@ body, button, input, select, textarea {
   padding: 2px 6px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--primary) 13%, var(--bg-surface));
-  color: var(--primary);
   font-size: .62rem;
   font-weight: 800;
 }
