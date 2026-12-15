@@ -174,11 +174,14 @@
           </select>
         </div>
         <div class="surface invoice-filter-panel command-bar" id="invoice-filter-panel">
-          <div class="invoice-search-row">
-            <label class="sr-only" for="search-bookings">Search bills by customer name</label>
-            <i data-lucide="search" aria-hidden="true"></i>
-            <input id="search-bookings" type="search" placeholder="Search bills by customer name..." autocomplete="off" />
-            <button id="clear-booking-search" class="btn-secondary" type="button" aria-label="Clear bill search" title="Clear search">Clear</button>
+          <div class="invoice-search-wrap">
+            <div class="invoice-search-row">
+              <label class="sr-only" for="search-bookings">Search bills by customer name</label>
+              <i data-lucide="search" aria-hidden="true"></i>
+              <input id="search-bookings" type="search" placeholder="Search customer or bill..." autocomplete="off" aria-controls="booking-search-results" aria-autocomplete="list" />
+              <button id="clear-booking-search" class="btn-secondary" type="button" aria-label="Clear bill search" title="Clear search">Clear</button>
+            </div>
+            <div id="booking-search-results" class="booking-search-results" role="listbox" aria-label="Matching customers and bills" hidden></div>
           </div>
           <div class="invoice-filter-heading">
             <div class="cmd-title"><strong>Invoice filters</strong><span id="invoice-result-count" class="text-muted">0 invoices</span></div>
