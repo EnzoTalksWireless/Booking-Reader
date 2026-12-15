@@ -750,3 +750,10 @@ body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!imp
   content:none!important;
   display:none!important;
 }
+
+
+/* Invoice Filters disclosure is controlled by the button's hidden state. */
+@media(max-width:760px){
+  #tab-bookings #invoice-filter-body[hidden]{display:none!important}
+  #tab-bookings #invoice-filter-body:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch;width:100%}
+}
