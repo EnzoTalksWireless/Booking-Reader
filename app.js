@@ -1305,6 +1305,12 @@
       currentInvoiceIndex = Math.max(0, Math.min(currentInvoiceIndex, filtered.length - 1));
       const booking = filtered[currentInvoiceIndex];
       const nav = document.getElementById("invoice-navigation");
+      // Portal the pager to <body> so transforms/overflow on invoice panels cannot
+      // turn fixed positioning into panel-relative positioning on mobile Safari.
+      if (nav && nav.parentElement !== document.body) {
+        document.body.appendChild(nav);
+        nav.classList.add("invoice-navigation-viewport");
+      }
       const position = document.getElementById("invoice-position");
       const prevBtn = document.getElementById("invoice-prev");
       const nextBtn = document.getElementById("invoice-next");
@@ -1650,6 +1656,10 @@
       if (!activePanel) return;
       activePanel.classList.remove("hidden");
       activePanel.style.display = "block";
+      const invoicePager = document.getElementById("invoice-navigation");
+      if (invoicePager?.classList.contains("invoice-navigation-viewport")) {
+        invoicePager.classList.toggle("invoice-navigation-inactive", tab !== "bookings");
+      }
 
       // Re-render catalog rows after the panel becomes visible. The scroll-reveal
       // observer cannot calculate intersections while its table is inside a hidden tab.
