@@ -584,8 +584,9 @@ body .order-map-panel.map-modal-open .order-map-canvas{height:min(62vh,680px);mi
 .booking-search-result-open{flex:0 0 auto;font-size:.7rem;font-weight:700;color:var(--accent-text)}
 .booking-search-empty{padding:14px;color:var(--muted);font-size:.8rem}
 @media (max-width:760px){
-  body .main-container{padding-bottom:28px!important}
-  body #mobile-dock.dock{position:static!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto;height:var(--dock-h);margin:18px 12px calc(16px + env(safe-area-inset-bottom,0px));}
+  /* Keep the five-button navigation dock floating at the bottom while scrolling. */
+  body .main-container{padding-bottom:calc(var(--dock-h) + 44px + env(safe-area-inset-bottom,0px))!important}
+  body #mobile-dock.dock{position:fixed!important;z-index:60;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto!important;transform:none!important;width:auto;height:var(--dock-h);margin:0!important}
   body #mobile-dock .dock-btn{min-width:0}
   .booking-search-results{max-height:48vh}
   .booking-search-result{padding:13px 12px}
