@@ -619,3 +619,29 @@ body #tab-bookings{padding-bottom:112px}
   body #tab-bookings .invoice-navigation button{flex:1;min-width:0;min-height:44px}
   body #tab-bookings .invoice-position{min-width:58px;font-size:.76rem}
 }
+
+
+/* Viewport-level invoice pager: moved to body by app.js to avoid transformed tab ancestors. */
+body > .invoice-navigation-viewport{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:20px!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:1200!important;
+  width:min(620px,calc(100vw - 32px));
+  max-width:none;
+  margin:0!important;
+}
+body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!important}
+@media(max-width:760px){
+  body > .invoice-navigation-viewport{
+    bottom:calc(68px + 24px + env(safe-area-inset-bottom,0px))!important;
+    width:calc(100vw - 24px);
+    gap:6px;
+    padding:6px;
+  }
+  body > .invoice-navigation-viewport button{flex:1;min-width:0;min-height:44px}
+  body > .invoice-navigation-viewport .invoice-position{min-width:58px;font-size:.76rem}
+}
