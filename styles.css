@@ -1672,3 +1672,7 @@ body.order-map-modal-active{overflow:hidden}
 .order-map-panel.map-modal-open::before{display:none}
 body.order-map-modal-active::after{content:"";position:fixed;inset:0;z-index:1999;background:rgba(10,12,16,.68);backdrop-filter:blur(4px)}
 .order-map-panel.map-modal-open{z-index:2000}
+
+
+/* Single Company dropdown indicator: use CSS arrow only, no second icon. */
+#tab-bookings .company-filter-invoice>summary:after{content:none!important;display:none!important}

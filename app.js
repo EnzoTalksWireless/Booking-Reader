@@ -1041,6 +1041,7 @@
     // Leaflet + OpenStreetMap run entirely in the browser; no API key required.
     // ==========================================
     let orderMap = null;
+    let orderMapHome = null;
     let orderMapMarkers = [];
     let pendingMapFocusBooking = null;
     let orderMapView = "street";
@@ -2112,6 +2113,19 @@
     document.getElementById("order-map-panel")?.addEventListener("click", event => {
       if (event.target === event.currentTarget) closeOrderMap();
     });
+    // Bind Invoice Filters beside the other early page controls so a later
+    // optional UI initializer cannot prevent this mobile control from working.
+    const invoiceFiltersButton = document.getElementById("btn-filters-toggle");
+    const invoiceFiltersBody = document.getElementById("invoice-filter-body");
+    if (invoiceFiltersButton && invoiceFiltersBody) {
+      invoiceFiltersBody.hidden = window.matchMedia("(max-width: 760px)").matches;
+      invoiceFiltersButton.setAttribute("aria-expanded", String(!invoiceFiltersBody.hidden));
+      invoiceFiltersButton.addEventListener("click", () => {
+        const open = invoiceFiltersBody.hidden;
+        invoiceFiltersBody.hidden = !open;
+        invoiceFiltersButton.setAttribute("aria-expanded", String(open));
+      });
+    }
     document.getElementById("btn-toggle-order-map").addEventListener("click", () => {
       const panel = document.getElementById("order-map-panel");
       if (panel.classList.contains("hidden")) openOrderMap();
@@ -2194,12 +2208,6 @@
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
-    document.getElementById("btn-filters-toggle")?.addEventListener("click", () => {
-      const panel = document.getElementById("invoice-filter-panel");
-      const button = document.getElementById("btn-filters-toggle");
-      const isOpen = panel.classList.toggle("filters-open");
-      button.setAttribute("aria-expanded", String(isOpen));
-    });
     document.getElementById("company-filter-list").addEventListener("click", event => {
       const toggleButton = event.target.closest(".company-filter-select-all");
       if (!toggleButton) return;
