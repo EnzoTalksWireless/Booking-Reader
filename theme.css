@@ -757,3 +757,11 @@ body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!imp
   #tab-bookings #invoice-filter-body[hidden]{display:none!important}
   #tab-bookings #invoice-filter-body:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch;width:100%}
 }
+
+
+/* Deterministic Invoice Filters disclosure: the hidden attribute is the
+   single source of truth on mobile and desktop. */
+#tab-bookings #invoice-filter-body[hidden]{display:none!important}
+#tab-bookings #invoice-filter-body:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch;width:100%;min-width:0}
+#tab-bookings #invoice-filter-body:not([hidden]) .invoice-sort-control{width:100%}
+#tab-bookings #invoice-filter-body:not([hidden]) .company-filter-invoice{width:100%;min-width:0}
