@@ -187,13 +187,13 @@
             <div class="cmd-title"><strong>Invoice filters</strong><span id="invoice-result-count" class="text-muted">0 invoices</span></div>
             <button id="btn-filters-toggle" class="btn-secondary filters-toggle" type="button" aria-expanded="false" aria-controls="invoice-filter-body"><i data-lucide="sliders-horizontal" aria-hidden="true"></i><span>Filters</span></button>
             <div id="invoice-filter-body" class="invoice-filter-actions"><div class="invoice-sort-control"><button id="invoice-reset-columns" class="btn-secondary invoice-reset-columns" type="button" title="Restore default invoice column widths">Reset column widths</button><label for="invoice-sort-field"><span>Sort by</span><select id="invoice-sort-field" aria-label="Sort invoice items by"><option value="company">Company</option><option value="item">Item</option><option value="quantity">Quantity</option><option value="bonus">Bonus</option></select></label><label for="invoice-sort-order"><span>Order</span><select id="invoice-sort-order" aria-label="Sort direction"><option value="asc">A–Z</option><option value="desc">Z–A</option></select></label></div>
-            <label class="bonus-only-control"><input id="filter-bonus-only" type="checkbox" /> <span>Bonus items only</span></label></div>
+            <label class="bonus-only-control"><input id="filter-bonus-only" type="checkbox" /> <span>Bonus items only</span></label>
+            <details class="company-filter company-filter-invoice" id="company-filter-details">
+              <summary aria-label="Company filter, all companies"><span class="company-filter-title">Company</span><span id="company-filter-summary" class="company-filter-summary" hidden></span><i class="company-filter-chevron" data-lucide="chevron-down" aria-hidden="true"></i></summary>
+              <div id="company-filter-list" class="company-filter-list"><span class="text-muted">Import product catalog to load companies.</span></div>
+            </details>
           </div>
         </div>
-        <details class="company-filter company-filter-floating" id="company-filter-details">
-          <summary aria-label="Company filter, all companies"><span id="company-filter-summary" class="company-filter-summary" hidden></span><i class="company-filter-chevron" data-lucide="chevron-down" aria-hidden="true"></i></summary>
-          <div id="company-filter-list" class="company-filter-list"><span class="text-muted">Import product catalog to load companies.</span></div>
-        </details>
         <div class="booking-map-toolbar"><div><strong>Customer locations</strong><span class="text-muted">Plot GPS coordinates saved in each order's SOMASTER record.</span></div><button id="btn-toggle-order-map" class="btn-primary" type="button">Show All Orders on Map</button></div>
         <section id="order-map-panel" class="surface order-map-panel hidden" aria-label="Order locations map">
           <div class="order-map-controls">

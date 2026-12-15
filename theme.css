@@ -584,10 +584,149 @@ body .order-map-panel.map-modal-open .order-map-canvas{height:min(62vh,680px);mi
 .booking-search-result-open{flex:0 0 auto;font-size:.7rem;font-weight:700;color:var(--accent-text)}
 .booking-search-empty{padding:14px;color:var(--muted);font-size:.8rem}
 @media (max-width:760px){
-  /* Keep the five-button navigation dock floating at the bottom while scrolling. */
+  /* Keep the five-button navigation dock fixed/floating at the viewport bottom. */
   body .main-container{padding-bottom:calc(var(--dock-h) + 44px + env(safe-area-inset-bottom,0px))!important}
   body #mobile-dock.dock{position:fixed!important;z-index:60;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto!important;transform:none!important;width:auto;height:var(--dock-h);margin:0!important}
   body #mobile-dock .dock-btn{min-width:0}
   .booking-search-results{max-height:48vh}
   .booking-search-result{padding:13px 12px}
+}
+
+
+/* Browse Bookings: keep the Previous / position / Next pager fixed to the viewport.
+   It floats above the app's mobile dock and reserves room so invoice content remains reachable. */
+body #tab-bookings .invoice-navigation{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:24px!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:90!important;
+  width:min(620px,calc(100% - 32px));
+  max-width:none;
+  margin:0!important;
+}
+body #tab-bookings{padding-bottom:112px}
+@media(max-width:760px){
+  body #tab-bookings{padding-bottom:calc(var(--dock-h,76px) + 126px + env(safe-area-inset-bottom,0px))}
+  body #tab-bookings .invoice-navigation{
+    bottom:calc(var(--dock-h,76px) + 24px + env(safe-area-inset-bottom,0px))!important;
+    width:calc(100% - 24px);
+    gap:6px;
+    padding:6px;
+  }
+  body #tab-bookings .invoice-navigation button{flex:1;min-width:0;min-height:44px}
+  body #tab-bookings .invoice-position{min-width:58px;font-size:.76rem}
+}
+
+
+/* Viewport-level invoice pager: moved to body by app.js to avoid transformed tab ancestors. */
+body > .invoice-navigation-viewport{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:20px!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:1200!important;
+  width:min(620px,calc(100vw - 32px));
+  max-width:none;
+  margin:0!important;
+}
+body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!important}
+@media(max-width:760px){
+  body > .invoice-navigation-viewport{
+    bottom:calc(68px + 24px + env(safe-area-inset-bottom,0px))!important;
+    width:calc(100vw - 24px);
+    gap:6px;
+    padding:6px;
+  }
+  body > .invoice-navigation-viewport button{flex:1;min-width:0;min-height:44px}
+  body > .invoice-navigation-viewport .invoice-position{min-width:58px;font-size:.76rem}
+}
+
+
+/* Mobile-only customer detail disclosure. Desktop invoice metadata remains unchanged. */
+.invoice-bill-to-name-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.invoice-bill-to-name-row>strong{min-width:0;overflow-wrap:anywhere}
+.invoice-customer-details-toggle{display:none}
+.invoice-customer-extra{display:contents}
+@media(max-width:760px){
+  .invoice-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:0}
+  .invoice-meta-grid>.invoice-bill-to{grid-column:1/-1;padding:12px 14px;border-bottom:1px solid var(--border-subtle)}
+  .invoice-bill-to-name-row{justify-content:flex-start}
+  .invoice-customer-details-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid var(--border-subtle);border-radius:50%;background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
+  .invoice-customer-details-toggle span{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .18s ease}
+  .invoice-customer-details-toggle[aria-expanded="false"] span{transform:rotate(225deg)}
+  .invoice-customer-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column:1/-1}
+  .invoice-customer-extra>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 14px;border-bottom:1px solid var(--border-subtle)}
+  .invoice-customer-extra.is-collapsed{display:none}
+}
+
+
+/* Company selector now lives inside Invoice Filters on desktop and mobile. */
+#tab-bookings .company-filter-invoice{
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  margin:2px 0 0;
+  padding:10px 0 0;
+  border-top:1px solid var(--border-subtle);
+}
+#tab-bookings .company-filter-invoice>summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  width:auto;
+  min-height:36px;
+  padding:7px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  background:var(--bg-surface);
+  color:var(--text-primary);
+  cursor:pointer;
+  list-style:none;
+  font-size:.8rem;
+  font-weight:700;
+}
+#tab-bookings .company-filter-invoice>summary::-webkit-details-marker{display:none}
+#tab-bookings .company-filter-invoice .company-filter-summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  height:20px;
+  padding:0 6px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#fff;
+  font-size:.7rem;
+  font-weight:800;
+}
+#tab-bookings .company-filter-invoice .company-filter-list{
+  position:static;
+  width:100%;
+  max-width:none;
+  max-height:min(42vh,360px);
+  overflow:auto;
+  margin-top:9px;
+  padding:12px;
+  border:1px solid var(--border-subtle);
+  border-radius:12px;
+  background:var(--bg-surface);
+  box-shadow:none;
+}
+#tab-bookings .company-filter-invoice:not([open]) .company-filter-list{display:none}
+#tab-bookings .company-filter-invoice .company-filter-options{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:7px;
+}
+@media(max-width:760px){
+  #tab-bookings .company-filter-invoice{margin-top:4px;padding-top:10px}
+  #tab-bookings .company-filter-invoice>summary{width:100%;justify-content:flex-start}
+  #tab-bookings .company-filter-invoice .company-filter-list{max-height:38vh;padding:9px}
+  #tab-bookings .company-filter-invoice .company-filter-options{grid-template-columns:1fr}
 }
