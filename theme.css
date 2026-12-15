@@ -569,3 +569,24 @@ body .order-map-panel.map-modal-open .order-map-canvas{height:min(62vh,680px);mi
   body .dock{left:8px;right:8px}
   body .dock-btn span{font-size:.56rem}
 }
+
+
+/* Search suggestions are real bill results, not just a filtered invoice count. */
+.invoice-search-wrap{position:relative;z-index:30}
+.booking-search-results{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:min(55vh,420px);overflow:auto;border:1px solid var(--line-strong);border-radius:13px;background:var(--card);box-shadow:0 16px 40px rgba(0,0,0,.16);z-index:120}
+.booking-search-results[hidden]{display:none!important}
+.booking-search-result{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.booking-search-result:last-child{border-bottom:0}
+.booking-search-result:hover,.booking-search-result:focus-visible{background:var(--card-2);outline:none}
+.booking-search-result-copy{display:flex;min-width:0;flex-direction:column;gap:3px}
+.booking-search-result-copy strong{font-size:.84rem;overflow-wrap:anywhere}
+.booking-search-result-copy small{font-size:.7rem;color:var(--muted)}
+.booking-search-result-open{flex:0 0 auto;font-size:.7rem;font-weight:700;color:var(--accent-text)}
+.booking-search-empty{padding:14px;color:var(--muted);font-size:.8rem}
+@media(max-width:760px){
+  body .main-container{padding-bottom:28px!important}
+  body #mobile-dock.dock{position:static!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:auto;height:var(--dock-h);margin:18px 12px calc(16px + env(safe-area-inset-bottom,0px));}
+  body #mobile-dock .dock-btn{min-width:0}
+  .booking-search-results{max-height:48vh}
+  .booking-search-result{padding:13px 12px}
+}
