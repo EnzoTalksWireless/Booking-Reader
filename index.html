@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OMF Booking Reader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>OMF Booking Reader — Orders, decoded</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-  <meta name="theme-color" content="#fafafa" />
+  <meta name="theme-color" content="#08090b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -23,8 +26,9 @@
         </a>
         <button id="desktop-sidebar-toggle" class="desktop-sidebar-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true"><i data-lucide="panel-left-close" aria-hidden="true"></i></button>
       </div>
-      <div class="sidebar-mobile-head"><button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="top-nav"><i data-lucide="menu" aria-hidden="true"></i></button></div>
-      <nav id="top-nav" class="nav-strip" aria-label="Main navigation">
+      <div class="sidebar-mobile-head"><p class="sidebar-caption">OMF File Reader</p><button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="top-nav"><i data-lucide="menu" aria-hidden="true"></i></button></div>
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav id="top-nav" class="nav-strip" aria-label="Main navigation"><span class="nav-indicator" aria-hidden="true"></span>
         <button data-tab="dashboard" class="nav-btn active"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></button>
         <button data-tab="import" class="nav-btn"><i class="nav-icon" data-lucide="file-up" aria-hidden="true"></i><span>Import Files</span></button>
         <button data-tab="bookings" class="nav-btn"><i class="nav-icon" data-lucide="receipt-text" aria-hidden="true"></i><span>Browse Bookings</span></button>
@@ -41,20 +45,23 @@
         <div class="topbar-inner">
           <a class="mobile-brand" href="#" aria-label="Booking Reader"><span class="brand-mark"><span></span><span></span><span></span></span><span class="brand-name">Booking<em>Reader</em></span></a>
           <div class="welcome-block">
-            <div>
-              <h1 class="brand-title">Your booking overview</h1>
-              <p class="brand-subtitle">Everything you need to review, manage and analyze your orders.</p>
+            <div class="welcome-copy">
+              <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Booking workspace <span class="eyebrow-sep">/</span> <span id="live-clock" class="live-clock">--:--</span></p>
+              <h1 class="brand-title">Orders, <em>decoded.</em></h1>
+              <p class="brand-subtitle">Import, review and reconcile every OMF booking in one calm workspace.</p>
             </div>
             <div class="header-actions">
               <div class="status-group">
                 <span id="badge-master" class="pill pill-primary">Master: 0 Cust | 0 Prod</span>
                 <span id="badge-session" class="pill pill-success">Session Bookings: 0</span>
               </div>
-              <!-- From Uiverse.io by Galahhad - https://uiverse.io/Galahhad/strong-squid-82
-     MIT License, Copyright (c) https://youtu.be/S6T6hrc8cQo, Galahhad (Galahad) -->
-              <label class="omf-theme-switch" title="Switch theme" aria-label="Switch theme">
+              <label class="omf-theme-switch" title="Switch theme">
                 <input id="btn-theme-toggle" type="checkbox" role="switch" class="omf-theme-switch__checkbox" aria-label="Switch to dark mode">
-                <span class="omf-theme-switch__track" aria-hidden="true"><span class="omf-theme-switch__thumb"></span></span>
+                <span class="tswitch" aria-hidden="true">
+                  <svg class="tswitch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <svg class="tswitch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></svg>
+                  <span class="tswitch-thumb"></span>
+                </span>
               </label>
             </div>
           </div>
@@ -74,34 +81,41 @@
           </div>
           <button class="btn-primary dash-cta" type="button" data-go="bookings"><span>Browse bookings</span><i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
         </div>
-        <div class="grid-kpis">
-          <div class="surface surface-pad"><div class="kpi-label">Total Orders</div><div id="kpi-bookings" class="kpi-value">0</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Total Sale</div><div id="kpi-revenue" class="kpi-value text-accent-green">PKR 0.00</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Booked Products</div><div id="kpi-lines" class="kpi-value">0</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Imported OMF Files</div><div id="kpi-files" class="kpi-value">0</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Total Units Sold</div><div id="kpi-units" class="kpi-value">0</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Avg Booking Value</div><div id="kpi-avg" class="kpi-value">PKR 0.00</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Customers Saved</div><div id="kpi-customers" class="kpi-value text-accent-blue">0</div></div>
-          <div class="surface surface-pad"><div class="kpi-label">Products Saved</div><div id="kpi-products" class="kpi-value text-accent-blue">0</div></div>
-        </div>
-        <div class="dashboard-lower">
-          <section class="surface quick-panel">
-            <div class="section-heading">
-              <div><h3>Quick actions</h3></div>
-              
-            </div>
+
+        <div class="bento">
+          <div class="surface bento-hero rv">
+            <div class="kpi-label">Total Sale</div>
+            <div id="kpi-revenue" class="kpi-value kpi-hero-value text-accent-green">PKR 0.00</div>
+            <div class="hero-sub"><span class="hero-chip"><b id="kpi-bookings">0</b> orders</span><span class="hero-chip"><b id="kpi-units">0</b> units sold</span></div>
+            <div class="hero-rule" aria-hidden="true"><span></span></div>
+            <div class="hero-foot"><div><small>Avg booking value</small><div id="kpi-avg" class="kpi-value kpi-mini">PKR 0.00</div></div><div><small>Booked products</small><div id="kpi-lines" class="kpi-value kpi-mini">0</div></div></div>
+          </div>
+
+          <div class="surface surface-pad bento-card rv"><div class="kpi-label">Imported OMF files</div><div id="kpi-files" class="kpi-value">0</div><i class="bento-icon" data-lucide="file-up" aria-hidden="true"></i></div>
+          <div class="surface surface-pad bento-card rv"><div class="kpi-label">Customers saved</div><div id="kpi-customers" class="kpi-value text-accent-blue">0</div><i class="bento-icon" data-lucide="users" aria-hidden="true"></i></div>
+          <div class="surface surface-pad bento-card rv"><div class="kpi-label">Products saved</div><div id="kpi-products" class="kpi-value text-accent-blue">0</div><i class="bento-icon" data-lucide="package" aria-hidden="true"></i></div>
+
+          <section class="surface bento-steps rv" aria-label="Setup progress">
+            <div class="section-heading"><div><p class="eyebrow">Readiness</p><h3>Workspace checklist</h3></div><span id="steps-count" class="steps-count">0 / 3</span></div>
+            <ol class="steps">
+              <li data-step="master"><span class="step-check" aria-hidden="true"></span><div><strong>Master data</strong><small>Customer and product catalogs imported</small></div><button class="step-go" data-go="import" type="button">Import</button></li>
+              <li data-step="files"><span class="step-check" aria-hidden="true"></span><div><strong>Booking files</strong><small>At least one .omf file in this session</small></div><button class="step-go" data-go="import" type="button">Import</button></li>
+              <li data-step="review"><span class="step-check" aria-hidden="true"></span><div><strong>Review orders</strong><small>Decoded invoices ready to browse</small></div><button class="step-go" data-go="bookings" type="button">Open</button></li>
+            </ol>
+          </section>
+
+          <section class="surface quick-panel bento-actions rv">
+            <div class="section-heading"><div><p class="eyebrow">Shortcuts</p><h3>Quick actions</h3></div></div>
             <div class="quick-grid">
-              <button class="quick-action" data-tab="import"><span><strong>Import booking files</strong><small>Load OMF or CSV master data</small></span></button>
-              <button class="quick-action" data-tab="bookings"><span><strong>Browse bookings</strong><small>Inspect orders and bonus lines</small></span></button>
-              <button class="quick-action" data-tab="bonus"><span><strong>Manage bonus policies</strong><small>Create tiers and FOC rules</small></span></button>
+              <button class="quick-action" data-tab="import"><span class="quick-icon blue"><i data-lucide="file-up" aria-hidden="true"></i></span><span><strong>Import booking files</strong><small>Load OMF or CSV master data</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
+              <button class="quick-action" data-tab="bookings"><span class="quick-icon mint"><i data-lucide="receipt-text" aria-hidden="true"></i></span><span><strong>Browse bookings</strong><small>Inspect orders and bonus lines</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
+              <button class="quick-action" data-tab="bonus"><span class="quick-icon violet"><i data-lucide="gift" aria-hidden="true"></i></span><span><strong>Manage bonus policies</strong><small>Create tiers and FOC rules</small></span><span class="quick-arrow"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></button>
             </div>
           </section>
-          <section class="surface workspace-note">
-            <div class="section-heading">
-              <div><h3>Private by design</h3></div>
-              
-            </div>
-            <p>Booking files stay in this browser session. Your customer catalog, product catalog and bonus policies are saved in this browser until you clear them.</p>
+
+          <section class="surface workspace-note bento-privacy rv">
+            <div class="section-heading"><div><p class="eyebrow">Your data</p><h3>Private by <em>design</em></h3></div></div>
+            <p>Booking files stay in this browser session. Catalogs and bonus policies are saved in this browser until you clear them.</p>
             <div class="note-footer"><span class="status-dot"></span> Stored locally on this device</div>
             <button class="text-link nav-btn" data-tab="storage">Manage storage <span>→</span></button>
           </section>
@@ -151,7 +165,8 @@
       <section id="tab-bookings" class="tab-panel hidden" style="display:none;">
         <div class="page-header">
           <div>
-            <h2 class="page-title">Browse Bookings</h2>
+            <p class="eyebrow">Order register</p>
+            <h2 class="page-title">Browse <em>bookings</em></h2>
             <p class="page-desc">Each order is presented as an invoice with its product and bonus lines.</p>
           </div>
           <select id="filter-omf-file" aria-label="Filter by imported file">
