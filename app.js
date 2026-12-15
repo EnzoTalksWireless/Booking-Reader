@@ -2163,6 +2163,12 @@
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
+    document.getElementById("btn-filters-toggle")?.addEventListener("click", () => {
+      const panel = document.getElementById("invoice-filter-panel");
+      const button = document.getElementById("btn-filters-toggle");
+      const isOpen = panel.classList.toggle("filters-open");
+      button.setAttribute("aria-expanded", String(isOpen));
+    });
     document.getElementById("company-filter-list").addEventListener("click", event => {
       const toggleButton = event.target.closest(".company-filter-select-all");
       if (!toggleButton) return;
