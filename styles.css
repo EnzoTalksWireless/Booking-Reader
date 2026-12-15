@@ -1758,11 +1758,4 @@ body.order-map-modal-active::after{content:"";position:fixed;inset:0;z-index:199
 
 
 /* Single Company dropdown indicator: use CSS arrow only, no second icon. */
-#tab-bookings .company-filter-invoice>summary:after{
-  content:"⌄"!important;
-  display:inline-block!important;
-  color:var(--text-muted);
-  font-size:1.1rem;
-  line-height:1;
-}
-#tab-bookings .company-filter-invoice>summary .company-filter-chevron{display:none!important}
+#tab-bookings .company-filter-invoice>summary:after{content:none!important;display:none!important}
