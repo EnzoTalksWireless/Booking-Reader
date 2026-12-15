@@ -2180,7 +2180,8 @@
     const invoiceFiltersBody = document.getElementById("invoice-filter-body");
     const invoiceFiltersPanel = document.getElementById("invoice-filter-panel");
     if (invoiceFiltersButton && invoiceFiltersBody && invoiceFiltersPanel) {
-      invoiceFiltersBody.hidden = true;
+      const isMobileInvoiceFilters = window.matchMedia("(max-width: 760px)").matches;
+      invoiceFiltersBody.hidden = isMobileInvoiceFilters;
       invoiceFiltersButton.setAttribute("aria-expanded", "false");
       invoiceFiltersButton.addEventListener("click", () => {
         const isOpen = invoiceFiltersButton.getAttribute("aria-expanded") !== "true";
