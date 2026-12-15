@@ -383,8 +383,6 @@ body .invoice-card.invoice-enter-prev { animation: inv-in-prev .6s var(--ease-ou
 
 /* ---------- Misc panels ---------- */
 body .toast-box { background: var(--ink) !important; color: var(--paper) !important; border-radius: 999px !important; border: 0 !important; box-shadow: var(--shadow-md); font-weight: 500; }
-body .omf-custom-cursor-ring { border-color: var(--ink); background: transparent; box-shadow: none; opacity: .6; }
-body .omf-custom-cursor-dot { background: var(--accent); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); }
 body hr { border-color: var(--line) !important; }
 body .leaflet-container { font-family: var(--font-ui); }
 
