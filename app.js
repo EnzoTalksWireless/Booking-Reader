@@ -1041,6 +1041,7 @@
     // Leaflet + OpenStreetMap run entirely in the browser; no API key required.
     // ==========================================
     let orderMap = null;
+    let orderMapHome = null;
     let orderMapMarkers = [];
     let pendingMapFocusBooking = null;
     let orderMapView = "street";
@@ -1182,6 +1183,13 @@
         document.getElementById("map-date-filter").value = "";
       }
       const panel = document.getElementById("order-map-panel");
+      if (panel && panel.parentElement !== document.body) {
+        if (!orderMapHome) {
+          orderMapHome = document.createComment("order-map-panel-home");
+          panel.parentNode.insertBefore(orderMapHome, panel);
+        }
+        document.body.appendChild(panel);
+      }
       panel?.classList.remove("hidden");
       panel?.classList.add("map-modal-open");
       document.body.classList.add("order-map-modal-active");
@@ -1195,6 +1203,11 @@
       const panel = document.getElementById("order-map-panel");
       panel?.classList.remove("map-modal-open");
       panel?.classList.add("hidden");
+      if (panel && orderMapHome?.parentNode) {
+        orderMapHome.parentNode.insertBefore(panel, orderMapHome);
+        orderMapHome.remove();
+        orderMapHome = null;
+      }
       document.body.classList.remove("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
