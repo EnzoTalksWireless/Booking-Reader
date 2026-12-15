@@ -964,50 +964,108 @@ body > #order-map-panel.map-modal-open .order-map-canvas {
 }
 
 
-/* Give invoice customer metadata clear label/value separation and breathing room. */
+
+
+/* Compact invoice customer information: keep the bill-to identity and key
+   location fields together, with address and booking details below. */
+#tab-bookings .invoice-bill-to { grid-column:1/-1; min-width:0; }
+#tab-bookings .invoice-customer-extra { grid-column:1/-1; }
+#tab-bookings .invoice-bill-to > small { display:block; margin-bottom:8px; }
+#tab-bookings .invoice-bill-to-name-row {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  min-width:0;
+}
+#tab-bookings .invoice-bill-to-name-row > strong {
+  flex:0 1 auto;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#tab-bookings .invoice-bill-to-inline-details {
+  display:flex;
+  flex:1 1 360px;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 20px;
+  min-width:0;
+}
+#tab-bookings .invoice-bill-to-inline-details > span {
+  display:inline-flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:5px;
+  min-width:0;
+}
+#tab-bookings .invoice-bill-to-inline-details small {
+  font-size:.62rem;
+  letter-spacing:.06em;
+  color:var(--soft);
+}
+#tab-bookings .invoice-bill-to-inline-details strong {
+  font-size:.84rem;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+#tab-bookings .invoice-bill-to .invoice-customer-code {
+  display:block;
+  margin-top:5px;
+  font-size:.78rem;
+  color:var(--muted);
+}
 #tab-bookings .invoice-customer-extra {
-  column-gap: 12px;
-  row-gap: 10px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,auto);
+  align-items:start;
+  gap:8px 22px;
+  padding:10px 30px 14px;
 }
 #tab-bookings .invoice-customer-extra > div {
-  gap: 5px;
-  padding: 12px 14px;
-  min-width: 0;
-  box-sizing: border-box;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 8px;
+  min-width:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
 }
 #tab-bookings .invoice-customer-extra > div > small {
-  display: block;
-  width: 100%;
-  margin: 0;
-  line-height: 1.25;
-  letter-spacing: .045em;
-  opacity: .72;
+  font-size:.62rem;
+  letter-spacing:.06em;
+  color:var(--soft);
 }
-#tab-bookings .invoice-customer-extra > div > strong {
-  display: block;
-  width: 100%;
-  margin: 0;
-  line-height: 1.45;
-  font-weight: 650;
-}
+#tab-bookings .invoice-customer-extra > div > strong,
 #tab-bookings .invoice-customer-extra > div > span {
-  display: block;
-  width: 100%;
-  margin-top: 2px;
-  line-height: 1.4;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--text-primary);
+  overflow-wrap:anywhere;
 }
-@media (max-width: 760px) {
+#tab-bookings .invoice-customer-extra > div:first-child { grid-column:1/-1; }
+#tab-bookings .invoice-customer-extra > div:nth-child(2) { grid-column:1; }
+#tab-bookings .invoice-customer-extra > div:nth-child(3) { grid-column:2; }
+@media(max-width:760px) {
+  #tab-bookings .invoice-bill-to { padding:12px 14px; }
+  #tab-bookings .invoice-bill-to-name-row { gap:8px 12px; }
+  #tab-bookings .invoice-bill-to-inline-details {
+    flex:1 1 100%;
+    gap:6px 12px;
+  }
+  #tab-bookings .invoice-bill-to-inline-details > span { gap:4px; }
   #tab-bookings .invoice-customer-extra {
-    column-gap: 10px;
-    row-gap: 10px;
-    padding: 10px 12px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:8px 12px;
+    padding:10px 14px 12px;
   }
-  #tab-bookings .invoice-customer-extra > div {
-    min-height: 0;
-    padding: 11px 12px;
-  }
+  #tab-bookings .invoice-customer-extra > div:first-child { grid-column:1/-1; }
+  #tab-bookings .invoice-customer-extra > div:nth-child(2) { grid-column:1; }
+  #tab-bookings .invoice-customer-extra > div:nth-child(3) { grid-column:2; }
 }
 
 
