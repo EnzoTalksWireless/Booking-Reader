@@ -20,8 +20,6 @@
 
     let currentInvoiceIndex = 0;
     let lastInvoiceKey = "";
-    // Mobile customer-detail preference persists across invoice navigation until toggled.
-    let customerDetailsCollapsedMobile = false;
 
     // Theme state is initialized once at startup and persisted between visits.
     const THEME_KEY = "omf_minimal_theme_v1";
@@ -889,57 +887,14 @@
 
     function getFilteredInvoiceBookings() {
       const selectedHash = document.getElementById("filter-omf-file").value;
-      const billQuery = (document.getElementById("search-bookings")?.value || "").trim().toLocaleLowerCase();
       const selectedCompanies = getSelectedCompanies();
       const bonusOnly = document.getElementById("filter-bonus-only").checked;
       const prodMap = getProductMap();
       return (selectedHash ? state.bookings.filter(b => b.file_hash === selectedHash) : state.bookings)
         .filter(b => {
-          if (billQuery) {
-            const customer = getCustomerMap().get(String(b.customer_code || "").trim());
-            const searchable = [customer?.customer_name, b.customer_code, b.booking_number, b.salesperson]
-              .map(value => String(value || "").toLocaleLowerCase());
-            if (!searchable.some(value => value.includes(billQuery))) return false;
-          }
           const rows = getInvoiceLineRows(b, prodMap, {companies:selectedCompanies, bonusOnly});
           return (!selectedCompanies.length && !bonusOnly) || rows.length > 0;
         });
-    }
-
-    function renderBookingSearchResults() {
-      const input = document.getElementById("search-bookings");
-      const panel = document.getElementById("booking-search-results");
-      if (!input || !panel) return;
-      const query = input.value.trim();
-      if (!query) {
-        panel.hidden = true;
-        panel.innerHTML = "";
-        return;
-      }
-      const matches = getFilteredInvoiceBookings();
-      const customerMap = getCustomerMap();
-      panel.innerHTML = matches.length ? matches.slice(0, 40).map((booking, index) => {
-        const customer = customerMap.get(String(booking.customer_code || "").trim());
-        const name = customer?.customer_name || customer?.name || "Unknown customer";
-        const meta = [booking.booking_number ? "Bill #" + booking.booking_number : "", booking.booking_date || "", booking.customer_code ? "Code " + booking.customer_code : ""].filter(Boolean).join(" · ");
-        return `<button class="booking-search-result" type="button" role="option" data-search-booking-index="${index}">
-          <span class="booking-search-result-copy"><strong>${escapeMapText(name)}</strong><small>${escapeMapText(meta)}</small></span>
-          <span class="booking-search-result-open">Open bill <span aria-hidden="true">→</span></span>
-        </button>`;
-      }).join("") : '<div class="booking-search-empty">No matching customers or bills found.</div>';
-      panel.hidden = false;
-    }
-
-    function openBookingSearchResult(index) {
-      const matches = getFilteredInvoiceBookings();
-      const booking = matches[index];
-      if (!booking) return;
-      currentInvoiceIndex = index;
-      lastInvoiceKey = "";
-      const panel = document.getElementById("booking-search-results");
-      if (panel) panel.hidden = true;
-      renderBookingsTable(getCustomerMap(), getProductMap());
-      document.getElementById("invoice-list")?.scrollIntoView({behavior:"smooth",block:"start"});
     }
 
     // Invoice column widths are stored locally until the user resets them or clears browser site data.
@@ -1041,7 +996,6 @@
     // Leaflet + OpenStreetMap run entirely in the browser; no API key required.
     // ==========================================
     let orderMap = null;
-    let orderMapHome = null;
     let orderMapMarkers = [];
     let pendingMapFocusBooking = null;
     let orderMapView = "street";
@@ -1176,11 +1130,6 @@
       orderMap.invalidateSize();
     }
 
-    // Keep the map dialog outside animated/transformed app containers so fixed positioning
-    // and its stacking order behave consistently on mobile Safari and desktop browsers.
-    let orderMapOriginalParent = null;
-    let orderMapOriginalNextSibling = null;
-
     function openOrderMap(focusBookingNumber = null) {
       pendingMapFocusBooking = focusBookingNumber === null ? null : String(focusBookingNumber);
       if (focusBookingNumber !== null) {
@@ -1188,36 +1137,16 @@
         document.getElementById("map-date-filter").value = "";
       }
       const panel = document.getElementById("order-map-panel");
-      if (panel && panel.parentElement !== document.body) {
-        orderMapOriginalParent = panel.parentElement;
-        orderMapOriginalNextSibling = panel.nextSibling;
-        document.body.appendChild(panel);
-      }
       panel?.classList.remove("hidden");
-      panel?.classList.add("map-modal-open");
-      panel?.setAttribute("role", "dialog");
-      panel?.setAttribute("aria-modal", "true");
-      document.body.classList.add("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
-      if (button) button.textContent = "Show All Orders on Map";
+      if (button) button.textContent = "Hide Map";
       renderOrderMap();
-      window.setTimeout(() => orderMap?.invalidateSize(), 220);
+      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => orderMap?.invalidateSize(), 120);
     }
 
     function closeOrderMap() {
-      const panel = document.getElementById("order-map-panel");
-      panel?.classList.remove("map-modal-open");
-      panel?.classList.add("hidden");
-      panel?.removeAttribute("role");
-      panel?.removeAttribute("aria-modal");
-      document.body.classList.remove("order-map-modal-active");
-      if (panel && orderMapOriginalParent) {
-        const anchor = orderMapOriginalNextSibling && orderMapOriginalNextSibling.parentNode === orderMapOriginalParent
-          ? orderMapOriginalNextSibling : null;
-        orderMapOriginalParent.insertBefore(panel, anchor);
-        orderMapOriginalParent = null;
-        orderMapOriginalNextSibling = null;
-      }
+      document.getElementById("order-map-panel")?.classList.add("hidden");
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
       pendingMapFocusBooking = null;
@@ -1329,12 +1258,6 @@
       currentInvoiceIndex = Math.max(0, Math.min(currentInvoiceIndex, filtered.length - 1));
       const booking = filtered[currentInvoiceIndex];
       const nav = document.getElementById("invoice-navigation");
-      // Portal the pager to <body> so transforms/overflow on invoice panels cannot
-      // turn fixed positioning into panel-relative positioning on mobile Safari.
-      if (nav && nav.parentElement !== document.body) {
-        document.body.appendChild(nav);
-        nav.classList.add("invoice-navigation-viewport");
-      }
       const position = document.getElementById("invoice-position");
       const prevBtn = document.getElementById("invoice-prev");
       const nextBtn = document.getElementById("invoice-next");
@@ -1375,23 +1298,12 @@
           <article class="invoice-card invoice-enter-${direction < 0 ? "prev" : direction > 0 ? "next" : "none"}">
             <div class="invoice-topline"><div><span class="invoice-kicker">SALES INVOICE</span><h3>Order #${booking.booking_number}</h3></div><div class="invoice-topline-actions"><details class="invoice-source-compact"><summary><span>Source file</span><span class="invoice-source-count">${rows.length} items</span></summary><div class="invoice-source-filename">${escapeMapText(booking.filename || "Imported booking")}</div></details><span class="invoice-date">${booking.booking_date || "Date unavailable"}</span>${getBookingCoordinates(booking) ? `<button type="button" class="btn-secondary invoice-map-button" data-map-booking="${escapeMapText(booking.booking_number)}" aria-label="Show location for order ${escapeMapText(booking.booking_number)}">⌖ View Location</button>` : `<span class="map-no-gps" title="No valid GPS coordinates in SOMASTER">GPS unavailable</span>`}</div></div>
             <div class="invoice-meta-grid">
-              <div class="invoice-bill-to">
-                <small>BILL TO</small>
-                <div class="invoice-bill-to-name-row">
-                  <strong>${customer?.customer_name || "Unknown customer"}</strong>
-                  <div class="invoice-bill-to-inline-details">
-                    <span><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></span>
-                    <span><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></span>
-                  </div>
-                  <button type="button" class="invoice-customer-details-toggle" aria-label="${customerDetailsCollapsedMobile ? "Expand" : "Collapse"} customer details" aria-expanded="${!customerDetailsCollapsedMobile}" title="${customerDetailsCollapsedMobile ? "Expand customer details" : "Collapse customer details"}"><span aria-hidden="true"></span></button>
-                </div>
-                <span class="invoice-customer-code">${booking.customer_code}</span>
-              </div>
-              <div class="invoice-customer-extra${customerDetailsCollapsedMobile ? " is-collapsed" : ""}" ${customerDetailsCollapsedMobile ? 'aria-hidden="true"' : 'aria-hidden="false"'}>
-                <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
-                <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
-                <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
-              </div>
+              <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
+              <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
+              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
+              <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
+              <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
+              <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
             </div>
             ${restrictedNarcoticsRows.length ? `<div class="narcotics-order-warning" role="alert"><strong>RESTRICTED ORDER — DO NOT ISSUE</strong><span>${restrictedNarcoticsRows.length} narcotics product line(s) found for this medical store / medicose / medical hall. Review the highlighted items before dispatch.</span></div>` : ""}
             <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
@@ -1691,10 +1603,6 @@
       if (!activePanel) return;
       activePanel.classList.remove("hidden");
       activePanel.style.display = "block";
-      const invoicePager = document.getElementById("invoice-navigation");
-      if (invoicePager?.classList.contains("invoice-navigation-viewport")) {
-        invoicePager.classList.toggle("invoice-navigation-inactive", tab !== "bookings");
-      }
 
       // Re-render catalog rows after the panel becomes visible. The scroll-reveal
       // observer cannot calculate intersections while its table is inside a hidden tab.
@@ -2078,71 +1986,12 @@
     });
 
     document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); if (!document.getElementById("order-map-panel")?.classList.contains("hidden")) { pendingMapFocusBooking = null; renderOrderMap(); } });
-    document.getElementById("search-bookings")?.addEventListener("input", () => {
-      currentInvoiceIndex = 0;
-      lastInvoiceKey = "";
-      renderBookingSearchResults();
-      renderBookingsTable(getCustomerMap(), getProductMap());
-    });
-    document.getElementById("booking-search-results")?.addEventListener("click", event => {
-      const result = event.target.closest("[data-search-booking-index]");
-      if (!result) return;
-      openBookingSearchResult(Number(result.dataset.searchBookingIndex));
-    });
-    // The mobile Filters control must explicitly reveal the filter widgets.
-    const invoiceFiltersToggle = document.getElementById("btn-filters-toggle");
-    const invoiceFilterBody = document.getElementById("invoice-filter-body");
-    invoiceFiltersToggle?.addEventListener("click", () => {
-      const isOpen = invoiceFilterBody?.classList.toggle("is-open") ?? false;
-      invoiceFiltersToggle.setAttribute("aria-expanded", String(isOpen));
-      invoiceFiltersToggle.classList.toggle("is-active", isOpen);
-    });
-
-    document.addEventListener("click", event => {
-      const detailsToggle = event.target.closest(".invoice-customer-details-toggle");
-      if (detailsToggle && window.matchMedia("(max-width: 760px)").matches) {
-        customerDetailsCollapsedMobile = !customerDetailsCollapsedMobile;
-        renderBookingsTable(getCustomerMap(), getProductMap());
-        return;
-      }
-      if (event.target.closest(".invoice-search-wrap")) return;
-      const panel = document.getElementById("booking-search-results");
-      if (panel) panel.hidden = true;
-    });
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && document.getElementById("order-map-panel")?.classList.contains("map-modal-open")) closeOrderMap();
-    });
-    document.getElementById("order-map-panel")?.addEventListener("click", event => {
-      if (event.target === event.currentTarget) closeOrderMap();
-    });
-    // Bind Invoice Filters beside the other early page controls so a later
-    // optional UI initializer cannot prevent this mobile control from working.
-    const invoiceFiltersButton = document.getElementById("btn-filters-toggle");
-    const invoiceFiltersBody = document.getElementById("invoice-filter-body");
-    if (invoiceFiltersButton && invoiceFiltersBody) {
-      invoiceFiltersBody.hidden = window.matchMedia("(max-width: 760px)").matches;
-      invoiceFiltersButton.setAttribute("aria-expanded", String(!invoiceFiltersBody.hidden));
-      invoiceFiltersButton.addEventListener("click", () => {
-        const open = invoiceFiltersBody.hidden;
-        invoiceFiltersBody.hidden = !open;
-        invoiceFiltersButton.setAttribute("aria-expanded", String(open));
-      });
-    }
     document.getElementById("btn-toggle-order-map").addEventListener("click", () => {
       const panel = document.getElementById("order-map-panel");
       if (panel.classList.contains("hidden")) openOrderMap();
       else closeOrderMap();
     });
     document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
-    document.getElementById("btn-close-order-map")?.setAttribute("aria-label", "Close customer locations map");
-    document.getElementById("clear-booking-search")?.addEventListener("click", () => {
-      const search = document.getElementById("search-bookings");
-      if (search) { search.value = ""; search.focus(); }
-      currentInvoiceIndex = 0;
-      lastInvoiceKey = "";
-      renderBookingSearchResults();
-      renderBookingsTable(getCustomerMap(), getProductMap());
-    });
     document.getElementById("map-view-select").addEventListener("change", event => setOrderMapView(event.target.value));
     document.getElementById("map-customer-search").addEventListener("input", () => { pendingMapFocusBooking = null; renderOrderMap(); });
     document.getElementById("map-date-filter").addEventListener("change", () => { pendingMapFocusBooking = null; renderOrderMap(); });
@@ -2504,7 +2353,89 @@
     });
 
 
-    // Use the browser's native pointer. Dashboard spotlight remains independent.
+    // Desktop custom cursor: muted-bronze dot with a softly trailing interactive ring.
+    function initializeCustomCursor() {
+      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+      if (!finePointer?.matches || reducedMotion?.matches) return;
+
+      const cursorRoot = document.documentElement;
+      const cursorRing = document.createElement("div");
+      const cursorDot = document.createElement("div");
+      cursorRing.className = "omf-custom-cursor omf-custom-cursor-ring";
+      cursorDot.className = "omf-custom-cursor omf-custom-cursor-dot";
+      cursorRing.setAttribute("aria-hidden", "true");
+      cursorDot.setAttribute("aria-hidden", "true");
+      document.body.append(cursorRing, cursorDot);
+
+      let targetX = 0;
+      let targetY = 0;
+      let ringX = 0;
+      let ringY = 0;
+      let animationFrame = 0;
+
+      function placeCursor(element, x, y) {
+        element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      }
+
+      function animateRing() {
+        ringX += (targetX - ringX) * 0.22;
+        ringY += (targetY - ringY) * 0.22;
+        placeCursor(cursorRing, ringX, ringY);
+        if (Math.abs(targetX - ringX) > 0.35 || Math.abs(targetY - ringY) > 0.35) {
+          animationFrame = requestAnimationFrame(animateRing);
+        } else {
+          ringX = targetX;
+          ringY = targetY;
+          placeCursor(cursorRing, ringX, ringY);
+          animationFrame = 0;
+        }
+      }
+
+      document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+        const target = event.target instanceof Element ? event.target : null;
+        const isNativeControl = !!target?.closest(
+          'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"], .invoice-column-resizer, :disabled, label:has(:disabled)'
+        );
+        cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
+        cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
+
+        if (isNativeControl) return;
+
+        targetX = event.clientX;
+        targetY = event.clientY;
+        if (!animationFrame) {
+          ringX = ringX || targetX;
+          ringY = ringY || targetY;
+          placeCursor(cursorRing, ringX, ringY);
+          animationFrame = requestAnimationFrame(animateRing);
+        }
+        placeCursor(cursorDot, targetX, targetY);
+
+        const hoverTarget = target?.closest(
+          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
+        );
+        cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
+      }, { passive: true });
+
+      document.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" || event.pointerType === "pen") {
+          cursorRoot.classList.add("omf-custom-cursor-pressed");
+        }
+      });
+      ["pointerup", "pointercancel"].forEach(type => {
+        document.addEventListener(type, () => cursorRoot.classList.remove("omf-custom-cursor-pressed"));
+      });
+      document.documentElement.addEventListener("pointerleave", () => {
+        cursorRoot.classList.remove(
+          "omf-custom-cursor-active", "omf-custom-cursor-hover",
+          "omf-custom-cursor-pressed", "omf-cursor-native"
+        );
+      });
+    }
+
+    initializeCustomCursor();
 
     // Boot Application (with safe fallback if IndexedDB is restricted)
     (async function init() {
