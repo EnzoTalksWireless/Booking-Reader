@@ -663,3 +663,70 @@ body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!imp
   .invoice-customer-extra>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:12px 14px;border-bottom:1px solid var(--border-subtle)}
   .invoice-customer-extra.is-collapsed{display:none}
 }
+
+
+/* Company selector now lives inside Invoice Filters on desktop and mobile. */
+#tab-bookings .company-filter-invoice{
+  flex:1 1 100%;
+  width:100%;
+  min-width:0;
+  margin:2px 0 0;
+  padding:10px 0 0;
+  border-top:1px solid var(--border-subtle);
+}
+#tab-bookings .company-filter-invoice>summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  width:auto;
+  min-height:36px;
+  padding:7px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  background:var(--bg-surface);
+  color:var(--text-primary);
+  cursor:pointer;
+  list-style:none;
+  font-size:.8rem;
+  font-weight:700;
+}
+#tab-bookings .company-filter-invoice>summary::-webkit-details-marker{display:none}
+#tab-bookings .company-filter-invoice .company-filter-summary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:20px;
+  height:20px;
+  padding:0 6px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#fff;
+  font-size:.7rem;
+  font-weight:800;
+}
+#tab-bookings .company-filter-invoice .company-filter-list{
+  position:static;
+  width:100%;
+  max-width:none;
+  max-height:min(42vh,360px);
+  overflow:auto;
+  margin-top:9px;
+  padding:12px;
+  border:1px solid var(--border-subtle);
+  border-radius:12px;
+  background:var(--bg-surface);
+  box-shadow:none;
+}
+#tab-bookings .company-filter-invoice:not([open]) .company-filter-list{display:none}
+#tab-bookings .company-filter-invoice .company-filter-options{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:7px;
+}
+@media(max-width:760px){
+  #tab-bookings .company-filter-invoice{margin-top:4px;padding-top:10px}
+  #tab-bookings .company-filter-invoice>summary{width:100%;justify-content:flex-start}
+  #tab-bookings .company-filter-invoice .company-filter-list{max-height:38vh;padding:9px}
+  #tab-bookings .company-filter-invoice .company-filter-options{grid-template-columns:1fr}
+}
