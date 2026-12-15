@@ -887,11 +887,18 @@
 
     function getFilteredInvoiceBookings() {
       const selectedHash = document.getElementById("filter-omf-file").value;
+      const billQuery = (document.getElementById("search-bookings")?.value || "").trim().toLocaleLowerCase();
       const selectedCompanies = getSelectedCompanies();
       const bonusOnly = document.getElementById("filter-bonus-only").checked;
       const prodMap = getProductMap();
       return (selectedHash ? state.bookings.filter(b => b.file_hash === selectedHash) : state.bookings)
         .filter(b => {
+          if (billQuery) {
+            const customer = getCustomerMap().get(b.customer_code);
+            const searchable = [customer?.customer_name, b.customer_code, b.booking_number, b.salesperson]
+              .map(value => String(value || "").toLocaleLowerCase());
+            if (!searchable.some(value => value.includes(billQuery))) return false;
+          }
           const rows = getInvoiceLineRows(b, prodMap, {companies:selectedCompanies, bonusOnly});
           return (!selectedCompanies.length && !bonusOnly) || rows.length > 0;
         });
@@ -1138,15 +1145,19 @@
       }
       const panel = document.getElementById("order-map-panel");
       panel?.classList.remove("hidden");
+      panel?.classList.add("map-modal-open");
+      document.body.classList.add("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
-      if (button) button.textContent = "Hide Map";
+      if (button) button.textContent = "Show All Orders on Map";
       renderOrderMap();
-      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
-      window.setTimeout(() => orderMap?.invalidateSize(), 120);
+      window.setTimeout(() => orderMap?.invalidateSize(), 220);
     }
 
     function closeOrderMap() {
-      document.getElementById("order-map-panel")?.classList.add("hidden");
+      const panel = document.getElementById("order-map-panel");
+      panel?.classList.remove("map-modal-open");
+      panel?.classList.add("hidden");
+      document.body.classList.remove("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
       pendingMapFocusBooking = null;
@@ -1986,12 +1997,30 @@
     });
 
     document.getElementById("filter-omf-file").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); if (!document.getElementById("order-map-panel")?.classList.contains("hidden")) { pendingMapFocusBooking = null; renderOrderMap(); } });
+    document.getElementById("search-bookings")?.addEventListener("input", () => {
+      currentInvoiceIndex = 0;
+      lastInvoiceKey = "";
+      renderBookingsTable(getCustomerMap(), getProductMap());
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.getElementById("order-map-panel")?.classList.contains("map-modal-open")) closeOrderMap();
+    });
+    document.getElementById("order-map-panel")?.addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeOrderMap();
+    });
     document.getElementById("btn-toggle-order-map").addEventListener("click", () => {
       const panel = document.getElementById("order-map-panel");
       if (panel.classList.contains("hidden")) openOrderMap();
       else closeOrderMap();
     });
     document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
+    document.getElementById("clear-booking-search")?.addEventListener("click", () => {
+      const search = document.getElementById("search-bookings");
+      if (search) { search.value = ""; search.focus(); }
+      currentInvoiceIndex = 0;
+      lastInvoiceKey = "";
+      renderBookingsTable(getCustomerMap(), getProductMap());
+    });
     document.getElementById("map-view-select").addEventListener("change", event => setOrderMapView(event.target.value));
     document.getElementById("map-customer-search").addEventListener("input", () => { pendingMapFocusBooking = null; renderOrderMap(); });
     document.getElementById("map-date-filter").addEventListener("change", () => { pendingMapFocusBooking = null; renderOrderMap(); });

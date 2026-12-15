@@ -527,3 +527,45 @@ body .leaflet-container { font-family: var(--font-ui); }
 /* Quick actions: keep title and caption on one line in every card */
 body .quick-action > span:nth-child(2) { min-width: 0; }
 body .quick-action strong, body .quick-action small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+/* Browse Bookings mobile refinements — overrides the Ink & Lime mobile layer. */
+.invoice-search-row{display:flex;align-items:center;gap:9px;min-width:0;margin:0 0 12px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:12px;background:var(--card);color:var(--muted)}
+.invoice-search-row>i{width:17px;height:17px;flex:0 0 17px}
+.invoice-search-row input{flex:1;min-width:0;border:0!important;outline:0;background:transparent!important;color:var(--ink);font-size:.86rem}
+.invoice-search-row input::placeholder{color:var(--muted)}
+.invoice-search-row .btn-secondary{padding:6px 10px;font-size:.72rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body .order-map-panel.map-modal-open{display:block!important;position:fixed;inset:clamp(12px,3vh,28px) clamp(12px,3vw,32px);z-index:2000;width:auto;max-width:none;max-height:none;overflow:auto;padding:16px;background:var(--card);border:1px solid var(--line-strong);border-radius:18px;box-shadow:0 24px 90px rgba(0,0,0,.38)}
+body.order-map-modal-active{overflow:hidden}
+body.order-map-modal-active::after{content:"";position:fixed;inset:0;z-index:1999;background:rgba(10,12,16,.68);backdrop-filter:blur(4px);pointer-events:auto}
+body .order-map-panel.map-modal-open::before{display:none}
+body .order-map-panel.map-modal-open .order-map-canvas{height:min(62vh,680px);min-height:300px}
+@media (max-width:760px){
+  body .topbar{position:static!important;top:auto!important;z-index:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body .command-bar{top:auto}
+  .invoice-search-row{margin-bottom:10px}
+  .invoice-search-row input{font-size:16px}
+  body .invoice-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  body .invoice-meta-grid>div{padding:8px 10px;gap:2px;min-width:0}
+  body .invoice-meta-grid>div:first-child{grid-column:1/-1}
+  body .invoice-meta-grid>div:nth-child(4){grid-column:1/-1}
+  body .invoice-meta-grid small{font-size:.55rem;letter-spacing:.1em}
+  body .invoice-meta-grid strong{font-size:.76rem;line-height:1.3}
+  body .invoice-meta-grid span{font-size:.66rem;line-height:1.3}
+  body .invoice-topline{padding:14px 16px 12px;gap:8px}
+  body .invoice-topline h3{font-size:1.5rem}
+  body .order-map-panel.map-modal-open{inset:8px;padding:10px;border-radius:14px}
+  body .order-map-panel.map-modal-open .order-map-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  body .order-map-panel.map-modal-open .map-control-field{grid-column:1/-1;min-width:0}
+  body .order-map-panel.map-modal-open .order-map-canvas{height:55vh;min-height:260px}
+  body .dock{grid-template-columns:repeat(5,minmax(0,1fr));left:12px;right:12px;padding:6px}
+  body .dock-btn{min-width:0;min-height:48px;gap:4px;padding:2px 0;font-size:clamp(.56rem,2.5vw,.64rem);white-space:nowrap}
+  body .dock-btn i{width:20px;height:20px;flex:0 0 20px}
+}
+@media(max-width:380px){
+  body .invoice-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .invoice-meta-grid>div{padding:7px 8px}
+  body .dock{left:8px;right:8px}
+  body .dock-btn span{font-size:.56rem}
+}
