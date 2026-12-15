@@ -2163,12 +2163,19 @@
     document.getElementById("invoice-prev").addEventListener("click", () => stepInvoice(-1));
     document.getElementById("invoice-next").addEventListener("click", () => stepInvoice(1));
     document.getElementById("invoice-reset-columns").addEventListener("click", resetInvoiceColumnWidths);
-    document.getElementById("btn-filters-toggle")?.addEventListener("click", () => {
-      const panel = document.getElementById("invoice-filter-panel");
-      const button = document.getElementById("btn-filters-toggle");
-      const isOpen = panel.classList.toggle("filters-open");
-      button.setAttribute("aria-expanded", String(isOpen));
-    });
+    const invoiceFiltersButton = document.getElementById("btn-filters-toggle");
+    const invoiceFiltersBody = document.getElementById("invoice-filter-body");
+    const invoiceFiltersPanel = document.getElementById("invoice-filter-panel");
+    if (invoiceFiltersButton && invoiceFiltersBody && invoiceFiltersPanel) {
+      invoiceFiltersBody.hidden = true;
+      invoiceFiltersButton.setAttribute("aria-expanded", "false");
+      invoiceFiltersButton.addEventListener("click", () => {
+        const isOpen = invoiceFiltersButton.getAttribute("aria-expanded") !== "true";
+        invoiceFiltersButton.setAttribute("aria-expanded", String(isOpen));
+        invoiceFiltersPanel.classList.toggle("filters-open", isOpen);
+        invoiceFiltersBody.hidden = !isOpen;
+      });
+    }
     document.getElementById("company-filter-list").addEventListener("click", event => {
       const toggleButton = event.target.closest(".company-filter-select-all");
       if (!toggleButton) return;
