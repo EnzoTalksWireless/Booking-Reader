@@ -894,7 +894,7 @@
       return (selectedHash ? state.bookings.filter(b => b.file_hash === selectedHash) : state.bookings)
         .filter(b => {
           if (billQuery) {
-            const customer = getCustomerMap().get(b.customer_code);
+            const customer = getCustomerMap().get(String(b.customer_code || "").trim());
             const searchable = [customer?.customer_name, b.customer_code, b.booking_number, b.salesperson]
               .map(value => String(value || "").toLocaleLowerCase());
             if (!searchable.some(value => value.includes(billQuery))) return false;
@@ -902,6 +902,42 @@
           const rows = getInvoiceLineRows(b, prodMap, {companies:selectedCompanies, bonusOnly});
           return (!selectedCompanies.length && !bonusOnly) || rows.length > 0;
         });
+    }
+
+    function renderBookingSearchResults() {
+      const input = document.getElementById("search-bookings");
+      const panel = document.getElementById("booking-search-results");
+      if (!input || !panel) return;
+      const query = input.value.trim();
+      if (!query) {
+        panel.hidden = true;
+        panel.innerHTML = "";
+        return;
+      }
+      const matches = getFilteredInvoiceBookings();
+      const customerMap = getCustomerMap();
+      panel.innerHTML = matches.length ? matches.slice(0, 40).map((booking, index) => {
+        const customer = customerMap.get(String(booking.customer_code || "").trim());
+        const name = customer?.customer_name || customer?.name || "Unknown customer";
+        const meta = [booking.booking_number ? "Bill #" + booking.booking_number : "", booking.booking_date || "", booking.customer_code ? "Code " + booking.customer_code : ""].filter(Boolean).join(" · ");
+        return `<button class="booking-search-result" type="button" data-search-booking-index="${index}">
+          <span class="booking-search-result-copy"><strong>${escapeMapText(name)}</strong><small>${escapeMapText(meta)}</small></span>
+          <span class="booking-search-result-open">Open bill <span aria-hidden="true">→</span></span>
+        </button>`;
+      }).join("") : '<div class="booking-search-empty">No matching customers or bills found.</div>';
+      panel.hidden = false;
+    }
+
+    function openBookingSearchResult(index) {
+      const matches = getFilteredInvoiceBookings();
+      const booking = matches[index];
+      if (!booking) return;
+      currentInvoiceIndex = index;
+      lastInvoiceKey = "";
+      const panel = document.getElementById("booking-search-results");
+      if (panel) panel.hidden = true;
+      renderBookingsTable(getCustomerMap(), getProductMap());
+      document.getElementById("invoice-list")?.scrollIntoView({behavior:"smooth",block:"start"});
     }
 
     // Invoice column widths are stored locally until the user resets them or clears browser site data.
@@ -2000,7 +2036,18 @@
     document.getElementById("search-bookings")?.addEventListener("input", () => {
       currentInvoiceIndex = 0;
       lastInvoiceKey = "";
+      renderBookingSearchResults();
       renderBookingsTable(getCustomerMap(), getProductMap());
+    });
+    document.getElementById("booking-search-results")?.addEventListener("click", event => {
+      const result = event.target.closest("[data-search-booking-index]");
+      if (!result) return;
+      openBookingSearchResult(Number(result.dataset.searchBookingIndex));
+    });
+    document.addEventListener("click", event => {
+      if (event.target.closest(".invoice-search-wrap")) return;
+      const panel = document.getElementById("booking-search-results");
+      if (panel) panel.hidden = true;
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape" && document.getElementById("order-map-panel")?.classList.contains("map-modal-open")) closeOrderMap();
@@ -2019,6 +2066,7 @@
       if (search) { search.value = ""; search.focus(); }
       currentInvoiceIndex = 0;
       lastInvoiceKey = "";
+      renderBookingSearchResults();
       renderBookingsTable(getCustomerMap(), getProductMap());
     });
     document.getElementById("map-view-select").addEventListener("change", event => setOrderMapView(event.target.value));
