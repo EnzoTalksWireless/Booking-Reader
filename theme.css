@@ -730,3 +730,23 @@ body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!imp
   #tab-bookings .company-filter-invoice .company-filter-list{max-height:38vh;padding:9px}
   #tab-bookings .company-filter-invoice .company-filter-options{grid-template-columns:1fr}
 }
+
+
+/* Fix mobile Invoice Filters visibility: match the specificity of the
+   collapsed rule so the expanded panel can actually render. */
+@media(max-width:760px){
+  html:root body .command-bar.filters-open .invoice-filter-actions{
+    display:flex!important;
+    width:100%;
+    flex-direction:column;
+    align-items:stretch;
+    padding-top:12px;
+  }
+}
+
+/* The Company summary already contains a Lucide chevron; remove the
+   duplicate decorative arrow added by the generic details summary rule. */
+#tab-bookings .company-filter-invoice>summary:after{
+  content:none!important;
+  display:none!important;
+}
