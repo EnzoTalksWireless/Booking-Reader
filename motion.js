@@ -303,7 +303,7 @@
     toggle.addEventListener("click", function (e) {
       if (!canVT) return;
       e.preventDefault();                          // let the transition own the state change
-      var next = !toggle.checked;
+      var next = toggle.checked;   // during a click the checkbox already holds its new state
       var r = toggle.getBoundingClientRect();
       var x = r.left + r.width / 2, y = r.top + r.height / 2;
       var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));

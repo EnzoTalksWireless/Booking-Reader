@@ -523,3 +523,7 @@ body .leaflet-container { font-family: var(--font-ui); }
   .nav-indicator, .dock-indicator, .sheet, .hero-rule span, .step-check, .tswitch-thumb { transition: none !important; }
   body .surface, .btn-primary, .btn-secondary { transition: none; }
 }
+
+/* Quick actions: keep title and caption on one line in every card */
+body .quick-action > span:nth-child(2) { min-width: 0; }
+body .quick-action strong, body .quick-action small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
