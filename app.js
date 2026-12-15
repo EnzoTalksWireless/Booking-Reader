@@ -1175,6 +1175,11 @@
       orderMap.invalidateSize();
     }
 
+    // Keep the map dialog outside animated/transformed app containers so fixed positioning
+    // and its stacking order behave consistently on mobile Safari and desktop browsers.
+    let orderMapOriginalParent = null;
+    let orderMapOriginalNextSibling = null;
+
     function openOrderMap(focusBookingNumber = null) {
       pendingMapFocusBooking = focusBookingNumber === null ? null : String(focusBookingNumber);
       if (focusBookingNumber !== null) {
@@ -1182,8 +1187,15 @@
         document.getElementById("map-date-filter").value = "";
       }
       const panel = document.getElementById("order-map-panel");
+      if (panel && panel.parentElement !== document.body) {
+        orderMapOriginalParent = panel.parentElement;
+        orderMapOriginalNextSibling = panel.nextSibling;
+        document.body.appendChild(panel);
+      }
       panel?.classList.remove("hidden");
       panel?.classList.add("map-modal-open");
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       document.body.classList.add("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
@@ -1195,7 +1207,16 @@
       const panel = document.getElementById("order-map-panel");
       panel?.classList.remove("map-modal-open");
       panel?.classList.add("hidden");
+      panel?.removeAttribute("role");
+      panel?.removeAttribute("aria-modal");
       document.body.classList.remove("order-map-modal-active");
+      if (panel && orderMapOriginalParent) {
+        const anchor = orderMapOriginalNextSibling && orderMapOriginalNextSibling.parentNode === orderMapOriginalParent
+          ? orderMapOriginalNextSibling : null;
+        orderMapOriginalParent.insertBefore(panel, anchor);
+        orderMapOriginalParent = null;
+        orderMapOriginalNextSibling = null;
+      }
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
       pendingMapFocusBooking = null;
@@ -2065,6 +2086,15 @@
       if (!result) return;
       openBookingSearchResult(Number(result.dataset.searchBookingIndex));
     });
+    // The mobile Filters control must explicitly reveal the filter widgets.
+    const invoiceFiltersToggle = document.getElementById("btn-filters-toggle");
+    const invoiceFilterBody = document.getElementById("invoice-filter-body");
+    invoiceFiltersToggle?.addEventListener("click", () => {
+      const isOpen = invoiceFilterBody?.classList.toggle("is-open") ?? false;
+      invoiceFiltersToggle.setAttribute("aria-expanded", String(isOpen));
+      invoiceFiltersToggle.classList.toggle("is-active", isOpen);
+    });
+
     document.addEventListener("click", event => {
       const detailsToggle = event.target.closest(".invoice-customer-details-toggle");
       if (detailsToggle && window.matchMedia("(max-width: 760px)").matches) {
@@ -2088,6 +2118,7 @@
       else closeOrderMap();
     });
     document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
+    document.getElementById("btn-close-order-map")?.setAttribute("aria-label", "Close customer locations map");
     document.getElementById("clear-booking-search")?.addEventListener("click", () => {
       const search = document.getElementById("search-bookings");
       if (search) { search.value = ""; search.focus(); }
