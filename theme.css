@@ -962,3 +962,50 @@ body > #order-map-panel.map-modal-open .order-map-canvas {
     text-align: left;
   }
 }
+
+
+/* Give invoice customer metadata clear label/value separation and breathing room. */
+#tab-bookings .invoice-customer-extra {
+  column-gap: 12px;
+  row-gap: 10px;
+}
+#tab-bookings .invoice-customer-extra > div {
+  gap: 5px;
+  padding: 12px 14px;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+#tab-bookings .invoice-customer-extra > div > small {
+  display: block;
+  width: 100%;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: .045em;
+  opacity: .72;
+}
+#tab-bookings .invoice-customer-extra > div > strong {
+  display: block;
+  width: 100%;
+  margin: 0;
+  line-height: 1.45;
+  font-weight: 650;
+}
+#tab-bookings .invoice-customer-extra > div > span {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+@media (max-width: 760px) {
+  #tab-bookings .invoice-customer-extra {
+    column-gap: 10px;
+    row-gap: 10px;
+    padding: 10px 12px;
+  }
+  #tab-bookings .invoice-customer-extra > div {
+    min-height: 0;
+    padding: 11px 12px;
+  }
+}
