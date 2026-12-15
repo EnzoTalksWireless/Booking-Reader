@@ -923,6 +923,9 @@ body > #order-map-panel.map-modal-open .order-map-canvas {
     min-width: 0;
     box-sizing: border-box;
   }
+  #tab-bookings .invoice-meta-grid > .invoice-customer-extra.is-collapsed {
+    display: none !important;
+  }
   #tab-bookings .invoice-meta-grid > .invoice-customer-extra {
     display: grid !important;
     grid-column: 1 / -1;
