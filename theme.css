@@ -732,36 +732,233 @@ body > .invoice-navigation-viewport.invoice-navigation-inactive{display:none!imp
 }
 
 
-/* Fix mobile Invoice Filters visibility: match the specificity of the
-   collapsed rule so the expanded panel can actually render. */
-@media(max-width:760px){
-  html:root body .command-bar.filters-open .invoice-filter-actions{
-    display:flex!important;
-    width:100%;
-    flex-direction:column;
-    align-items:stretch;
-    padding-top:12px;
+/* --------------------------------------------------------------------------
+   Mobile Browse Bookings repairs
+   -------------------------------------------------------------------------- */
+
+/* Filters are collapsed until the explicit mobile toggle is activated. */
+@media (max-width: 760px) {
+  #tab-bookings .invoice-filter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+  #tab-bookings .invoice-filter-heading .cmd-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  #tab-bookings .invoice-filter-heading .filters-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    min-width: 104px;
+    margin-left: auto;
+    position: relative;
+    z-index: 3;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #tab-bookings .invoice-filter-actions {
+    display: none !important;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    padding-top: 10px;
+  }
+  #tab-bookings .invoice-filter-actions.is-open {
+    display: flex !important;
+  }
+  #tab-bookings .invoice-sort-control {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    width: 100%;
+    min-width: 0;
+    gap: 9px;
+  }
+  #tab-bookings .invoice-sort-control .invoice-reset-columns {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 38px;
+  }
+  #tab-bookings .invoice-sort-control label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    gap: 5px;
+  }
+  #tab-bookings .invoice-sort-control select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+  #tab-bookings .bonus-only-control {
+    align-self: stretch;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+  }
+  #tab-bookings .company-filter-invoice {
+    width: 100%;
+    min-width: 0;
+  }
+  #tab-bookings .company-filter-invoice > summary {
+    box-sizing: border-box;
+    min-height: 42px;
   }
 }
 
-/* The Company summary already contains a Lucide chevron; remove the
-   duplicate decorative arrow added by the generic details summary rule. */
-#tab-bookings .company-filter-invoice>summary:after{
-  content:none!important;
-  display:none!important;
+/* The map is portalled to body while open, escaping transformed app ancestors. */
+body > #order-map-panel.map-modal-open {
+  position: fixed !important;
+  inset: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px))
+        max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+  z-index: 2001 !important;
+  display: flex !important;
+  flex-direction: column;
+  width: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-height: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  background: var(--bg-surface);
+}
+body.order-map-modal-active::after {
+  z-index: 2000 !important;
+  pointer-events: auto;
+}
+body > #order-map-panel.map-modal-open .order-map-controls {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 4px 0 10px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+body > #order-map-panel.map-modal-open #btn-close-order-map {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  min-height: 42px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 750;
+  touch-action: manipulation;
+}
+body > #order-map-panel.map-modal-open .order-map-canvas {
+  flex: 1 1 auto;
+  min-height: 260px;
+  height: min(58vh, 680px);
+}
+@media (max-width: 760px) {
+  body > #order-map-panel.map-modal-open {
+    inset: max(6px, env(safe-area-inset-top, 0px)) 6px
+          max(6px, env(safe-area-inset-bottom, 0px)) 6px !important;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  body > #order-map-panel.map-modal-open .order-map-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+  }
+  body > #order-map-panel.map-modal-open .map-control-field {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  body > #order-map-panel.map-modal-open #btn-clear-map-filters {
+    min-height: 42px;
+  }
+  body > #order-map-panel.map-modal-open #btn-close-order-map {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    order: 10;
+  }
+  body > #order-map-panel.map-modal-open .order-map-canvas {
+    flex: 1 0 42vh;
+    height: 48vh;
+    min-height: 260px;
+  }
 }
 
-
-/* Invoice Filters disclosure is controlled by the button's hidden state. */
-@media(max-width:760px){
-  #tab-bookings #invoice-filter-body[hidden]{display:none!important}
-  #tab-bookings #invoice-filter-body:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch;width:100%}
+/* Customer metadata: consistent two-column grid, with the long address full width. */
+@media (max-width: 760px) {
+  #tab-bookings .invoice-meta-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #tab-bookings .invoice-meta-grid > .invoice-bill-to {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  #tab-bookings .invoice-meta-grid > .invoice-customer-extra.is-collapsed {
+    display: none !important;
+  }
+  #tab-bookings .invoice-meta-grid > .invoice-customer-extra {
+    display: grid !important;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0;
+    gap: 0;
+  }
+  #tab-bookings .invoice-customer-extra > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    min-width: 0;
+    width: 100%;
+    min-height: 62px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+  #tab-bookings .invoice-customer-extra > div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  #tab-bookings .invoice-customer-extra > div > strong,
+  #tab-bookings .invoice-customer-extra > div > span {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
+  }
 }
-
-
-/* Deterministic Invoice Filters disclosure: the hidden attribute is the
-   single source of truth on mobile and desktop. */
-#tab-bookings #invoice-filter-body[hidden]{display:none!important}
-#tab-bookings #invoice-filter-body:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch;width:100%;min-width:0}
-#tab-bookings #invoice-filter-body:not([hidden]) .invoice-sort-control{width:100%}
-#tab-bookings #invoice-filter-body:not([hidden]) .company-filter-invoice{width:100%;min-width:0}

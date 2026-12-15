@@ -1176,7 +1176,10 @@
       orderMap.invalidateSize();
     }
 
-    let orderMapBackdrop = null;
+    // Keep the map dialog outside animated/transformed app containers so fixed positioning
+    // and its stacking order behave consistently on mobile Safari and desktop browsers.
+    let orderMapOriginalParent = null;
+    let orderMapOriginalNextSibling = null;
 
     function openOrderMap(focusBookingNumber = null) {
       pendingMapFocusBooking = focusBookingNumber === null ? null : String(focusBookingNumber);
@@ -1185,22 +1188,15 @@
         document.getElementById("map-date-filter").value = "";
       }
       const panel = document.getElementById("order-map-panel");
-      if (!orderMapBackdrop) {
-        orderMapBackdrop = document.createElement("div");
-        orderMapBackdrop.className = "order-map-backdrop";
-        orderMapBackdrop.setAttribute("aria-hidden", "true");
-        orderMapBackdrop.addEventListener("click", closeOrderMap);
-      }
-      if (orderMapBackdrop.parentElement !== document.body) document.body.appendChild(orderMapBackdrop);
       if (panel && panel.parentElement !== document.body) {
-        if (!orderMapHome) {
-          orderMapHome = document.createComment("order-map-panel-home");
-          panel.parentNode.insertBefore(orderMapHome, panel);
-        }
+        orderMapOriginalParent = panel.parentElement;
+        orderMapOriginalNextSibling = panel.nextSibling;
         document.body.appendChild(panel);
       }
       panel?.classList.remove("hidden");
       panel?.classList.add("map-modal-open");
+      panel?.setAttribute("role", "dialog");
+      panel?.setAttribute("aria-modal", "true");
       document.body.classList.add("order-map-modal-active");
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
@@ -1212,13 +1208,16 @@
       const panel = document.getElementById("order-map-panel");
       panel?.classList.remove("map-modal-open");
       panel?.classList.add("hidden");
-      orderMapBackdrop?.remove();
-      if (panel && orderMapHome?.parentNode) {
-        orderMapHome.parentNode.insertBefore(panel, orderMapHome);
-        orderMapHome.remove();
-        orderMapHome = null;
-      }
+      panel?.removeAttribute("role");
+      panel?.removeAttribute("aria-modal");
       document.body.classList.remove("order-map-modal-active");
+      if (panel && orderMapOriginalParent) {
+        const anchor = orderMapOriginalNextSibling && orderMapOriginalNextSibling.parentNode === orderMapOriginalParent
+          ? orderMapOriginalNextSibling : null;
+        orderMapOriginalParent.insertBefore(panel, anchor);
+        orderMapOriginalParent = null;
+        orderMapOriginalNextSibling = null;
+      }
       const button = document.getElementById("btn-toggle-order-map");
       if (button) button.textContent = "Show All Orders on Map";
       pendingMapFocusBooking = null;
@@ -2088,6 +2087,15 @@
       if (!result) return;
       openBookingSearchResult(Number(result.dataset.searchBookingIndex));
     });
+    // The mobile Filters control must explicitly reveal the filter widgets.
+    const invoiceFiltersToggle = document.getElementById("btn-filters-toggle");
+    const invoiceFilterBody = document.getElementById("invoice-filter-body");
+    invoiceFiltersToggle?.addEventListener("click", () => {
+      const isOpen = invoiceFilterBody?.classList.toggle("is-open") ?? false;
+      invoiceFiltersToggle.setAttribute("aria-expanded", String(isOpen));
+      invoiceFiltersToggle.classList.toggle("is-active", isOpen);
+    });
+
     document.addEventListener("click", event => {
       const detailsToggle = event.target.closest(".invoice-customer-details-toggle");
       if (detailsToggle && window.matchMedia("(max-width: 760px)").matches) {
@@ -2124,6 +2132,7 @@
       else closeOrderMap();
     });
     document.getElementById("btn-close-order-map").addEventListener("click", closeOrderMap);
+    document.getElementById("btn-close-order-map")?.setAttribute("aria-label", "Close customer locations map");
     document.getElementById("clear-booking-search")?.addEventListener("click", () => {
       const search = document.getElementById("search-bookings");
       if (search) { search.value = ""; search.focus(); }
@@ -2493,89 +2502,7 @@
     });
 
 
-    // Desktop custom cursor: muted-bronze dot with a softly trailing interactive ring.
-    function initializeCustomCursor() {
-      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-      if (!finePointer?.matches || reducedMotion?.matches) return;
-
-      const cursorRoot = document.documentElement;
-      const cursorRing = document.createElement("div");
-      const cursorDot = document.createElement("div");
-      cursorRing.className = "omf-custom-cursor omf-custom-cursor-ring";
-      cursorDot.className = "omf-custom-cursor omf-custom-cursor-dot";
-      cursorRing.setAttribute("aria-hidden", "true");
-      cursorDot.setAttribute("aria-hidden", "true");
-      document.body.append(cursorRing, cursorDot);
-
-      let targetX = 0;
-      let targetY = 0;
-      let ringX = 0;
-      let ringY = 0;
-      let animationFrame = 0;
-
-      function placeCursor(element, x, y) {
-        element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      }
-
-      function animateRing() {
-        ringX += (targetX - ringX) * 0.22;
-        ringY += (targetY - ringY) * 0.22;
-        placeCursor(cursorRing, ringX, ringY);
-        if (Math.abs(targetX - ringX) > 0.35 || Math.abs(targetY - ringY) > 0.35) {
-          animationFrame = requestAnimationFrame(animateRing);
-        } else {
-          ringX = targetX;
-          ringY = targetY;
-          placeCursor(cursorRing, ringX, ringY);
-          animationFrame = 0;
-        }
-      }
-
-      document.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-        const target = event.target instanceof Element ? event.target : null;
-        const isNativeControl = !!target?.closest(
-          'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"], .invoice-column-resizer, :disabled, label:has(:disabled)'
-        );
-        cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
-        cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
-
-        if (isNativeControl) return;
-
-        targetX = event.clientX;
-        targetY = event.clientY;
-        if (!animationFrame) {
-          ringX = ringX || targetX;
-          ringY = ringY || targetY;
-          placeCursor(cursorRing, ringX, ringY);
-          animationFrame = requestAnimationFrame(animateRing);
-        }
-        placeCursor(cursorDot, targetX, targetY);
-
-        const hoverTarget = target?.closest(
-          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
-        );
-        cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
-      }, { passive: true });
-
-      document.addEventListener("pointerdown", event => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") {
-          cursorRoot.classList.add("omf-custom-cursor-pressed");
-        }
-      });
-      ["pointerup", "pointercancel"].forEach(type => {
-        document.addEventListener(type, () => cursorRoot.classList.remove("omf-custom-cursor-pressed"));
-      });
-      document.documentElement.addEventListener("pointerleave", () => {
-        cursorRoot.classList.remove(
-          "omf-custom-cursor-active", "omf-custom-cursor-hover",
-          "omf-custom-cursor-pressed", "omf-cursor-native"
-        );
-      });
-    }
-
-    initializeCustomCursor();
+    // Use the browser's native pointer. Dashboard spotlight remains independent.
 
     // Boot Application (with safe fallback if IndexedDB is restricted)
     (async function init() {
