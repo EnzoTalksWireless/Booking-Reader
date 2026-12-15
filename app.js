@@ -20,6 +20,8 @@
 
     let currentInvoiceIndex = 0;
     let lastInvoiceKey = "";
+    // Mobile customer-detail preference persists across invoice navigation until toggled.
+    let customerDetailsCollapsedMobile = false;
 
     // Theme state is initialized once at startup and persisted between visits.
     const THEME_KEY = "omf_minimal_theme_v1";
@@ -1351,12 +1353,21 @@
           <article class="invoice-card invoice-enter-${direction < 0 ? "prev" : direction > 0 ? "next" : "none"}">
             <div class="invoice-topline"><div><span class="invoice-kicker">SALES INVOICE</span><h3>Order #${booking.booking_number}</h3></div><div class="invoice-topline-actions"><details class="invoice-source-compact"><summary><span>Source file</span><span class="invoice-source-count">${rows.length} items</span></summary><div class="invoice-source-filename">${escapeMapText(booking.filename || "Imported booking")}</div></details><span class="invoice-date">${booking.booking_date || "Date unavailable"}</span>${getBookingCoordinates(booking) ? `<button type="button" class="btn-secondary invoice-map-button" data-map-booking="${escapeMapText(booking.booking_number)}" aria-label="Show location for order ${escapeMapText(booking.booking_number)}">⌖ View Location</button>` : `<span class="map-no-gps" title="No valid GPS coordinates in SOMASTER">GPS unavailable</span>`}</div></div>
             <div class="invoice-meta-grid">
-              <div><small>BILL TO</small><strong>${customer?.customer_name || "Unknown customer"}</strong><span>${booking.customer_code}</span></div>
-              <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
-              <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
-              <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
-              <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
-              <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
+              <div class="invoice-bill-to">
+                <small>BILL TO</small>
+                <div class="invoice-bill-to-name-row">
+                  <strong>${customer?.customer_name || "Unknown customer"}</strong>
+                  <button type="button" class="invoice-customer-details-toggle" aria-label="${customerDetailsCollapsedMobile ? "Expand" : "Collapse"} customer details" aria-expanded="${!customerDetailsCollapsedMobile}" title="${customerDetailsCollapsedMobile ? "Expand customer details" : "Collapse customer details"}"><span aria-hidden="true"></span></button>
+                </div>
+                <span>${booking.customer_code}</span>
+              </div>
+              <div class="invoice-customer-extra${customerDetailsCollapsedMobile ? " is-collapsed" : ""}" ${customerDetailsCollapsedMobile ? 'aria-hidden="true"' : 'aria-hidden="false"'}>
+                <div><small>CUSTOMER AREA</small><strong>${customer?.area || customer?.customer_area || customer?.town || customer?.city || "-"}</strong></div>
+                <div><small>CUSTOMER REGION</small><strong>${customer?.region || customer?.customer_region || customer?.sales_region || customer?.Region || customer?.Customer_Region || customer?.["Customer Region"] || "-"}</strong></div>
+                <div><small>CUSTOMER ADDRESS</small><strong>${customer?.address || "-"}</strong></div>
+                <div><small>BOOKING TIME</small><strong>${formatBookingTime(booking.booking_timestamp)}</strong></div>
+                <div><small>SALESPERSON</small><strong>${booking.salesperson || "-"}</strong><span>Route: ${booking.route_code || "-"}</span></div>
+              </div>
             </div>
             ${restrictedNarcoticsRows.length ? `<div class="narcotics-order-warning" role="alert"><strong>RESTRICTED ORDER — DO NOT ISSUE</strong><span>${restrictedNarcoticsRows.length} narcotics product line(s) found for this medical store / medicose / medical hall. Review the highlighted items before dispatch.</span></div>` : ""}
             <div class="table-wrap invoice-lines-wrap"><table class="invoice-lines-table${hideCompanyColumn ? " hide-company-column" : ""}">
@@ -2055,6 +2066,12 @@
       openBookingSearchResult(Number(result.dataset.searchBookingIndex));
     });
     document.addEventListener("click", event => {
+      const detailsToggle = event.target.closest(".invoice-customer-details-toggle");
+      if (detailsToggle && window.matchMedia("(max-width: 760px)").matches) {
+        customerDetailsCollapsedMobile = !customerDetailsCollapsedMobile;
+        renderBookingsTable(getCustomerMap(), getProductMap());
+        return;
+      }
       if (event.target.closest(".invoice-search-wrap")) return;
       const panel = document.getElementById("booking-search-results");
       if (panel) panel.hidden = true;
