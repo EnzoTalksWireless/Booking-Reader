@@ -1200,90 +1200,7 @@ body,
 }
 
 
-/* Animated custom pointer for desktop mouse/pen input only. */
-.omf-custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 10000;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, opacity;
-  transition: opacity .16s ease, width .2s ease, height .2s ease,
-    border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
-}
-.omf-custom-cursor-ring {
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid rgba(181,138,104,.78);
-  border-radius: 50%;
-  background: rgba(181,138,104,.045);
-  box-shadow: 0 2px 9px rgba(36,24,17,.12);
-}
-.omf-custom-cursor-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #B58A68;
-  box-shadow: 0 0 0 3px rgba(181,138,104,.13);
-}
-html.omf-custom-cursor-active,
-html.omf-custom-cursor-active * {
-  cursor: none !important;
-}
-html.omf-custom-cursor-active .omf-custom-cursor {
-  opacity: 1;
-}
-html.omf-custom-cursor-active.omf-cursor-native,
-html.omf-custom-cursor-active.omf-cursor-native * {
-  cursor: auto !important;
-}
-html.omf-custom-cursor-active.omf-cursor-native input,
-html.omf-custom-cursor-active.omf-cursor-native textarea,
-html.omf-custom-cursor-active.omf-cursor-native [contenteditable="true"] {
-  cursor: text !important;
-}
-html.omf-custom-cursor-active.omf-cursor-native .omf-custom-cursor {
-  opacity: 0;
-}
-html.omf-custom-cursor-hover .omf-custom-cursor-ring {
-  width: 46px;
-  height: 46px;
-  border-color: rgba(181,138,104,.96);
-  background: rgba(181,138,104,.12);
-  box-shadow: 0 3px 14px rgba(181,138,104,.2);
-}
-html.omf-custom-cursor-hover .omf-custom-cursor-dot {
-  width: 4px;
-  height: 4px;
-}
-html.omf-custom-cursor-pressed .omf-custom-cursor-ring {
-  width: 27px;
-  height: 27px;
-  background: rgba(181,138,104,.2);
-}
-html.omf-custom-cursor-pressed .omf-custom-cursor-dot {
-  width: 8px;
-  height: 8px;
-}
-:root[data-theme="dark"] .omf-custom-cursor-ring {
-  border-color: rgba(196,154,120,.9);
-  background: rgba(181,138,104,.07);
-  box-shadow: 0 2px 12px rgba(0,0,0,.3);
-}
-:root[data-theme="dark"] .omf-custom-cursor-dot {
-  background: #C49A78;
-  box-shadow: 0 0 0 3px rgba(196,154,120,.16);
-}
-@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .omf-custom-cursor {
-    display: none !important;
-  }
-  html.omf-custom-cursor-active,
-  html.omf-custom-cursor-active * {
-    cursor: auto !important;
-  }
-}
+/* Native system cursor is intentionally retained. */
 
 /* Shared pointer affordance for interactive selectors, uploads, and choice controls. */
 select,
@@ -1545,8 +1462,8 @@ label:has(:disabled) {
   pointer-events: none;
   background: radial-gradient(
     270px circle at var(--spotlight-x, 50%) var(--spotlight-y, 30%),
-    rgba(196, 154, 120, .13),
-    rgba(196, 154, 120, .045) 48%,
+    rgba(200, 242, 61, .16),
+    rgba(200, 242, 61, .055) 48%,
     transparent 76%
   );
   opacity: 1;
@@ -1556,10 +1473,10 @@ label:has(:disabled) {
   transition: border-color .2s ease, box-shadow .2s ease;
 }
 :root[data-theme="dark"] #tab-dashboard .surface.spotlight-card {
-  border-color: color-mix(in srgb, #c49a78 calc(var(--spotlight-strength, 0) * 88%), var(--border-subtle));
+  border-color: color-mix(in srgb, #C8F23D calc(var(--spotlight-strength, 0) * 88%), var(--border-subtle));
   box-shadow:
-    0 0 0 1px rgba(196, 154, 120, calc(var(--spotlight-strength, 0) * .28)),
-    0 0 24px rgba(196, 154, 120, calc(var(--spotlight-strength, 0) * .19)),
+    0 0 0 1px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .34)),
+    0 0 24px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .24)),
     var(--shadow-sm);
 }
 @media (hover: none), (pointer: coarse) {
