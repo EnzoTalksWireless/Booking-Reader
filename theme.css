@@ -207,6 +207,15 @@ body .surface:hover::after { opacity: 1; }
 body .surface.dashboard-tilt-active { transform: none !important; }     /* retire legacy tilt */
 body #tab-dashboard .surface, body #tab-dashboard .surface.spotlight-card { background: var(--card) !important; box-shadow: var(--shadow-sm) !important; border-color: var(--line) !important; }
 body #tab-dashboard .surface:hover { border-color: var(--line-strong) !important; transform: translateY(-2px); }
+/* Let the pointer-driven lime glow remain visible on invoice cards and Browse panels. */
+:root[data-theme="dark"] body #tab-bookings .surface.spotlight-card,
+:root[data-theme="dark"] body #tab-bookings .invoice-card.spotlight-card {
+  border-color: color-mix(in srgb, #C8F23D calc(var(--spotlight-strength, 0) * 88%), var(--line)) !important;
+  box-shadow:
+    0 0 0 1px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .34)),
+    0 0 24px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .24)),
+    var(--shadow-sm) !important;
+}
 body .surface-pad { padding: 22px 24px; }
 
 /* ---------- Buttons ---------- */
