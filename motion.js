@@ -340,4 +340,27 @@
       if (b) b.style.translate = "";
     }, { passive: true });
   }
+
+  /* ---------- 11. Order map as a popup ---------- */
+  var mapPanel = $("#order-map-panel");
+  if (mapPanel) {
+    var mapBackdrop = null;
+    var syncMapPopup = function () {
+      var open = !mapPanel.classList.contains("hidden");
+      doc.body.classList.toggle("map-open", open);
+      if (open && !mapBackdrop) {
+        mapBackdrop = doc.createElement("div");
+        mapBackdrop.className = "map-backdrop";
+        mapBackdrop.addEventListener("click", function () { var c = $("#btn-close-order-map"); if (c) c.click(); });
+        mapPanel.parentNode.insertBefore(mapBackdrop, mapPanel);
+      } else if (!open && mapBackdrop) {
+        mapBackdrop.remove(); mapBackdrop = null;
+      }
+    };
+    new MutationObserver(syncMapPopup).observe(mapPanel, { attributes: true, attributeFilter: ["class"] });
+    doc.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !mapPanel.classList.contains("hidden")) { var c = $("#btn-close-order-map"); if (c) c.click(); }
+    });
+    syncMapPopup();
+  }
 })();

@@ -64,7 +64,7 @@
       applyTheme(event.currentTarget.checked ? "dark" : "light");
     });
 
-    // Dashboard-only dark cursor spotlight and proximity-lit card borders.
+    // Dashboard-only dark spotlight and proximity-lit card borders.
     (() => {
       const dashboard = document.getElementById("tab-dashboard");
       if (!dashboard || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -792,7 +792,7 @@
       populateBonusProductDropdowns(prodMap);
       renderBonusTable(prodMap);
       renderValidation(custMap, prodMap);
-      renderCharts();
+      if (typeof renderCharts === "function") renderCharts();
     }
 
     function getSelectedCompanies() {
@@ -890,7 +890,15 @@
       const selectedCompanies = getSelectedCompanies();
       const bonusOnly = document.getElementById("filter-bonus-only").checked;
       const prodMap = getProductMap();
+      // Bill search: every typed word must appear in the customer name, code or booking number.
+      const searchTerms = (document.getElementById("invoice-search")?.value || "").toLowerCase().split(/\s+/).filter(Boolean);
+      const searchCustomers = searchTerms.length ? getCustomerMap() : null;
       return (selectedHash ? state.bookings.filter(b => b.file_hash === selectedHash) : state.bookings)
+        .filter(b => {
+          if (!searchTerms.length) return true;
+          const haystack = [searchCustomers.get(b.customer_code)?.customer_name, b.customer_code, b.booking_number].map(v => String(v ?? "")).join(" ").toLowerCase();
+          return searchTerms.every(term => haystack.includes(term));
+        })
         .filter(b => {
           const rows = getInvoiceLineRows(b, prodMap, {companies:selectedCompanies, bonusOnly});
           return (!selectedCompanies.length && !bonusOnly) || rows.length > 0;
@@ -1268,7 +1276,7 @@
       nav.style.display = filtered.length ? "flex" : "none";
 
       if (!booking) {
-        host.innerHTML = '<div class="surface empty-invoices"><strong>No invoices match these filters.</strong><span>Try clearing a company selection or switching off “Bonus items only”.</span></div>';
+        host.innerHTML = '<div class="surface empty-invoices"><strong>No invoices match these filters.</strong><span>Try a different name, or clear the search, a company selection or “Bonus items only”.</span></div>';
         lastInvoiceKey = "";
       } else {
         const customer = custMap.get(booking.customer_code);
@@ -1323,7 +1331,7 @@
         }
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
-        applyInvoiceColumnWidths();
+        if (typeof applyInvoiceColumnWidths === "function") applyInvoiceColumnWidths();
         document.querySelector(".invoice-reset-columns")?.addEventListener("click", resetInvoiceColumnWidths);
       }
 
@@ -2078,6 +2086,7 @@
       currentInvoiceIndex = 0; lastInvoiceKey = "";
       renderBookingsTable(getCustomerMap(), getProductMap());
     });
+    document.getElementById("invoice-search")?.addEventListener("input", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     document.getElementById("filter-bonus-only").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     const invoiceSortFieldSelect = document.getElementById("invoice-sort-field");
     const invoiceSortOrderSelect = document.getElementById("invoice-sort-order");
@@ -2352,92 +2361,7 @@
       }
     });
 
-
-    // Desktop custom cursor: muted-bronze dot with a softly trailing interactive ring.
-    function initializeCustomCursor() {
-      const finePointer = window.matchMedia?.("(hover: hover) and (pointer: fine)");
-      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-      if (!finePointer?.matches || reducedMotion?.matches) return;
-
-      const cursorRoot = document.documentElement;
-      const cursorRing = document.createElement("div");
-      const cursorDot = document.createElement("div");
-      cursorRing.className = "omf-custom-cursor omf-custom-cursor-ring";
-      cursorDot.className = "omf-custom-cursor omf-custom-cursor-dot";
-      cursorRing.setAttribute("aria-hidden", "true");
-      cursorDot.setAttribute("aria-hidden", "true");
-      document.body.append(cursorRing, cursorDot);
-
-      let targetX = 0;
-      let targetY = 0;
-      let ringX = 0;
-      let ringY = 0;
-      let animationFrame = 0;
-
-      function placeCursor(element, x, y) {
-        element.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      }
-
-      function animateRing() {
-        ringX += (targetX - ringX) * 0.22;
-        ringY += (targetY - ringY) * 0.22;
-        placeCursor(cursorRing, ringX, ringY);
-        if (Math.abs(targetX - ringX) > 0.35 || Math.abs(targetY - ringY) > 0.35) {
-          animationFrame = requestAnimationFrame(animateRing);
-        } else {
-          ringX = targetX;
-          ringY = targetY;
-          placeCursor(cursorRing, ringX, ringY);
-          animationFrame = 0;
-        }
-      }
-
-      document.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-        const target = event.target instanceof Element ? event.target : null;
-        const isNativeControl = !!target?.closest(
-          'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, [contenteditable="true"], .invoice-column-resizer, :disabled, label:has(:disabled)'
-        );
-        cursorRoot.classList.toggle("omf-custom-cursor-active", !isNativeControl);
-        cursorRoot.classList.toggle("omf-cursor-native", isNativeControl);
-
-        if (isNativeControl) return;
-
-        targetX = event.clientX;
-        targetY = event.clientY;
-        if (!animationFrame) {
-          ringX = ringX || targetX;
-          ringY = ringY || targetY;
-          placeCursor(cursorRing, ringX, ringY);
-          animationFrame = requestAnimationFrame(animateRing);
-        }
-        placeCursor(cursorDot, targetX, targetY);
-
-        const hoverTarget = target?.closest(
-          'a, button, label, summary, select, input[type="file"], input[type="checkbox"], input[type="radio"], [role="button"], .nav-btn, .quick-action, .invoice-map-button'
-        );
-        cursorRoot.classList.toggle("omf-custom-cursor-hover", !!hoverTarget);
-      }, { passive: true });
-
-      document.addEventListener("pointerdown", event => {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") {
-          cursorRoot.classList.add("omf-custom-cursor-pressed");
-        }
-      });
-      ["pointerup", "pointercancel"].forEach(type => {
-        document.addEventListener(type, () => cursorRoot.classList.remove("omf-custom-cursor-pressed"));
-      });
-      document.documentElement.addEventListener("pointerleave", () => {
-        cursorRoot.classList.remove(
-          "omf-custom-cursor-active", "omf-custom-cursor-hover",
-          "omf-custom-cursor-pressed", "omf-cursor-native"
-        );
-      });
-    }
-
-    initializeCustomCursor();
-
-    // Boot Application (with safe fallback if IndexedDB is restricted)
+// Boot Application (with safe fallback if IndexedDB is restricted)
     (async function init() {
       try {
         loadSessionBookings();
