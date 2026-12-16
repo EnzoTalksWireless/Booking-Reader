@@ -64,80 +64,90 @@
       applyTheme(event.currentTarget.checked ? "dark" : "light");
     });
 
-    // Dashboard-only dark spotlight and proximity-lit card borders.
+    // Dark-mode pointer spotlight for the Dashboard and Browse Bookings pages.
     (() => {
-      const dashboard = document.getElementById("tab-dashboard");
-      if (!dashboard || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      let frame = 0;
-      let pointerX = 0;
-      let pointerY = 0;
-      const cards = () => dashboard.querySelectorAll(".surface");
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      const spotlightPages = [
+        document.getElementById("tab-dashboard"),
+        document.getElementById("tab-bookings")
+      ].filter(Boolean);
+      if (!spotlightPages.length) return;
 
-      function clearSpotlight() {
-        dashboard.classList.remove("dashboard-spotlight-active");
-        cards().forEach(card => {
-          card.classList.remove("spotlight-card");
-          card.style.removeProperty("--spotlight-strength");
+      const pageStates = spotlightPages.map(page => {
+        let frame = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+        const cards = () => page.querySelectorAll(".surface, .invoice-card");
+
+        function clearSpotlight() {
+          page.classList.remove("dashboard-spotlight-active");
+          cards().forEach(card => {
+            card.classList.remove("spotlight-card");
+            card.style.removeProperty("--spotlight-strength");
+          });
+        }
+
+        page.addEventListener("pointermove", event => {
+          if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") {
+            clearSpotlight();
+            return;
+          }
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            const bounds = page.getBoundingClientRect();
+            page.style.setProperty("--spotlight-x", `${pointerX - bounds.left}px`);
+            page.style.setProperty("--spotlight-y", `${pointerY - bounds.top}px`);
+            page.classList.add("dashboard-spotlight-active");
+            cards().forEach(card => {
+              const rect = card.getBoundingClientRect();
+              const nearestX = Math.max(rect.left, Math.min(pointerX, rect.right));
+              const nearestY = Math.max(rect.top, Math.min(pointerY, rect.bottom));
+              const distance = Math.hypot(pointerX - nearestX, pointerY - nearestY);
+              const strength = Math.max(0, 1 - distance / 220);
+              card.style.setProperty("--spotlight-strength", strength.toFixed(2));
+              card.classList.toggle("spotlight-card", strength > 0.02);
+            });
+          });
+        }, { passive: true });
+
+        page.addEventListener("pointerleave", clearSpotlight);
+        return { clearSpotlight };
+      });
+
+      // Preserve the existing dashboard-only 3D card tilt.
+      const dashboard = document.getElementById("tab-dashboard");
+      if (dashboard) {
+        const dashboardCards = dashboard.querySelectorAll(".surface");
+        dashboardCards.forEach(card => {
+          card.addEventListener("pointermove", event => {
+            if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") return;
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width;
+            const y = (event.clientY - rect.top) / rect.height;
+            card.style.setProperty("--card-tilt-x", `${((x - 0.5) * 7).toFixed(2)}deg`);
+            card.style.setProperty("--card-tilt-y", `${((0.5 - y) * 7).toFixed(2)}deg`);
+            card.classList.add("dashboard-tilt-active");
+          }, { passive: true });
+          card.addEventListener("pointerleave", () => {
+            card.classList.remove("dashboard-tilt-active");
+            card.style.removeProperty("--card-tilt-x");
+            card.style.removeProperty("--card-tilt-y");
+          });
         });
       }
 
-      dashboard.addEventListener("pointermove", event => {
-        if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") {
-          clearSpotlight();
-          return;
-        }
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          const bounds = dashboard.getBoundingClientRect();
-          dashboard.style.setProperty("--spotlight-x", `${pointerX - bounds.left}px`);
-          dashboard.style.setProperty("--spotlight-y", `${pointerY - bounds.top}px`);
-          dashboard.classList.add("dashboard-spotlight-active");
-          cards().forEach(card => {
-            const rect = card.getBoundingClientRect();
-            const nearestX = Math.max(rect.left, Math.min(pointerX, rect.right));
-            const nearestY = Math.max(rect.top, Math.min(pointerY, rect.bottom));
-            const distance = Math.hypot(pointerX - nearestX, pointerY - nearestY);
-            const strength = Math.max(0, 1 - distance / 190);
-            card.style.setProperty("--spotlight-strength", strength.toFixed(2));
-            card.classList.toggle("spotlight-card", strength > 0.02);
+      document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
+        if (!event.currentTarget.checked) {
+          pageStates.forEach(state => state.clearSpotlight());
+          dashboard?.querySelectorAll(".dashboard-tilt-active").forEach(card => {
+            card.classList.remove("dashboard-tilt-active");
+            card.style.removeProperty("--card-tilt-x");
+            card.style.removeProperty("--card-tilt-y");
           });
-        });
-      }, { passive: true });
-
-      dashboard.addEventListener("pointerleave", clearSpotlight);
-      document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
-        if (!event.currentTarget.checked) clearSpotlight();
-      });
-
-      // Subtle 3D tilt on dashboard cards, active in dark mode on desktop.
-      const dashboardCards = dashboard.querySelectorAll(".surface");
-      dashboardCards.forEach(card => {
-        card.addEventListener("pointermove", event => {
-          if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") return;
-          const rect = card.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width;
-          const y = (event.clientY - rect.top) / rect.height;
-          const rotateY = (x - 0.5) * 7;
-          const rotateX = (0.5 - y) * 7;
-          card.style.setProperty("--card-tilt-x", `${rotateX.toFixed(2)}deg`);
-          card.style.setProperty("--card-tilt-y", `${rotateY.toFixed(2)}deg`);
-          card.classList.add("dashboard-tilt-active");
-        }, { passive: true });
-        card.addEventListener("pointerleave", () => {
-          card.classList.remove("dashboard-tilt-active");
-          card.style.removeProperty("--card-tilt-x");
-          card.style.removeProperty("--card-tilt-y");
-        });
-      });
-      document.getElementById("btn-theme-toggle")?.addEventListener("change", event => {
-        if (!event.currentTarget.checked) dashboardCards.forEach(card => {
-          card.classList.remove("dashboard-tilt-active");
-          card.style.removeProperty("--card-tilt-x");
-          card.style.removeProperty("--card-tilt-y");
-        });
+        }
       });
     })();
 
