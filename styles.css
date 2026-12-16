@@ -616,7 +616,7 @@ body, button, input, select, textarea {
 :root[data-theme="dark"] .invoice-kicker,
 :root[data-theme="dark"] .company-filter-summary,
 :root[data-theme="dark"] .text-link {
-  color: #8EC5FF !important;
+  color: #BFFF00 !important;
 }
 :root[data-theme="dark"] .quick-icon.blue {
   background: #20364A;
@@ -640,7 +640,7 @@ body, button, input, select, textarea {
 :root[data-theme="dark"] .bonus-only-control,
 :root[data-theme="dark"] .bonus-pill,
 :root[data-theme="dark"] .bonus-amount {
-  color: #000000;
+  color: #fffafa;
 }
 :root[data-theme="dark"] .btn-secondary {
   color: var(--text-primary);
