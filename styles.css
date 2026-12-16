@@ -1445,12 +1445,14 @@ label:has(:disabled) {
 }
 
 
-/* Dashboard-only cursor spotlight: dark mode, desktop pointer only. */
-#tab-dashboard {
+/* Pointer-follow spotlight: Dashboard and Browse Bookings, dark mode on desktop. */
+#tab-dashboard,
+#tab-bookings {
   position: relative;
   isolation: isolate;
 }
-#tab-dashboard.dashboard-spotlight-active::before {
+#tab-dashboard.dashboard-spotlight-active::before,
+#tab-bookings.dashboard-spotlight-active::before {
   content: "";
   position: absolute;
   inset: -18px;
@@ -1465,10 +1467,14 @@ label:has(:disabled) {
   opacity: 1;
   transition: opacity .18s ease;
 }
-:root[data-theme="dark"] #tab-dashboard .surface {
+:root[data-theme="dark"] #tab-dashboard .surface,
+:root[data-theme="dark"] #tab-bookings .surface,
+:root[data-theme="dark"] #tab-bookings .invoice-card {
   transition: border-color .2s ease, box-shadow .2s ease;
 }
-:root[data-theme="dark"] #tab-dashboard .surface.spotlight-card {
+:root[data-theme="dark"] #tab-dashboard .surface.spotlight-card,
+:root[data-theme="dark"] #tab-bookings .surface.spotlight-card,
+:root[data-theme="dark"] #tab-bookings .invoice-card.spotlight-card {
   border-color: color-mix(in srgb, #C8F23D calc(var(--spotlight-strength, 0) * 88%), var(--border-subtle));
   box-shadow:
     0 0 0 1px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .34)),
@@ -1476,7 +1482,8 @@ label:has(:disabled) {
     var(--shadow-sm);
 }
 @media (hover: none), (pointer: coarse) {
-  #tab-dashboard.dashboard-spotlight-active::before { display: none; }
+  #tab-dashboard.dashboard-spotlight-active::before,
+  #tab-bookings.dashboard-spotlight-active::before { display: none; }
 }
 
 
