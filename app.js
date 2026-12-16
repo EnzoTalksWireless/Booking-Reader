@@ -792,7 +792,7 @@
       populateBonusProductDropdowns(prodMap);
       renderBonusTable(prodMap);
       renderValidation(custMap, prodMap);
-      renderCharts();
+      if (typeof renderCharts === "function") renderCharts();
     }
 
     function getSelectedCompanies() {
@@ -890,7 +890,15 @@
       const selectedCompanies = getSelectedCompanies();
       const bonusOnly = document.getElementById("filter-bonus-only").checked;
       const prodMap = getProductMap();
+      // Bill search: every typed word must appear in the customer name, code or booking number.
+      const searchTerms = (document.getElementById("invoice-search")?.value || "").toLowerCase().split(/\s+/).filter(Boolean);
+      const searchCustomers = searchTerms.length ? getCustomerMap() : null;
       return (selectedHash ? state.bookings.filter(b => b.file_hash === selectedHash) : state.bookings)
+        .filter(b => {
+          if (!searchTerms.length) return true;
+          const haystack = [searchCustomers.get(b.customer_code)?.customer_name, b.customer_code, b.booking_number].map(v => String(v ?? "")).join(" ").toLowerCase();
+          return searchTerms.every(term => haystack.includes(term));
+        })
         .filter(b => {
           const rows = getInvoiceLineRows(b, prodMap, {companies:selectedCompanies, bonusOnly});
           return (!selectedCompanies.length && !bonusOnly) || rows.length > 0;
@@ -1268,7 +1276,7 @@
       nav.style.display = filtered.length ? "flex" : "none";
 
       if (!booking) {
-        host.innerHTML = '<div class="surface empty-invoices"><strong>No invoices match these filters.</strong><span>Try clearing a company selection or switching off “Bonus items only”.</span></div>';
+        host.innerHTML = '<div class="surface empty-invoices"><strong>No invoices match these filters.</strong><span>Try a different name, or clear the search, a company selection or “Bonus items only”.</span></div>';
         lastInvoiceKey = "";
       } else {
         const customer = custMap.get(booking.customer_code);
@@ -1323,7 +1331,7 @@
         }
         initializeInvoiceColumnResizing(host.querySelector(".invoice-lines-table"));
         lastInvoiceKey = String(booking.booking_number);
-        applyInvoiceColumnWidths();
+        if (typeof applyInvoiceColumnWidths === "function") applyInvoiceColumnWidths();
         document.querySelector(".invoice-reset-columns")?.addEventListener("click", resetInvoiceColumnWidths);
       }
 
@@ -2078,6 +2086,7 @@
       currentInvoiceIndex = 0; lastInvoiceKey = "";
       renderBookingsTable(getCustomerMap(), getProductMap());
     });
+    document.getElementById("invoice-search")?.addEventListener("input", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     document.getElementById("filter-bonus-only").addEventListener("change", () => { currentInvoiceIndex = 0; lastInvoiceKey = ""; renderBookingsTable(getCustomerMap(), getProductMap()); });
     const invoiceSortFieldSelect = document.getElementById("invoice-sort-field");
     const invoiceSortOrderSelect = document.getElementById("invoice-sort-order");
