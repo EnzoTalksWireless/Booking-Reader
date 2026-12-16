@@ -325,7 +325,7 @@ body .text-link:hover span { transform: translateX(4px); }
 body .status-dot { background: var(--accent); }
 
 /* ---------- Browse bookings ---------- */
-.command-bar { position: sticky; top: 12px; z-index: 20; padding: 12px 16px; margin-bottom: 16px; background: var(--glass) !important; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.command-bar { position: static; padding: 14px 18px; margin-bottom: 16px; }
 body .invoice-filter-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .cmd-title { display: flex; flex-direction: column; line-height: 1.2; }
 .cmd-title strong { font-size: .95rem; letter-spacing: -.02em; }
@@ -527,3 +527,132 @@ body .leaflet-container { font-family: var(--font-ui); }
 /* Quick actions: keep title and caption on one line in every card */
 body .quick-action > span:nth-child(2) { min-width: 0; }
 body .quick-action strong, body .quick-action small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ==========================================================================
+   Round 2 — search, map popup, compact mobile
+   ========================================================================== */
+
+/* ---------- Bill search ---------- */
+.invoice-search { position: relative; display: flex; align-items: center; flex: 1 1 260px; max-width: 420px; min-width: 0; }
+.invoice-search i { position: absolute; left: 13px; width: 16px; height: 16px; color: var(--soft); pointer-events: none; }
+html:root body .invoice-search input { width: 100%; padding-left: 38px; border-radius: 999px !important; }
+.invoice-search input::-webkit-search-cancel-button { cursor: pointer; }
+
+/* ---------- Map as a popup (desktop + mobile) ---------- */
+@keyframes modal-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.map-backdrop { position: fixed; inset: 0; z-index: 190; background: rgba(0, 0, 0, .58); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fade-in .3s var(--ease-io) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+body.map-open { overflow: hidden; }
+html:root body .order-map-panel:not(.hidden) {
+  position: fixed; z-index: 200; inset: 0; margin: auto;
+  width: min(1180px, calc(100vw - 2 * clamp(12px, 4vw, 56px)));
+  height: min(800px, calc(100dvh - 2 * clamp(12px, 4vh, 48px)));
+  display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow: hidden;
+  background: var(--card) !important; box-shadow: 0 40px 120px rgba(0, 0, 0, .55) !important;
+  animation: modal-in .45s var(--ease-out) both;
+}
+body .order-map-panel:not(.hidden) .order-map-controls { flex: 0 0 auto; }
+body .order-map-panel:not(.hidden) .order-map-summary { flex: 0 0 auto; }
+html:root body .order-map-panel:not(.hidden) .order-map-canvas { flex: 1 1 auto; height: auto !important; min-height: 180px; }
+body .order-map-panel:not(.hidden) .map-attribution-note { flex: 0 0 auto; margin: 0; font-size: .62rem; line-height: 1.3; color: var(--soft); }
+
+@media (max-width: 760px) {
+  html:root body .order-map-panel:not(.hidden) { width: calc(100vw - 16px); height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)); border-radius: 22px; padding: 12px; gap: 8px; margin-top: calc(8px + env(safe-area-inset-top, 0px)); }
+  html:root body .order-map-panel:not(.hidden) .order-map-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+  body .order-map-panel .map-control-field { margin: 0; min-width: 0; }
+  body .order-map-panel .map-control-field:nth-child(2) { grid-column: 1 / -1; }
+  body .order-map-panel .order-map-controls .btn-secondary { height: 38px; padding: 0 10px; font-size: .78rem; }
+  html:root body .order-map-panel #btn-close-order-map { background: var(--accent) !important; color: var(--accent-ink) !important; border-color: transparent !important; }
+  body .order-map-panel .order-map-summary span:last-child { display: none; }
+  body .order-map-panel .map-control-field label { font-size: .6rem; }
+}
+
+/* ---------- Compact, native-feeling mobile ---------- */
+@media (max-width: 760px) {
+  :root { --dock-h: 60px; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  /* header scrolls away with the page */
+  html:root body .topbar { position: static !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-bottom: 0 !important; }
+  html:root body .command-bar { position: static !important; backdrop-filter: none; }
+
+  /* bottom navigation: slimmer dock, one tidy pager above it */
+  .dock { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 22px; padding: 5px; }
+  .dock-indicator { top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 17px; }
+  .dock-btn { gap: 2px; font-size: .6rem; border-radius: 17px; }
+  .dock-btn i { width: 20px; height: 20px; }
+  html:root body .main-container { padding-bottom: calc(var(--dock-h) + 104px + env(safe-area-inset-bottom, 0px)); }
+  html:root body .invoice-navigation { bottom: calc(var(--dock-h) + 22px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 20px); max-width: none; padding: 5px; gap: 6px; border-radius: 20px; justify-content: space-between; }
+  html:root body .invoice-navigation .btn-primary, html:root body .invoice-navigation .btn-secondary { height: 40px; min-width: 0; padding: 0 12px; font-size: .8rem; flex: 1 1 0; border-radius: 16px; }
+  html:root body .invoice-position { min-width: 64px; flex: 0 0 auto; font-size: .76rem; }
+
+  /* search + filters */
+  .command-bar .cmd-title { grid-column: 1; grid-row: 1; }
+  .command-bar .filters-toggle { grid-column: 2; grid-row: 1; }
+  .command-bar .invoice-search { grid-column: 1 / -1; grid-row: 2; max-width: none; flex: none; margin-top: 8px; }
+  .command-bar .invoice-filter-actions { grid-row: 3; }
+  html:root body .invoice-search input { min-height: 42px; font-size: 1rem; }   /* 16px+ stops iOS zoom-on-focus */
+
+  /* invoice header: dense definition grid instead of tall tiles */
+  html:root body .invoice-topline { padding: 14px 14px 10px; }
+  html:root body .invoice-topline h3 { font-size: 1.3rem; }
+  html:root body .invoice-meta-grid { display: flex; flex-wrap: wrap; }
+  html:root body .invoice-meta-grid > div { flex: 1 1 50%; padding: 8px 14px; gap: 1px; }
+  html:root body .invoice-meta-grid > div:nth-child(1), html:root body .invoice-meta-grid > div:nth-child(4) { flex-basis: 100%; }
+  html:root body .invoice-meta-grid small { font-size: .54rem; letter-spacing: .14em; }
+  html:root body .invoice-meta-grid strong { font-size: .8rem; line-height: 1.25; }
+  html:root body .invoice-meta-grid span { font-size: .68rem; }
+
+  /* line items */
+  html:root body .invoice-lines-table th { font-size: .52rem; letter-spacing: .04em; padding: 8px 5px; white-space: normal; line-height: 1.15; }
+  html:root body .invoice-lines-table td { font-size: .7rem; padding: 8px 5px; line-height: 1.25; }
+  html:root body .invoice-lines-table th:first-child, html:root body .invoice-lines-table td:first-child { padding-left: 14px; }
+  html:root body .invoice-company-cell { font-size: .6rem; }
+  html:root body .invoice-item-name { font-size: .72rem; }
+  html:root body .invoice-item-code { font-size: .6rem; }
+
+  /* footer */
+  html:root body .invoice-footer { padding: 12px 14px 14px; gap: 8px; }
+  html:root body .invoice-total strong { font-size: 1.45rem; }
+  html:root body .invoice-footer .invoice-bonus-summary, html:root body .invoice-footer > div:first-child { font-size: .74rem; }
+}
+
+/* ---------- Invoice filter bar (desktop) — static, tidy, readable ---------- */
+@media (min-width: 761px) {
+  html:root body .command-bar { position: static !important; z-index: auto; backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card) !important; }
+  html:root body .command-bar .invoice-filter-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  html:root body .command-bar .cmd-title { margin-right: 4px; }
+  html:root body .command-bar .invoice-search { flex: 1 1 240px; max-width: 360px; }
+  html:root body .command-bar .invoice-filter-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; gap: 10px 14px; }
+}
+html:root body .bonus-only-control, html:root body .bonus-only-control span { color: var(--ink) !important; opacity: 1 !important; white-space: nowrap; }
+html:root body .bonus-only-control:has(input:checked), html:root body .bonus-only-control:has(input:checked) span { color: var(--accent-ink) !important; }
+
+/* Lucide swaps <i data-lucide> for <svg>, so size icons via svg as well */
+.invoice-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--soft); pointer-events: none; }
+html:root body .invoice-search input { min-width: 0; margin: 0; }
+html:root body .command-bar .invoice-search { flex: 1 1 280px; max-width: 400px; }
+.btn-primary svg, .btn-secondary svg { width: 16px; height: 16px; flex: none; }
+.dash-cta svg { transition: transform .3s var(--ease-out); }
+.dash-cta:hover svg { transform: translate(2px, -2px); }
+body .quick-icon svg { width: 19px; height: 19px; }
+.bento-icon { position: absolute; }
+@media (max-width: 760px) {
+  .dock-btn svg { width: 20px; height: 20px; transition: transform .4s var(--ease-out); }
+  .dock-btn.active svg { transform: translateY(-1px) scale(1.08); }
+  .sheet-item svg { width: 22px; height: 22px; }
+  .filters-toggle svg { width: 16px; height: 16px; }
+}
+
+@media (min-width: 761px) {
+  html:root body .command-bar .invoice-search { flex: 1 1 320px; max-width: none; }
+  html:root body .command-bar .invoice-filter-actions { margin-left: 0; width: 100%; justify-content: flex-start; padding-top: 12px; border-top: 1px solid var(--line); }
+}
+
+/* Nothing but the map while the map popup is open */
+body.map-open .invoice-navigation, body.map-open .dock, body.map-open .scroll-down-btn { visibility: hidden !important; }
+
+@media (max-width: 760px) {
+  html:root body .command-bar .invoice-search { width: 100%; display: flex; }
+  html:root body .invoice-navigation { width: calc(100% - 20px) !important; left: 0; right: 0; margin-left: auto; margin-right: auto; bottom: calc(var(--dock-h) + 30px + env(safe-area-inset-bottom, 0px)); }
+}
