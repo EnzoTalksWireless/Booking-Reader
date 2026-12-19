@@ -1456,12 +1456,13 @@ label:has(:disabled) {
   content: "";
   position: absolute;
   inset: -18px;
-  z-index: -1;
+  z-index: 5; /* above the opaque cards so the glow is visible; never blocks clicks */
   pointer-events: none;
+  mix-blend-mode: screen;
   background: radial-gradient(
     270px circle at var(--spotlight-x, 50%) var(--spotlight-y, 30%),
-    rgba(200, 242, 61, .18),
-    rgba(200, 242, 61, .07) 48%,
+    rgba(200, 242, 61, .16),
+    rgba(200, 242, 61, .06) 48%,
     transparent 76%
   );
   opacity: 1;
