@@ -678,3 +678,12 @@ body.map-open .invoice-navigation, body.map-open .dock, body.map-open .scroll-do
 body.app-dialog-open { overflow: hidden; }
 @keyframes app-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .app-dialog-card { animation: none; } }
+
+
+/* Sidebar: no empty mobile-menu header on desktop; keep the logo fixed when collapsing. */
+@media (min-width: 761px) and (not ((orientation: landscape) and (max-height: 600px) and (pointer: coarse))) {
+  .sidebar-mobile-head { display: none !important; }
+}
+.sidebar.desktop-collapsed .desktop-sidebar-toggle { order: 0; }
+.sidebar.desktop-collapsed .sidebar-head { gap: 12px; margin-bottom: 20px; }
+.sidebar.desktop-collapsed .sidebar-section-label { max-height: 0; margin: 0; padding: 0; }

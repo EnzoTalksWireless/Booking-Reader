@@ -1451,26 +1451,28 @@ label:has(:disabled) {
   position: relative;
   isolation: isolate;
 }
-#tab-dashboard.dashboard-spotlight-active::before,
-#tab-bookings.dashboard-spotlight-active::before {
-  content: "";
-  position: absolute;
-  inset: -18px;
-  z-index: 5; /* above the opaque cards so the glow is visible; never blocks clicks */
+.spotlight-layer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: var(--spotlight-left, 0);
+  right: 0;
+  z-index: 5; /* above the cards, below the sticky header / dialogs; never blocks clicks */
   pointer-events: none;
   mix-blend-mode: screen;
+  opacity: 0;
   background: radial-gradient(
-    270px circle at var(--spotlight-x, 50%) var(--spotlight-y, 30%),
+    270px circle at calc(var(--spotlight-x, 50%) - var(--spotlight-left, 0px)) var(--spotlight-y, 30%),
     rgba(200, 242, 61, .16),
     rgba(200, 242, 61, .06) 48%,
     transparent 76%
   );
-  opacity: 1;
   transition: opacity .18s ease;
 }
+.spotlight-layer.is-active { opacity: 1; }
 @media (hover: none), (pointer: coarse) {
-  #tab-dashboard.dashboard-spotlight-active::before,
-  #tab-bookings.dashboard-spotlight-active::before { display: none; }
+  .spotlight-layer { display: none; }
+}
 }
 
 
