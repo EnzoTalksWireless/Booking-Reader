@@ -851,7 +851,10 @@
     }
 
     function getInvoiceLineRows(booking, prodMap, options = {}) {
-      const lines = state.bookingDetails.filter(d => d.booking_number === booking.booking_number);
+      const lines = state.bookingDetails.filter(d =>
+        String(d.booking_number) === String(booking.booking_number) &&
+        (!booking.file_hash || d.file_hash === booking.file_hash)
+      );
       const selectedCompanies = options.companies || [];
       const bonusOnly = !!options.bonusOnly;
       const orderDate = booking.booking_date || "";
@@ -1492,6 +1495,8 @@
       document.getElementById("brief-summary-count").textContent = rows.length.toLocaleString();
       document.getElementById("brief-summary-total").textContent = money(total);
       document.getElementById("brief-summary-footer-total").textContent = money(total);
+      const footerLabel = document.getElementById("brief-summary-footer-label");
+      if (footerLabel) footerLabel.textContent = `Totals · ${rows.length.toLocaleString()} orders`;
       host.innerHTML = rows.length ? rows.map(({booking, customer, region, city}) => `
         <tr>
           <td class="font-mono">${escapeMapText(booking.booking_number || "-")}</td>
@@ -1799,8 +1804,10 @@
           detailCount: parsed.detailRecords.length
         });
         // Upsert by booking_number
-        const existingMap = new Map(state.bookings.map(b => [b.booking_number, b]));
-        parsed.masterRecords.forEach(m => existingMap.set(m.booking_number, m));
+        // A booking is identified by both its source file and its order number.
+        // This prevents same-number orders from different imports from overwriting each other.
+        const existingMap = new Map(state.bookings.map(b => [`${b.file_hash}:${b.booking_number}`, b]));
+        parsed.masterRecords.forEach(m => existingMap.set(`${m.file_hash}:${m.booking_number}`, m));
         state.bookings = Array.from(existingMap.values());
         state.bookingDetails.push(...parsed.detailRecords);
         addedFiles++;
