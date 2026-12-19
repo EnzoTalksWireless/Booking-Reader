@@ -684,6 +684,39 @@ body.app-dialog-open { overflow: hidden; }
 @media (min-width: 761px) and (not ((orientation: landscape) and (max-height: 600px) and (pointer: coarse))) {
   .sidebar-mobile-head { display: none !important; }
 }
-.sidebar.desktop-collapsed .desktop-sidebar-toggle { order: 0; }
-.sidebar.desktop-collapsed .sidebar-head { gap: 12px; margin-bottom: 20px; }
 .sidebar.desktop-collapsed .sidebar-section-label { max-height: 0; margin: 0; padding: 0; }
+
+/* Sidebar edge toggle: a small glass handle that straddles the sidebar's right border. */
+@media (min-width: 761px) {
+  body .desktop-sidebar-toggle {
+    position: fixed; z-index: 40;
+    top: 28px; left: 248px;
+    width: 32px; height: 32px; flex: none; padding: 0;
+    translate: -50% 0;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .16);
+    transition: left .32s ease, scale .25s var(--ease-out), background .2s var(--ease-io), color .2s var(--ease-io), border-color .2s var(--ease-io);
+  }
+  body .desktop-sidebar-toggle:hover { scale: 1.05; color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  body .desktop-sidebar-toggle:active { scale: .97; }
+  body .desktop-sidebar-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  body .desktop-sidebar-toggle .toggle-chevron { display: block; transition: rotate .4s var(--ease-out); }
+  body .desktop-sidebar-toggle[aria-expanded="false"] .toggle-chevron { rotate: 180deg; }
+  /* Same duration/easing as the sidebar's width transition, so the handle stays glued to the edge. */
+  .sidebar.desktop-collapsed .desktop-sidebar-toggle { left: 78px; }
+  /* The sidebar is its own stacking context; lift it so the edge toggle isn't covered by the sticky header. */
+  body .sidebar { z-index: 50; }
+  /* With the toggle out of the flow, expanded and collapsed headers share the same height. */
+  .sidebar.desktop-collapsed .sidebar-head { margin-bottom: 30px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  body .desktop-sidebar-toggle { left: 218px; }
+  .sidebar.desktop-collapsed .desktop-sidebar-toggle { left: 78px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .desktop-sidebar-toggle, body .desktop-sidebar-toggle .toggle-chevron { transition: none; }
+}
