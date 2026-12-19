@@ -32,6 +32,7 @@
         <button data-tab="dashboard" class="nav-btn active"><i class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></i><span>Dashboard</span></button>
         <button data-tab="import" class="nav-btn"><i class="nav-icon" data-lucide="file-up" aria-hidden="true"></i><span>Import Files</span></button>
         <button data-tab="bookings" class="nav-btn"><i class="nav-icon" data-lucide="receipt-text" aria-hidden="true"></i><span>Browse Bookings</span></button>
+        <button data-tab="brief-summary" class="nav-btn"><i class="nav-icon" data-lucide="list" aria-hidden="true"></i><span>Brief Summary</span></button>
         <button data-tab="customers" class="nav-btn"><i class="nav-icon" data-lucide="users" aria-hidden="true"></i><span>Customers</span></button>
         <button data-tab="products" class="nav-btn"><i class="nav-icon" data-lucide="package" aria-hidden="true"></i><span>Products</span></button>
         <button data-tab="bonus" class="nav-btn"><i class="nav-icon" data-lucide="gift" aria-hidden="true"></i><span>Bonus Policies</span></button>
@@ -201,6 +202,29 @@
         </section>
         <div id="invoice-list" class="invoice-list" aria-live="polite"></div>
         <div class="invoice-navigation" id="invoice-navigation" aria-label="Invoice navigation"><button id="invoice-prev" class="btn-secondary" type="button">← Previous</button><span id="invoice-position" class="invoice-position">0 / 0</span><button id="invoice-next" class="btn-primary" type="button">Next →</button></div>
+      </section>
+
+      <!-- BRIEF SUMMARY -->
+      <section id="tab-brief-summary" class="tab-panel hidden" style="display:none;">
+        <div class="page-header">
+          <div>
+            <p class="eyebrow">Order register</p>
+            <h2 class="page-title">Brief <em>Summary</em></h2>
+            <p class="page-desc">A consolidated list of customer orders across all imported OMF files.</p>
+          </div>
+          <input id="brief-summary-search" type="search" placeholder="Search order, customer, region or city..." aria-label="Search brief summary orders">
+        </div>
+        <div class="brief-summary-kpis">
+          <div class="surface surface-pad"><span class="kpi-label">Total orders</span><strong id="brief-summary-count" class="kpi-value">0</strong></div>
+          <div class="surface surface-pad"><span class="kpi-label">Total order amount</span><strong id="brief-summary-total" class="kpi-value">PKR 0.00</strong></div>
+        </div>
+        <div class="surface table-wrap brief-summary-wrap">
+          <table class="brief-summary-table">
+            <thead><tr><th>Order#</th><th>Customer Name</th><th>Customer Region</th><th>Customer City</th><th>Customer Code</th><th class="numeric-cell">Order Amount</th></tr></thead>
+            <tbody id="tbody-brief-summary"></tbody>
+            <tfoot><tr><th colspan="5">Totals</th><th id="brief-summary-footer-total" class="numeric-cell">PKR 0.00</th></tr></tfoot>
+          </table>
+        </div>
       </section>
 
       <!-- CUSTOMERS -->
