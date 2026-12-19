@@ -459,8 +459,10 @@
 
     // Session Storage for Booking Data (auto-clears on tab/window close)
     function saveSessionBookings() {
+      // Keep raw OMF text and FileSystemFileHandle objects in memory only.
+      // Duplicating entire source files in sessionStorage can exceed browser quotas.
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        importedFiles: state.importedFiles,
+        importedFiles: state.importedFiles.map(({ originalText, fileHandle, ...metadata }) => metadata),
         bookings: state.bookings,
         bookingDetails: state.bookingDetails
       }));
@@ -528,13 +530,14 @@
 
     async function parseOMFContent(filename, text) {
       const fileHash = await sha256Text(text);
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = text.split(/\r?\n/).map((raw, index) => ({ raw, index })).filter(entry => entry.raw.trim());
       let header = {};
       const masterRecords = [];
       const detailRecords = [];
       let currentSection = null;
 
-      for (const line of lines) {
+      for (const entry of lines) {
+        const line = entry.raw.trim();
         if (line.startsWith("[START SOMASTER]")) { currentSection = "SOMASTER"; continue; }
         if (line.startsWith("[END SOMASTER]")) { currentSection = null; continue; }
         if (line.startsWith("[START SODETAIL]")) { currentSection = "SODETAIL"; continue; }
@@ -568,7 +571,9 @@
               gps_latitude: f[7],
               gps_longitude: f[8],
               salesperson: f[11],
-              route_code: f[13]
+              route_code: f[13],
+              sourceLineIndex: entry.index,
+              rawFields: f
             });
           }
         } else if (currentSection === "SODETAIL") {
@@ -581,7 +586,10 @@
               product_code: stripLeadingZeros(f[3]),
               quantity: qty,
               unit_price: unitPrice,
-              line_total: qty * unitPrice
+              line_total: qty * unitPrice,
+              file_hash: fileHash,
+              sourceLineIndex: entry.index,
+              rawFields: f
             });
           }
         }
@@ -796,6 +804,7 @@
 
       renderCompanyFilter();
       renderBookingsTable(custMap, prodMap);
+      renderBriefSummary();
       renderCustomersTable();
       renderProductsTable();
       populateBonusCompanyFilters();
@@ -844,7 +853,10 @@
     }
 
     function getInvoiceLineRows(booking, prodMap, options = {}) {
-      const lines = state.bookingDetails.filter(d => d.booking_number === booking.booking_number);
+      const lines = state.bookingDetails.filter(d =>
+        String(d.booking_number) === String(booking.booking_number) &&
+        (!booking.file_hash || d.file_hash === booking.file_hash)
+      );
       const selectedCompanies = options.companies || [];
       const bonusOnly = !!options.bonusOnly;
       const orderDate = booking.booking_date || "";
@@ -860,7 +872,8 @@
           rows.push({
             type:"sale", code:d.product_code, name:p?.product_name || "Unmatched product",
             packing:p?.packing || "-", company, saleQty, bonusQty:bInfo.selfBonus,
-            unitPrice:Number(d.unit_price)||0, total:Number(d.line_total)||0
+            unitPrice:Number(d.unit_price)||0, total:Number(d.line_total)||0,
+            fileHash:d.file_hash, sourceLineIndex:d.sourceLineIndex
           });
         } else if (saleCompanyIncluded && bonusOnly && bInfo.selfBonus > 0) {
           rows.push({
@@ -1304,7 +1317,7 @@
           <tr data-flip-key="${flipKey}" class="order-reveal-item ${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
             <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
-            <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}</td>
+            <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}${row.type === "sale" ? ` <button type="button" class="btn-secondary edit-sale-qty" data-file-hash="${escapeMapText(row.fileHash || booking.file_hash || "")}" data-source-line="${Number(row.sourceLineIndex)}" data-booking-number="${escapeMapText(booking.booking_number)}" data-current-qty="${Number(row.saleQty)||0}" aria-label="Edit sales quantity for ${escapeMapText(row.name)}">Edit</button>` : ""}</td>
             <td class="numeric-cell">${(row.bonusQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-pill">FREE</span>' : Number(row.unitPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-amount">PKR 0.00</span>' : Number(row.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
@@ -1348,6 +1361,115 @@
 
     }
 
+
+    async function saveEditedSalesQuantity(fileHash, sourceLineIndex, bookingNumber, nextQuantity) {
+      const sourceFile = state.importedFiles.find(file => file.fileHash === fileHash);
+      const detail = state.bookingDetails.find(item =>
+        item.file_hash === fileHash &&
+        Number(item.sourceLineIndex) === Number(sourceLineIndex) &&
+        String(item.booking_number) === String(bookingNumber)
+      );
+      if (!sourceFile || typeof sourceFile.originalText !== "string" || !detail || !Array.isArray(detail.rawFields)) {
+        showToast("The original file is not attached for editing. Re-open it using 'Open OMF files for direct editing' before changing quantities.", true);
+        return;
+      }
+      if (!Number.isSafeInteger(nextQuantity) || nextQuantity < 0) {
+        showToast("Sales quantity must be a whole number greater than or equal to zero.", true);
+        return;
+      }
+
+      const lines = sourceFile.originalText.split(/\r?\n/);
+      if (!Number.isInteger(Number(sourceLineIndex)) || Number(sourceLineIndex) < 0 || Number(sourceLineIndex) >= lines.length) {
+        showToast("Could not locate the original product line in its source file.", true);
+        return;
+      }
+      const updatedFields = [...detail.rawFields];
+      updatedFields[4] = String(nextQuantity);
+      lines[Number(sourceLineIndex)] = updatedFields.join("~;");
+      const newline = sourceFile.originalText.includes("\r\n") ? "\r\n" : "\n";
+
+      const orderDetails = state.bookingDetails.filter(item =>
+        item.file_hash === fileHash && String(item.booking_number) === String(bookingNumber)
+      );
+      const newOrderTotal = orderDetails.reduce((sum, item) =>
+        sum + (item === detail ? nextQuantity * (Number(item.unit_price) || 0) : Number(item.line_total) || 0), 0
+      );
+      const master = state.bookings.find(item =>
+        item.file_hash === fileHash && String(item.booking_number) === String(bookingNumber)
+      );
+      if (!master || !Array.isArray(master.rawFields) || !Number.isInteger(Number(master.sourceLineIndex))) {
+        showToast("Could not locate the order header in its original source file.", true);
+        return;
+      }
+      const masterFields = [...master.rawFields];
+      masterFields[5] = String(newOrderTotal);
+      lines[Number(master.sourceLineIndex)] = masterFields.join("~;");
+      const updatedText = lines.join(newline);
+
+      try {
+        let targetHandle = sourceFile.fileHandle || null;
+        if (targetHandle) {
+          let permission = await targetHandle.queryPermission({ mode: "readwrite" });
+          if (permission !== "granted") permission = await targetHandle.requestPermission({ mode: "readwrite" });
+          if (permission !== "granted") throw new Error("Write permission was not granted for the original OMF file.");
+        } else if (typeof window.showSaveFilePicker === "function") {
+          targetHandle = await window.showSaveFilePicker({
+            suggestedName: sourceFile.filename || "edited-booking.omf",
+            types: [{ description: "OMF booking file", accept: { "text/plain": [".omf", ".txt"] } }]
+          });
+        }
+        if (targetHandle) {
+          const writable = await targetHandle.createWritable();
+          await writable.write(updatedText);
+          await writable.close();
+          sourceFile.fileHandle = targetHandle;
+        } else {
+          const blob = new Blob([updatedText], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = sourceFile.filename || "edited-booking.omf";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+        }
+
+        detail.quantity = nextQuantity;
+        detail.line_total = nextQuantity * (Number(detail.unit_price) || 0);
+        detail.rawFields = updatedFields;
+        master.booking_total = newOrderTotal;
+        master.rawFields = masterFields;
+        sourceFile.originalText = updatedText;
+        saveSessionBookings();
+        refreshAllUI();
+        showToast("Sales quantity updated and edited OMF file saved.");
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        console.error("Could not save edited OMF file:", error);
+        showToast("Could not save the edited OMF file. Your in-session booking data was not changed.", true);
+      }
+    }
+
+    document.getElementById("invoice-list").addEventListener("click", async event => {
+      const button = event.target.closest(".edit-sale-qty");
+      if (!button) return;
+      const current = Number(button.dataset.currentQty) || 0;
+      const entered = window.prompt("Enter the new sales quantity:", String(current));
+      if (entered === null) return;
+      const trimmed = entered.trim();
+      if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(Number(trimmed))) {
+        showToast("Enter a valid whole-number sales quantity.", true);
+        return;
+      }
+      await saveEditedSalesQuantity(
+        button.dataset.fileHash,
+        Number(button.dataset.sourceLine),
+        button.dataset.bookingNumber,
+        Number(trimmed)
+      );
+    });
+
     function stepInvoice(direction) {
       const total = getFilteredInvoiceBookings().length;
       if (!total) return;
@@ -1358,6 +1480,42 @@
       currentInvoiceIndex = next;
       renderBookingsTable(getCustomerMap(), getProductMap(), direction);
       document.getElementById("invoice-list").scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+
+    function renderBriefSummary() {
+      const host = document.getElementById("tbody-brief-summary");
+      if (!host) return;
+      const query = (document.getElementById("brief-summary-search")?.value || "").trim().toLocaleLowerCase();
+      const customerMap = getCustomerMap();
+      const rows = [...state.bookings].sort((a, b) =>
+        String(a.booking_number || "").localeCompare(String(b.booking_number || ""), undefined, { numeric: true })
+      ).map(booking => {
+        const customer = customerMap.get(String(booking.customer_code).trim()) || {};
+        const region = customer.region || customer.customer_region || customer.sales_region || customer.Region || customer.Customer_Region || customer["Customer Region"] || "";
+        const city = customer.city || customer.customer_city || customer.City || "";
+        return { booking, customer, region, city };
+      }).filter(({booking, customer, region, city}) => {
+        if (!query) return true;
+        return [booking.booking_number, customer.customer_name, region, city, booking.customer_code]
+          .some(value => String(value ?? "").toLocaleLowerCase().includes(query));
+      });
+      const total = rows.reduce((sum, row) => sum + (Number(row.booking.booking_total) || 0), 0);
+      const money = value => "PKR " + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("brief-summary-count").textContent = rows.length.toLocaleString();
+      document.getElementById("brief-summary-total").textContent = money(total);
+      document.getElementById("brief-summary-footer-total").textContent = money(total);
+      const footerLabel = document.getElementById("brief-summary-footer-label");
+      if (footerLabel) footerLabel.textContent = `Totals · ${rows.length.toLocaleString()} orders`;
+      host.innerHTML = rows.length ? rows.map(({booking, customer, region, city}) => `
+        <tr>
+          <td class="font-mono">${escapeMapText(booking.booking_number || "-")}</td>
+          <td>${escapeMapText(customer.customer_name || "Unknown customer")}</td>
+          <td>${escapeMapText(region || "-")}</td>
+          <td>${escapeMapText(city || "-")}</td>
+          <td class="font-mono">${escapeMapText(booking.customer_code || "-")}</td>
+          <td class="numeric-cell">${money(booking.booking_total)}</td>
+        </tr>`).join("") : '<tr><td colspan="6" class="text-center text-muted py-6">No orders match this search. Import an OMF booking file to get started.</td></tr>';
     }
 
     function renderCustomersTable() {
@@ -1626,6 +1784,7 @@
       // observer cannot calculate intersections while its table is inside a hidden tab.
       if (tab === "customers") renderCustomersTable();
       if (tab === "products") renderProductsTable();
+      if (tab === "brief-summary") renderBriefSummary();
 
       document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".quick-action[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -1637,10 +1796,10 @@
       btn.addEventListener("click", () => activateTab(btn.dataset.tab));
     });
 
-    document.getElementById("input-omf").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
+    async function importOmfFiles(entries) {
       let addedFiles = 0;
-      for (const file of files) {
+      for (const entry of entries) {
+        const file = entry.file;
         const text = await file.text();
         const parsed = await parseOMFContent(file.name, text);
         if (state.importedFiles.some(f => f.fileHash === parsed.fileHash)) {
@@ -1650,12 +1809,14 @@
         state.importedFiles.push({
           filename: parsed.filename,
           fileHash: parsed.fileHash,
+          originalText: text,
+          fileHandle: entry.handle || null,
           masterCount: parsed.masterRecords.length,
           detailCount: parsed.detailRecords.length
         });
-        // Upsert by booking_number
-        const existingMap = new Map(state.bookings.map(b => [b.booking_number, b]));
-        parsed.masterRecords.forEach(m => existingMap.set(m.booking_number, m));
+        // A booking is identified by both its source file and its order number.
+        const existingMap = new Map(state.bookings.map(b => [`${b.file_hash}:${b.booking_number}`, b]));
+        parsed.masterRecords.forEach(m => existingMap.set(`${m.file_hash}:${m.booking_number}`, m));
         state.bookings = Array.from(existingMap.values());
         state.bookingDetails.push(...parsed.detailRecords);
         addedFiles++;
@@ -1665,8 +1826,36 @@
         refreshAllUI();
         showToast(`Loaded ${addedFiles} OMF file(s) into temporary browser session.`);
       }
+    }
+
+    document.getElementById("input-omf").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      await importOmfFiles(files.map(file => ({ file, handle: null })));
       e.target.value = "";
     });
+
+    document.getElementById("btn-open-editable-omf")?.addEventListener("click", async () => {
+      if (typeof window.showOpenFilePicker !== "function") {
+        showToast("Direct-edit file opening is not supported in this browser. Use the standard upload and save the edited OMF as a file.", true);
+        return;
+      }
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: true,
+          types: [{ description: "OMF booking files", accept: { "text/plain": [".omf", ".txt"] } }]
+        });
+        const entries = [];
+        for (const handle of handles) entries.push({ file: await handle.getFile(), handle });
+        await importOmfFiles(entries);
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.error("Could not open editable OMF files:", error);
+          showToast("Could not open the selected OMF files.", true);
+        }
+      }
+    });
+
+    document.getElementById("brief-summary-search")?.addEventListener("input", renderBriefSummary);
 
     document.getElementById("input-products").addEventListener("change", async (e) => {
       const file = e.target.files[0];
