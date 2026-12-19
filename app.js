@@ -1405,14 +1405,22 @@
       const updatedText = lines.join(newline);
 
       try {
-        if (typeof window.showSaveFilePicker === "function") {
-          const handle = await window.showSaveFilePicker({
+        let targetHandle = sourceFile.fileHandle || null;
+        if (targetHandle) {
+          let permission = await targetHandle.queryPermission({ mode: "readwrite" });
+          if (permission !== "granted") permission = await targetHandle.requestPermission({ mode: "readwrite" });
+          if (permission !== "granted") throw new Error("Write permission was not granted for the original OMF file.");
+        } else if (typeof window.showSaveFilePicker === "function") {
+          targetHandle = await window.showSaveFilePicker({
             suggestedName: sourceFile.filename || "edited-booking.omf",
             types: [{ description: "OMF booking file", accept: { "text/plain": [".omf", ".txt"] } }]
           });
-          const writable = await handle.createWritable();
+        }
+        if (targetHandle) {
+          const writable = await targetHandle.createWritable();
           await writable.write(updatedText);
           await writable.close();
+          sourceFile.fileHandle = targetHandle;
         } else {
           const blob = new Blob([updatedText], { type: "text/plain;charset=utf-8" });
           const url = URL.createObjectURL(blob);
@@ -1786,10 +1794,10 @@
       btn.addEventListener("click", () => activateTab(btn.dataset.tab));
     });
 
-    document.getElementById("input-omf").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
+    async function importOmfFiles(entries) {
       let addedFiles = 0;
-      for (const file of files) {
+      for (const entry of entries) {
+        const file = entry.file;
         const text = await file.text();
         const parsed = await parseOMFContent(file.name, text);
         if (state.importedFiles.some(f => f.fileHash === parsed.fileHash)) {
@@ -1800,12 +1808,11 @@
           filename: parsed.filename,
           fileHash: parsed.fileHash,
           originalText: text,
+          fileHandle: entry.handle || null,
           masterCount: parsed.masterRecords.length,
           detailCount: parsed.detailRecords.length
         });
-        // Upsert by booking_number
         // A booking is identified by both its source file and its order number.
-        // This prevents same-number orders from different imports from overwriting each other.
         const existingMap = new Map(state.bookings.map(b => [`${b.file_hash}:${b.booking_number}`, b]));
         parsed.masterRecords.forEach(m => existingMap.set(`${m.file_hash}:${m.booking_number}`, m));
         state.bookings = Array.from(existingMap.values());
@@ -1817,7 +1824,33 @@
         refreshAllUI();
         showToast(`Loaded ${addedFiles} OMF file(s) into temporary browser session.`);
       }
+    }
+
+    document.getElementById("input-omf").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      await importOmfFiles(files.map(file => ({ file, handle: null })));
       e.target.value = "";
+    });
+
+    document.getElementById("btn-open-editable-omf")?.addEventListener("click", async () => {
+      if (typeof window.showOpenFilePicker !== "function") {
+        showToast("Direct-edit file opening is not supported in this browser. Use the standard upload and save the edited OMF as a file.", true);
+        return;
+      }
+      try {
+        const handles = await window.showOpenFilePicker({
+          multiple: true,
+          types: [{ description: "OMF booking files", accept: { "text/plain": [".omf", ".txt"] } }]
+        });
+        const entries = [];
+        for (const handle of handles) entries.push({ file: await handle.getFile(), handle });
+        await importOmfFiles(entries);
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          console.error("Could not open editable OMF files:", error);
+          showToast("Could not open the selected OMF files.", true);
+        }
+      }
     });
 
     document.getElementById("brief-summary-search")?.addEventListener("input", renderBriefSummary);
