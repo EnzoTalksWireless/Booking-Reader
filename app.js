@@ -2379,6 +2379,8 @@
       desktopSidebarToggle.setAttribute("aria-expanded", String(!collapsed));
       desktopSidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
       desktopSidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+      // Renders every <i data-lucide> icon on the page (nav, buttons, etc.).
+      if (window.lucide?.createIcons) window.lucide.createIcons();
       try { localStorage.setItem(SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0"); }
       catch (error) { console.warn("Sidebar preference could not be saved:", error); }
     }
