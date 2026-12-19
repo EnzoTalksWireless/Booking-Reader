@@ -77,13 +77,16 @@
         let frame = 0;
         let pointerX = 0;
         let pointerY = 0;
-        const cards = () => page.querySelectorAll(".surface, .invoice-card");
+        const isBookingsPage = page.id === "tab-bookings";
+        const cards = () => page.querySelectorAll(isBookingsPage ? ".invoice-lines-wrap" : ".surface");
 
         function clearSpotlight() {
           page.classList.remove("dashboard-spotlight-active");
           cards().forEach(card => {
             card.classList.remove("spotlight-card");
             card.style.removeProperty("--spotlight-strength");
+            card.style.removeProperty("--spotlight-card-x");
+            card.style.removeProperty("--spotlight-card-y");
           });
         }
 
@@ -107,7 +110,13 @@
               const nearestY = Math.max(rect.top, Math.min(pointerY, rect.bottom));
               const distance = Math.hypot(pointerX - nearestX, pointerY - nearestY);
               const strength = Math.max(0, 1 - distance / 220);
-              card.style.setProperty("--spotlight-strength", strength.toFixed(2));
+              if (isBookingsPage) {
+                card.style.setProperty("--spotlight-card-x", `${pointerX - rect.left}px`);
+                card.style.setProperty("--spotlight-card-y", `${pointerY - rect.top}px`);
+                card.style.setProperty("--spotlight-strength", strength.toFixed(2));
+              } else {
+                card.style.setProperty("--spotlight-strength", strength.toFixed(2));
+              }
               card.classList.toggle("spotlight-card", strength > 0.02);
             });
           });
@@ -1451,23 +1460,50 @@
       }
     }
 
-    document.getElementById("invoice-list").addEventListener("click", async event => {
+    let pendingSalesQuantityEdit = null;
+    const salesQtyDialog = document.getElementById("sales-qty-dialog");
+    const salesQtyForm = document.getElementById("sales-qty-form");
+    const salesQtyInput = document.getElementById("sales-qty-input");
+    const salesQtyError = document.getElementById("sales-qty-error");
+
+    function closeSalesQtyDialog() {
+      if (salesQtyDialog?.open) salesQtyDialog.close();
+      pendingSalesQuantityEdit = null;
+      if (salesQtyError) salesQtyError.textContent = "";
+    }
+
+    document.getElementById("invoice-list").addEventListener("click", event => {
       const button = event.target.closest(".edit-sale-qty");
-      if (!button) return;
-      const current = Number(button.dataset.currentQty) || 0;
-      const entered = window.prompt("Enter the new sales quantity:", String(current));
-      if (entered === null) return;
-      const trimmed = entered.trim();
-      if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(Number(trimmed))) {
-        showToast("Enter a valid whole-number sales quantity.", true);
+      if (!button || !salesQtyDialog || !salesQtyInput) return;
+      pendingSalesQuantityEdit = {
+        fileHash: button.dataset.fileHash,
+        sourceLine: Number(button.dataset.sourceLine),
+        bookingNumber: button.dataset.bookingNumber
+      };
+      salesQtyInput.value = String(Number(button.dataset.currentQty) || 0);
+      salesQtyError.textContent = "";
+      salesQtyDialog.showModal();
+      requestAnimationFrame(() => {
+        salesQtyInput.focus();
+        salesQtyInput.select();
+      });
+    });
+
+    document.getElementById("sales-qty-cancel")?.addEventListener("click", closeSalesQtyDialog);
+
+    salesQtyForm?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const trimmed = salesQtyInput.value.trim();
+      const nextQuantity = Number(trimmed);
+      if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(nextQuantity)) {
+        salesQtyError.textContent = "Enter a valid whole-number sales quantity.";
+        salesQtyInput.focus();
         return;
       }
-      await saveEditedSalesQuantity(
-        button.dataset.fileHash,
-        Number(button.dataset.sourceLine),
-        button.dataset.bookingNumber,
-        Number(trimmed)
-      );
+      if (!pendingSalesQuantityEdit) return;
+      const edit = pendingSalesQuantityEdit;
+      closeSalesQtyDialog();
+      await saveEditedSalesQuantity(edit.fileHash, edit.sourceLine, edit.bookingNumber, nextQuantity);
     });
 
     function stepInvoice(direction) {

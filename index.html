@@ -494,6 +494,20 @@
     </div>
   </div>
 
+  <dialog id="sales-qty-dialog" class="app-dialog" aria-labelledby="sales-qty-title" aria-describedby="sales-qty-description">
+    <form id="sales-qty-form" class="app-dialog-form">
+      <h2 id="sales-qty-title" class="app-dialog-title">Edit sales quantity</h2>
+      <p id="sales-qty-description" class="app-dialog-description">Enter the new sales quantity for this order line.</p>
+      <label class="app-dialog-field-label" for="sales-qty-input">Sales quantity</label>
+      <input id="sales-qty-input" class="app-dialog-input" type="number" inputmode="numeric" min="0" step="1" required>
+      <p id="sales-qty-error" class="app-dialog-error" role="alert" aria-live="polite"></p>
+      <div class="app-dialog-actions">
+        <button id="sales-qty-cancel" class="btn-secondary" type="button">Cancel</button>
+        <button class="btn-primary" type="submit">Save quantity</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="app.js"></script>
   <script src="motion.js"></script>
 </body>

@@ -1654,3 +1654,101 @@ label:has(:disabled) {
   .brief-summary-kpis .surface { padding: 12px; }
   .brief-summary-wrap { max-height: 65vh; }
 }
+
+
+/* The Browse Bookings spotlight is confined to the invoice line table.
+   It softly illuminates the table surface without changing any element borders. */
+:root[data-theme="dark"] #tab-bookings .invoice-lines-wrap {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-theme="dark"] #tab-bookings .invoice-lines-wrap.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    230px circle at var(--spotlight-card-x, 50%) var(--spotlight-card-y, 50%),
+    rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .13)),
+    rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .045)) 48%,
+    transparent 78%
+  );
+}
+:root[data-theme="dark"] #tab-bookings .invoice-lines-wrap > table {
+  position: relative;
+  z-index: 1;
+}
+
+/* Theme-aware sales quantity editor. */
+.app-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-width: 420px;
+  padding: 0;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+}
+.app-dialog::backdrop {
+  background: rgba(12, 9, 7, .62);
+  backdrop-filter: blur(3px);
+}
+.app-dialog-form { padding: 22px; }
+.app-dialog-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.app-dialog-description {
+  margin: 6px 0 17px;
+  color: var(--text-muted);
+  font-size: .8rem;
+}
+.app-dialog-field-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--text-secondary);
+  font-size: .76rem;
+  font-weight: 750;
+}
+.app-dialog-input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.app-dialog-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.app-dialog-error {
+  min-height: 18px;
+  margin: 6px 0 0;
+  color: var(--danger);
+  font-size: .72rem;
+}
+.app-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 15px;
+}
+.app-dialog-actions button { min-width: 88px; }
+@media (max-width: 480px) {
+  .app-dialog-form { padding: 18px; }
+  .app-dialog-actions button { flex: 1; }
+}
