@@ -1147,14 +1147,14 @@ body, button, input, select, textarea {
 
 /* Custom scrollbar — theme-aware styling for page and nested scroll areas. */
 :root {
-  --scrollbar-track: #E8DACA;
-  --scrollbar-thumb: #B89A7D;
-  --scrollbar-thumb-hover: #96765D;
+  --scrollbar-track: #f3f2ee;
+  --scrollbar-thumb: #c9c8c2;
+  --scrollbar-thumb-hover: #9a9ea6;
 }
 :root[data-theme="dark"] {
-  --scrollbar-track: #211710;
-  --scrollbar-thumb: #8F6B50;
-  --scrollbar-thumb-hover: #B58A68;
+  --scrollbar-track: #0f1114;
+  --scrollbar-thumb: #2a2e35;
+  --scrollbar-thumb-hover: #c8f23d;
 }
 
 /* Firefox */
@@ -1467,20 +1467,6 @@ label:has(:disabled) {
   );
   opacity: 1;
   transition: opacity .18s ease;
-}
-:root[data-theme="dark"] #tab-dashboard .surface,
-:root[data-theme="dark"] #tab-bookings .surface,
-:root[data-theme="dark"] #tab-bookings .invoice-card {
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-:root[data-theme="dark"] #tab-dashboard .surface.spotlight-card,
-:root[data-theme="dark"] #tab-bookings .surface.spotlight-card,
-:root[data-theme="dark"] #tab-bookings .invoice-card.spotlight-card {
-  border-color: color-mix(in srgb, #C8F23D calc(var(--spotlight-strength, 0) * 88%), var(--border-subtle));
-  box-shadow:
-    0 0 0 1px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .34)),
-    0 0 24px rgba(200, 242, 61, calc(var(--spotlight-strength, 0) * .24)),
-    var(--shadow-sm);
 }
 @media (hover: none), (pointer: coarse) {
   #tab-dashboard.dashboard-spotlight-active::before,
