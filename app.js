@@ -156,7 +156,7 @@
 
     // In-app dialog: replaces the native browser prompt and confirm boxes.
     function showAppDialog({ title = "", message = "", input = false, defaultValue = "", inputMode = "text",
-                             confirmText = "OK", cancelText = "Cancel", danger = false, validate = null } = {}) {
+                             confirmText = "OK", cancelText = "Cancel", danger = false, validate = null, note = "" } = {}) {
       return new Promise(resolve => {
         const root = document.getElementById("app-dialog");
         const form = document.getElementById("app-dialog-form");
@@ -176,6 +176,9 @@
         field.inputMode = inputMode;
         error.hidden = true;
         error.textContent = "";
+        const noteEl = document.getElementById("app-dialog-note");
+        noteEl.textContent = note;
+        noteEl.hidden = !note;
         root.hidden = false;
         document.body.classList.add("app-dialog-open");
         (input ? field : okBtn).focus();
@@ -1516,7 +1519,17 @@
       const button = event.target.closest(".edit-sale-qty");
       if (!button) return;
       const current = Number(button.dataset.currentQty) || 0;
+      // If the browser will need to ask for permission to edit the file, say so in-app first.
+      let permissionNote = "";
+      const targetFile = state.importedFiles.find(file => file.fileHash === button.dataset.fileHash);
+      try {
+        if (targetFile?.fileHandle?.queryPermission &&
+            await targetFile.fileHandle.queryPermission({ mode: "readwrite" }) !== "granted") {
+          permissionNote = `Your browser will ask to let this site edit "${targetFile.filename}". Choose "Save changes" to allow it. You are asked once per file while this tab stays open.`;
+        }
+      } catch (error) { /* permission state unknown: just skip the note */ }
       const trimmed = await showAppDialog({
+        note: permissionNote,
         title: "Edit sales quantity",
         message: "Enter the new sales quantity:",
         input: true,

@@ -720,3 +720,10 @@ body.app-dialog-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   body .desktop-sidebar-toggle, body .desktop-sidebar-toggle .toggle-chevron { transition: none; }
 }
+
+.app-dialog-note {
+  margin: 12px 0 0; padding: 10px 12px; font-size: .78rem; line-height: 1.45;
+  color: var(--muted); background: var(--card-2);
+  border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px;
+}
+.app-dialog-note[hidden] { display: none; }
