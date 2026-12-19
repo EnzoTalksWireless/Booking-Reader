@@ -73,35 +73,40 @@
       ].filter(Boolean);
       if (!spotlightPages.length) return;
 
-      const pageStates = spotlightPages.map(page => {
-        let frame = 0;
-        let pointerX = 0;
-        let pointerY = 0;
+      // One viewport-sized glow layer (never clipped by the page's own height) that follows the mouse.
+      const layer = document.getElementById("spotlight-layer");
+      const workspace = document.querySelector(".workspace");
+      if (!layer || !workspace) return;
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
 
-        function clearSpotlight() {
-          page.classList.remove("dashboard-spotlight-active");
+      function clearSpotlight() {
+        layer.classList.remove("is-active");
+      }
+      const pageStates = [{ clearSpotlight }];
+
+      document.addEventListener("pointermove", event => {
+        const pageVisible = spotlightPages.some(page => page.offsetParent !== null);
+        const left = workspace.getBoundingClientRect().left;
+        if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark"
+            || !pageVisible || event.clientX < left) {
+          clearSpotlight();
+          return;
         }
-
-        page.addEventListener("pointermove", event => {
-          if (event.pointerType !== "mouse" || document.documentElement.dataset.theme !== "dark") {
-            clearSpotlight();
-            return;
-          }
-          pointerX = event.clientX;
-          pointerY = event.clientY;
-          if (frame) return;
-          frame = requestAnimationFrame(() => {
-            frame = 0;
-            const bounds = page.getBoundingClientRect();
-            page.style.setProperty("--spotlight-x", `${pointerX - bounds.left}px`);
-            page.style.setProperty("--spotlight-y", `${pointerY - bounds.top}px`);
-            page.classList.add("dashboard-spotlight-active");
-          });
-        }, { passive: true });
-
-        page.addEventListener("pointerleave", clearSpotlight);
-        return { clearSpotlight };
-      });
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          layer.style.setProperty("--spotlight-left", `${workspace.getBoundingClientRect().left}px`);
+          layer.style.setProperty("--spotlight-x", `${pointerX}px`);
+          layer.style.setProperty("--spotlight-y", `${pointerY}px`);
+          layer.classList.add("is-active");
+        });
+      }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", clearSpotlight);
+      window.addEventListener("blur", clearSpotlight);
 
       // Preserve the existing dashboard-only 3D card tilt.
       const dashboard = document.getElementById("tab-dashboard");
