@@ -496,5 +496,18 @@
 
   <script src="app.js"></script>
   <script src="motion.js"></script>
+  <div id="app-dialog" class="app-dialog" hidden>
+    <div class="app-dialog-backdrop" data-dialog-cancel></div>
+    <form class="app-dialog-card" id="app-dialog-form" role="dialog" aria-modal="true" aria-labelledby="app-dialog-title" aria-describedby="app-dialog-message" novalidate>
+      <h2 id="app-dialog-title" class="app-dialog-title"></h2>
+      <p id="app-dialog-message" class="app-dialog-message"></p>
+      <input id="app-dialog-input" class="app-dialog-input" type="text" autocomplete="off" hidden>
+      <p id="app-dialog-error" class="app-dialog-error" role="alert" hidden></p>
+      <div class="app-dialog-actions">
+        <button type="button" id="app-dialog-cancel" class="btn-secondary" data-dialog-cancel>Cancel</button>
+        <button type="submit" id="app-dialog-ok" class="btn-primary">OK</button>
+      </div>
+    </form>
+  </div>
 </body>
 </html>

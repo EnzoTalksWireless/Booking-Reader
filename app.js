@@ -163,6 +163,76 @@
       setTimeout(() => { el.classList.add("hidden"); el.style.display = "none"; }, 3500);
     }
 
+    // In-app dialog: replaces the native browser prompt and confirm boxes.
+    function showAppDialog({ title = "", message = "", input = false, defaultValue = "", inputMode = "text",
+                             confirmText = "OK", cancelText = "Cancel", danger = false, validate = null } = {}) {
+      return new Promise(resolve => {
+        const root = document.getElementById("app-dialog");
+        const form = document.getElementById("app-dialog-form");
+        const field = document.getElementById("app-dialog-input");
+        const error = document.getElementById("app-dialog-error");
+        const okBtn = document.getElementById("app-dialog-ok");
+        const cancelBtn = document.getElementById("app-dialog-cancel");
+        const previousFocus = document.activeElement;
+
+        document.getElementById("app-dialog-title").textContent = title;
+        document.getElementById("app-dialog-message").textContent = message;
+        okBtn.textContent = confirmText;
+        cancelBtn.textContent = cancelText;
+        okBtn.className = danger ? "btn-danger" : "btn-primary";
+        field.hidden = !input;
+        field.value = input ? String(defaultValue) : "";
+        field.inputMode = inputMode;
+        error.hidden = true;
+        error.textContent = "";
+        root.hidden = false;
+        document.body.classList.add("app-dialog-open");
+        (input ? field : okBtn).focus();
+        if (input) field.select();
+
+        function close(result) {
+          root.hidden = true;
+          document.body.classList.remove("app-dialog-open");
+          form.removeEventListener("submit", onSubmit);
+          root.removeEventListener("click", onClick);
+          document.removeEventListener("keydown", onKey, true);
+          field.removeEventListener("input", onInput);
+          if (previousFocus && previousFocus.focus) previousFocus.focus();
+          resolve(result);
+        }
+        function onSubmit(event) {
+          event.preventDefault();
+          if (!input) return close(true);
+          const value = field.value.trim();
+          const problem = validate ? validate(value) : "";
+          if (problem) {
+            error.textContent = problem;
+            error.hidden = false;
+            field.focus();
+            return;
+          }
+          close(value);
+        }
+        function onClick(event) {
+          if (event.target.closest("[data-dialog-cancel]")) close(input ? null : false);
+        }
+        function onKey(event) {
+          if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(input ? null : false); }
+          else if (event.key === "Tab") {
+            const items = Array.from(form.querySelectorAll("input:not([hidden]), button")).filter(el => !el.disabled);
+            const first = items[0], last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          }
+        }
+        function onInput() { error.hidden = true; }
+        form.addEventListener("submit", onSubmit);
+        root.addEventListener("click", onClick);
+        document.addEventListener("keydown", onKey, true);
+        field.addEventListener("input", onInput);
+      });
+    }
+
     // IndexedDB Wrapper for Master Data (Products, Customers, Bonus Policies)
     function openMasterDB() {
       return new Promise((resolve, reject) => {
@@ -1455,13 +1525,17 @@
       const button = event.target.closest(".edit-sale-qty");
       if (!button) return;
       const current = Number(button.dataset.currentQty) || 0;
-      const entered = window.prompt("Enter the new sales quantity:", String(current));
-      if (entered === null) return;
-      const trimmed = entered.trim();
-      if (!/^\d+$/.test(trimmed) || !Number.isSafeInteger(Number(trimmed))) {
-        showToast("Enter a valid whole-number sales quantity.", true);
-        return;
-      }
+      const trimmed = await showAppDialog({
+        title: "Edit sales quantity",
+        message: "Enter the new sales quantity:",
+        input: true,
+        defaultValue: current,
+        inputMode: "numeric",
+        confirmText: "Save",
+        validate: value => (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)))
+          ? "" : "Enter a valid whole-number sales quantity."
+      });
+      if (trimmed === null) return;
       await saveEditedSalesQuantity(
         button.dataset.fileHash,
         Number(button.dataset.sourceLine),
@@ -2534,7 +2608,13 @@
         narcoticsCodes:"Narcotics markings", manualDiscountProducts:"Manual Discount markings",
         preferences:"Browser display preferences"
       }[key] || key));
-      if (!window.confirm("Permanently clear the selected data?\n\n" + labels.join("\n") + "\n\nThis cannot be undone.")) return;
+      const confirmed = await showAppDialog({
+        title: "Permanently clear the selected data?",
+        message: labels.join("\n") + "\n\nThis cannot be undone.",
+        confirmText: "Clear data",
+        danger: true
+      });
+      if (!confirmed) return;
 
       try {
         for (const key of selected) {

@@ -663,3 +663,27 @@ body.map-open .invoice-navigation, body.map-open .dock, body.map-open .scroll-do
   html:root body .command-bar .invoice-search { width: 100%; display: flex; }
   html:root body .invoice-navigation { width: calc(100% - 20px) !important; left: 0; right: 0; margin-left: auto; margin-right: auto; bottom: calc(var(--dock-h) + 30px + env(safe-area-inset-bottom, 0px)); }
 }
+
+
+/* In-app dialog (replaces window.prompt / window.confirm) */
+.app-dialog { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.app-dialog[hidden] { display: none; }
+.app-dialog-backdrop { position: absolute; inset: 0; background: rgba(5, 6, 8, .55); backdrop-filter: blur(6px); }
+.app-dialog-card {
+  position: relative; width: min(420px, 100%); padding: 22px 22px 18px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line-strong);
+  border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  animation: app-dialog-in .18s ease-out;
+}
+.app-dialog-title { margin: 0 0 6px; font-size: 1.05rem; font-weight: 750; }
+.app-dialog-message { margin: 0 0 14px; font-size: .88rem; line-height: 1.45; white-space: pre-line; opacity: .8; }
+.app-dialog-input {
+  width: 100%; padding: 11px 13px; font-size: 1rem; border-radius: 11px;
+  background: var(--card-2); color: var(--ink); border: 1px solid var(--line-strong);
+}
+.app-dialog-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.app-dialog-error { margin: 8px 0 0; font-size: .8rem; font-weight: 600; color: var(--danger); }
+.app-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+body.app-dialog-open { overflow: hidden; }
+@keyframes app-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .app-dialog-card { animation: none; } }
