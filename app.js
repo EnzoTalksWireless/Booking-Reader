@@ -77,14 +77,9 @@
         let frame = 0;
         let pointerX = 0;
         let pointerY = 0;
-        const cards = () => page.querySelectorAll(".surface, .invoice-card");
 
         function clearSpotlight() {
           page.classList.remove("dashboard-spotlight-active");
-          cards().forEach(card => {
-            card.classList.remove("spotlight-card");
-            card.style.removeProperty("--spotlight-strength");
-          });
         }
 
         page.addEventListener("pointermove", event => {
@@ -101,15 +96,6 @@
             page.style.setProperty("--spotlight-x", `${pointerX - bounds.left}px`);
             page.style.setProperty("--spotlight-y", `${pointerY - bounds.top}px`);
             page.classList.add("dashboard-spotlight-active");
-            cards().forEach(card => {
-              const rect = card.getBoundingClientRect();
-              const nearestX = Math.max(rect.left, Math.min(pointerX, rect.right));
-              const nearestY = Math.max(rect.top, Math.min(pointerY, rect.bottom));
-              const distance = Math.hypot(pointerX - nearestX, pointerY - nearestY);
-              const strength = Math.max(0, 1 - distance / 220);
-              card.style.setProperty("--spotlight-strength", strength.toFixed(2));
-              card.classList.toggle("spotlight-card", strength > 0.02);
-            });
           });
         }, { passive: true });
 
