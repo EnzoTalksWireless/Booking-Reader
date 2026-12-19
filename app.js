@@ -459,8 +459,10 @@
 
     // Session Storage for Booking Data (auto-clears on tab/window close)
     function saveSessionBookings() {
+      // Keep raw OMF text and FileSystemFileHandle objects in memory only.
+      // Duplicating entire source files in sessionStorage can exceed browser quotas.
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-        importedFiles: state.importedFiles,
+        importedFiles: state.importedFiles.map(({ originalText, fileHandle, ...metadata }) => metadata),
         bookings: state.bookings,
         bookingDetails: state.bookingDetails
       }));
@@ -1368,7 +1370,7 @@
         String(item.booking_number) === String(bookingNumber)
       );
       if (!sourceFile || typeof sourceFile.originalText !== "string" || !detail || !Array.isArray(detail.rawFields)) {
-        showToast("The original source record is unavailable. Re-import this OMF file before editing.", true);
+        showToast("The original file is not attached for editing. Re-open it using 'Open OMF files for direct editing' before changing quantities.", true);
         return;
       }
       if (!Number.isSafeInteger(nextQuantity) || nextQuantity < 0) {
