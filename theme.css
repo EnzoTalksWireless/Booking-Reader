@@ -201,7 +201,9 @@ body .surface::after {       /* cursor-follow edge light */
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(200, 242, 61, .09), transparent 70%);
 }
-:root:not([data-theme="dark"]) body .surface::after { background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(120, 170, 0, .08), transparent 70%); }
+/* No cursor-follow glow in light mode. */
+:root:not([data-theme="dark"]) body .surface::after,
+:root:not([data-theme="dark"]) .spotlight-layer { display: none !important; }
 body .surface:hover { border-color: var(--line-strong); }
 body .surface:hover::after { opacity: 1; }
 body .surface.dashboard-tilt-active { transform: none !important; }     /* retire legacy tilt */
