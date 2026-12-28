@@ -1643,3 +1643,25 @@ label:has(:disabled) {
   .brief-summary-kpis .surface { padding: 12px; }
   .brief-summary-wrap { max-height: 65vh; }
 }
+
+
+/* Browse Bookings: compact actions for each editable sales line */
+.invoice-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.invoice-item-actions .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+}
+.invoice-item-actions .delete-sale-item:hover {
+  color: var(--danger, #dc2626);
+  border-color: var(--danger, #dc2626);
+}
