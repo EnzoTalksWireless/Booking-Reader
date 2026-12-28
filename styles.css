@@ -1665,3 +1665,23 @@ label:has(:disabled) {
   color: var(--danger, #dc2626);
   border-color: var(--danger, #dc2626);
 }
+
+/* Keep the Browse Bookings edit and delete icon buttons exactly the same size. */
+.invoice-item-actions > button.btn-secondary {
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  max-width: 28px;
+  max-height: 28px;
+  padding: 0;
+  flex: 0 0 28px;
+  line-height: 1;
+}
+.invoice-item-actions > button.btn-secondary svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
