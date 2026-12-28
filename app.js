@@ -1768,6 +1768,44 @@
       addDraftTierRow("", "", "", "", false);
     }
 
+    function openBonusTierModal(policyIndex) {
+      const policy = state.bonusPolicies[policyIndex];
+      if (!policy) return;
+      let overlay = document.getElementById("bonus-tier-modal");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "bonus-tier-modal";
+        overlay.className = "bonus-modal-backdrop";
+        overlay.innerHTML = `<section class="bonus-modal" role="dialog" aria-modal="true" aria-labelledby="bonus-modal-title">
+          <header class="bonus-modal-header">
+            <div><p class="bonus-modal-eyebrow">BONUS POLICY</p><h2 id="bonus-modal-title">Tier breakdown</h2><p class="bonus-modal-subtitle"></p></div>
+            <button type="button" class="bonus-modal-close" aria-label="Close tier breakdown" title="Close"><i data-lucide="x" aria-hidden="true"></i></button>
+          </header>
+          <div class="bonus-modal-body"><div class="bonus-tier-table-wrap"><table class="bonus-tier-table"><thead><tr><th>Tier</th><th>Minimum quantity</th><th>Bonus quantity</th><th>Start date</th><th>End date</th></tr></thead><tbody></tbody></table></div></div>
+          <footer class="bonus-modal-footer"><span class="bonus-modal-count"></span><button type="button" class="bonus-modal-done">Done</button></footer>
+        </section>`;
+        document.body.appendChild(overlay);
+        const close = () => { overlay.classList.remove("is-open"); document.body.classList.remove("bonus-modal-open"); };
+        overlay.addEventListener("click", e => { if (e.target === overlay || e.target.closest(".bonus-modal-close, .bonus-modal-done")) close(); });
+        document.addEventListener("keydown", e => { if (e.key === "Escape" && overlay.classList.contains("is-open")) close(); });
+      }
+      const escape = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const sale = stripLeadingZeros(policy.sale_code);
+      const product = getProductMap().get(sale);
+      overlay.querySelector(".bonus-modal-subtitle").textContent = `${sale} — ${product?.product_name || "Unlisted product"}`;
+      const tiers = policy.tiers || [];
+      overlay.querySelector(".bonus-tier-table tbody").innerHTML = tiers.length ? tiers.map((tier, index) => `<tr>
+        <td><span class="bonus-tier-number">${index + 1}</span></td>
+        <td><strong>${escape(tier.min_qty)}</strong></td><td><strong class="bonus-tier-bonus">${escape(tier.bonus_qty)}</strong></td>
+        <td>${escape(tier.start_date || "Any date")}</td><td>${escape(tier.end_date || "Any date")}</td>
+      </tr>`).join("") : '<tr><td colspan="5" class="bonus-tier-empty">No tiers configured.</td></tr>';
+      overlay.querySelector(".bonus-modal-count").textContent = `${tiers.length} ${tiers.length === 1 ? "tier" : "tiers"} configured`;
+      overlay.classList.add("is-open");
+      document.body.classList.add("bonus-modal-open");
+      if (window.lucide?.createIcons) window.lucide.createIcons();
+      overlay.querySelector(".bonus-modal-close").focus();
+    }
+
     function renderBonusTable(prodMap) {
       state.bonusPolicies = normalizePolicies();
       const tbody = document.getElementById("tbody-bonus");
@@ -1802,22 +1840,40 @@
               ? `<span class="text-xs px-2 py-0.5 rounded bg-[#21262d] text-[#c9d1d9]">Same as Sale (${focCode})</span>`
               : `<div><span class="font-mono text-[#3fb950]">${focCode}</span> — ${focProd ? focProd.product_name : "Unlisted"}</div>`;
 
-            const tiersHtml = (pol.tiers || []).map(t => {
-              const dateRange = (t.start_date || t.end_date)
-                ? ` <span class="text-xs text-[#8b949e]">(${t.start_date || "Any"} → ${t.end_date || "Any"})</span>`
-                : "";
-              return `<span class="inline-block mr-2 mb-1 px-2 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-xs font-mono text-[#3fb950]">${t.min_qty} + ${t.bonus_qty}${dateRange}</span>`;
-            }).join("");
+            const tierCount = (pol.tiers || []).length;
+            const tiersHtml = `<button type="button" class="bonus-tier-preview" data-bonus-open="${idx}" aria-label="View ${tierCount} bonus tiers">
+              <span class="bonus-tier-count">${tierCount}</span>
+              <span class="bonus-tier-preview-copy">${tierCount === 1 ? "1 tier" : `${tierCount} tiers`}</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>`;
 
             return `<tr class="scroll-reveal-item">
               <td>${saleLabel}</td>
               <td>${focLabel}</td>
               <td>${companyLabel}</td>
               <td>${tiersHtml}</td>
-              <td><div class="flex items-center gap-2"><button type="button" onclick="editBonus(${idx})" class="inline-flex items-center justify-center p-2 rounded-md bg-[#238636] text-white hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-label="Edit bonus policy" title="Edit bonus policy"><i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i></button><button type="button" onclick="deleteBonus(${idx})" class="inline-flex items-center justify-center p-2 rounded-md bg-[#da3633] text-white hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-label="Delete bonus policy" title="Delete bonus policy"><i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i></button></div></td>
+              <td><div class="bonus-policy-actions"><button type="button" onclick="event.stopPropagation(); editBonus(${idx})" class="bonus-action-btn bonus-action-edit" aria-label="Edit bonus policy" title="Edit policy"><i data-lucide="pencil" aria-hidden="true"></i></button><button type="button" onclick="event.stopPropagation(); deleteBonus(${idx})" class="bonus-action-btn bonus-action-delete" aria-label="Delete bonus policy" title="Delete policy"><i data-lucide="trash-2" aria-hidden="true"></i></button></div></td>
             </tr>`;
           }).join("")
         : `<tr><td colspan="5" class="text-center text-[#8b949e] py-4">${query ? "No saved bonus policies match this company." : "No bonus policies configured yet."}</td></tr>`;
+      if (!tbody.dataset.bonusModalBound) {
+        tbody.dataset.bonusModalBound = "1";
+        tbody.addEventListener("click", event => {
+          const trigger = event.target.closest("[data-bonus-open]");
+          if (!trigger) return;
+          event.stopPropagation();
+          openBonusTierModal(Number(trigger.dataset.bonusOpen));
+        });
+        tbody.addEventListener("click", event => {
+          if (event.target.closest("button")) return;
+          const row = event.target.closest("tr.scroll-reveal-item");
+          if (!row) return;
+          const index = Array.from(tbody.querySelectorAll("tr.scroll-reveal-item")).indexOf(row);
+          const visible = tbody.querySelectorAll("tr.scroll-reveal-item");
+          const policyIndex = Number(visible[index]?.querySelector("[data-bonus-open]")?.dataset.bonusOpen);
+          if (Number.isInteger(policyIndex)) openBonusTierModal(policyIndex);
+        });
+      }
       if (window.lucide?.createIcons) window.lucide.createIcons();
       revealRowsOnScroll(tbody, "tr.scroll-reveal-item");
     }
