@@ -779,3 +779,23 @@ body .edit-sale-qty:focus-visible { outline: 2px solid var(--accent); outline-of
 .bonus-modal-done{padding:9px 18px;border:0;border-radius:10px;background:var(--primary);color:var(--accent-ink);font-size:.78rem;font-weight:750}
 .bonus-modal-done:hover{background:var(--primary-hover)}
 @media(max-width:640px){.bonus-modal-backdrop{padding:12px;align-items:flex-end}.bonus-modal{max-height:88vh;border-radius:18px}.bonus-modal-header,.bonus-modal-body{padding-left:17px;padding-right:17px}.bonus-modal-footer{padding:13px 17px}}
+
+/* Brand mark: a booking slip read line by line. Flat fills only. */
+body .brand-mark, body .mobile-brand .brand-mark { display: block; flex: none; width: 34px; height: 34px; }
+.brand-mark .bm-slip { fill: var(--ink); }
+.brand-mark .bm-ruler { fill: var(--accent); animation: bm-read 4.8s cubic-bezier(.6, 0, .3, 1) infinite; }
+.brand-mark .bm-lines { fill: none; stroke: var(--card); stroke-width: 2; }
+.brand-mark .bm-ruler path { stroke: #0b0c0e; stroke-width: 2; }
+body .mobile-brand .brand-mark { width: 28px; height: 28px; }
+@keyframes bm-read {
+  0%, 24% { transform: translateY(0); }
+  33%, 57% { transform: translateY(6px); }
+  66%, 90% { transform: translateY(12px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .brand-mark .bm-ruler { animation: none; } }
+
+/* Collapsed sidebar: square, centred nav buttons (the indicator copies their size). */
+@media (min-width: 761px) {
+  body .sidebar.desktop-collapsed .nav-btn { width: 42px; height: 42px; min-height: 42px; padding: 0; gap: 0; align-self: center; justify-content: center; }
+}
