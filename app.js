@@ -1381,7 +1381,7 @@
           <tr data-flip-key="${flipKey}" class="order-reveal-item ${row.type === "bonus" ? "invoice-bonus-row" : ""}${narcoticsRestricted ? " invoice-narcotics-row" : ""}${manualDiscountMarked ? " invoice-manual-discount-row" : ""}">
             <td class="invoice-company-cell" style="${hideCompanyColumn ? "display:none" : ""}">${row.company}</td>
             <td class="invoice-product-cell"><span class="invoice-item-name">${row.name}${narcoticsRestricted ? ' <span class="narcotics-pill">NARCOTICS · DO NOT ISSUE</span>' : ""}</span><small class="invoice-item-code">${row.code} · ${row.packing}</small></td>
-            <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}${row.type === "sale" ? ` <button type="button" class="btn-secondary edit-sale-qty" data-file-hash="${escapeMapText(row.fileHash || booking.file_hash || "")}" data-source-line="${Number(row.sourceLineIndex)}" data-booking-number="${escapeMapText(booking.booking_number)}" data-current-qty="${Number(row.saleQty)||0}" aria-label="Edit sales quantity for ${escapeMapText(row.name)}" title="Edit sales quantity"><svg class="edit-qty-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button>` : ""}</td>
+            <td class="numeric-cell invoice-quantity-start">${(row.saleQty || 0).toLocaleString()}${row.type === "sale" ? ` <button type="button" class="btn-secondary edit-sale-qty" data-file-hash="${escapeMapText(row.fileHash || booking.file_hash || "")}" data-source-line="${Number(row.sourceLineIndex)}" data-booking-number="${escapeMapText(booking.booking_number)}" data-current-qty="${Number(row.saleQty)||0}" aria-label="Edit sales quantity for ${escapeMapText(row.name)}" title="Edit sales quantity"><svg class="edit-qty-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button><button type="button" class="btn-secondary delete-sale-item" data-file-hash="\${escapeMapText(row.fileHash || booking.file_hash || "")}" data-source-line="\${Number(row.sourceLineIndex)}" data-booking-number="\${escapeMapText(booking.booking_number)}" data-item-name="\${escapeMapText(row.name)}" aria-label="Delete \${escapeMapText(row.name)} from booking" title="Delete item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button>` : ""}</td>
             <td class="numeric-cell">${(row.bonusQty || 0).toLocaleString()}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-pill">FREE</span>' : Number(row.unitPrice).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td class="numeric-cell">${row.type === "bonus" ? '<span class="bonus-amount">PKR 0.00</span>' : Number(row.total).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
@@ -1515,7 +1515,95 @@
       }
     }
 
+    async function deleteBookingItem(fileHash, sourceLineIndex, bookingNumber, itemName) {
+      const sourceFile = state.importedFiles.find(file => file.fileHash === fileHash);
+      const detail = state.bookingDetails.find(item => item.file_hash === fileHash &&
+        Number(item.sourceLineIndex) === Number(sourceLineIndex) && String(item.booking_number) === String(bookingNumber));
+      if (!sourceFile || typeof sourceFile.originalText !== "string" || !detail) {
+        showToast("The original file is not attached for editing. Re-open it using 'Open OMF files for direct editing' before deleting items.", true);
+        return;
+      }
+      const master = state.bookings.find(item => item.file_hash === fileHash && String(item.booking_number) === String(bookingNumber));
+      if (!master || !Array.isArray(master.rawFields) || !Number.isInteger(Number(master.sourceLineIndex))) {
+        showToast("Could not locate the order header in its original source file.", true);
+        return;
+      }
+      const lines = sourceFile.originalText.split(/\r?\n/);
+      const lineIndex = Number(sourceLineIndex);
+      if (!Number.isInteger(lineIndex) || lineIndex < 0 || lineIndex >= lines.length) {
+        showToast("Could not locate the original product line in its source file.", true);
+        return;
+      }
+      const newOrderTotal = state.bookingDetails.filter(item =>
+        item.file_hash === fileHash && String(item.booking_number) === String(bookingNumber) && item !== detail
+      ).reduce((sum, item) => sum + (Number(item.line_total) || 0), 0);
+      const masterFields = [...master.rawFields];
+      masterFields[5] = String(newOrderTotal);
+      const masterLineIndex = Number(master.sourceLineIndex);
+      lines.splice(lineIndex, 1);
+      const adjustedMasterIndex = masterLineIndex > lineIndex ? masterLineIndex - 1 : masterLineIndex;
+      lines[adjustedMasterIndex] = masterFields.join("~;");
+      const updatedText = lines.join(sourceFile.originalText.includes("\r\n") ? "\r\n" : "\n");
+      try {
+        let targetHandle = sourceFile.fileHandle || null;
+        if (targetHandle) {
+          let permission = await targetHandle.queryPermission({ mode: "readwrite" });
+          if (permission !== "granted") permission = await targetHandle.requestPermission({ mode: "readwrite" });
+          if (permission !== "granted") throw new Error("Write permission was not granted for the original OMF file.");
+        } else if (typeof window.showSaveFilePicker === "function") {
+          targetHandle = await window.showSaveFilePicker({
+            suggestedName: sourceFile.filename || "edited-booking.omf",
+            types: [{ description: "OMF booking file", accept: { "text/plain": [".omf", ".txt"] } }]
+          });
+        }
+        if (targetHandle) {
+          const writable = await targetHandle.createWritable();
+          await writable.write(updatedText);
+          await writable.close();
+          sourceFile.fileHandle = targetHandle;
+        } else {
+          const blob = new Blob([updatedText], { type: "text/plain;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url; link.download = sourceFile.filename || "edited-booking.omf";
+          document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        }
+        state.bookingDetails = state.bookingDetails.filter(item => item !== detail);
+        state.bookingDetails.forEach(item => {
+          if (item.file_hash === fileHash && Number(item.sourceLineIndex) > lineIndex) item.sourceLineIndex -= 1;
+        });
+        state.bookings.forEach(item => {
+          if (item.file_hash === fileHash && Number(item.sourceLineIndex) > lineIndex) item.sourceLineIndex -= 1;
+        });
+        master.booking_total = newOrderTotal;
+        master.rawFields = masterFields;
+        master.sourceLineIndex = adjustedMasterIndex;
+        sourceFile.originalText = updatedText;
+        saveSessionBookings();
+        refreshAllUI();
+        showToast('"' + itemName + '" deleted from booking and OMF file saved.');
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        console.error("Could not delete booking item:", error);
+        showToast("Could not save the deleted item to the OMF file. Your in-session booking data was not changed.", true);
+      }
+    }
+
     document.getElementById("invoice-list").addEventListener("click", async event => {
+      const deleteButton = event.target.closest(".delete-sale-item");
+      if (deleteButton) {
+        const confirmed = await showAppDialog({
+          title: "Delete booking item",
+          message: 'Delete "' + deleteButton.dataset.itemName + '" from this booking? The OMF file and order total will be updated.',
+          confirmText: "Delete",
+          danger: true
+        });
+        if (confirmed !== null) {
+          await deleteBookingItem(deleteButton.dataset.fileHash, Number(deleteButton.dataset.sourceLine),
+            deleteButton.dataset.bookingNumber, deleteButton.dataset.itemName);
+        }
+        return;
+      }
       const button = event.target.closest(".edit-sale-qty");
       if (!button) return;
       const current = Number(button.dataset.currentQty) || 0;
