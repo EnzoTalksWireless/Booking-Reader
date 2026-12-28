@@ -1814,10 +1814,11 @@
               <td>${focLabel}</td>
               <td>${companyLabel}</td>
               <td>${tiersHtml}</td>
-              <td><div class="flex gap-2"><button onclick="editBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#238636] text-white">Edit</button><button onclick="deleteBonus(${idx})" class="text-xs px-2.5 py-1 rounded bg-[#da3633] text-white">Delete</button></div></td>
+              <td><div class="flex items-center gap-2"><button type="button" onclick="editBonus(${idx})" class="inline-flex items-center justify-center p-2 rounded-md bg-[#238636] text-white hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-label="Edit bonus policy" title="Edit bonus policy"><i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i></button><button type="button" onclick="deleteBonus(${idx})" class="inline-flex items-center justify-center p-2 rounded-md bg-[#da3633] text-white hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" aria-label="Delete bonus policy" title="Delete bonus policy"><i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i></button></div></td>
             </tr>`;
           }).join("")
         : `<tr><td colspan="5" class="text-center text-[#8b949e] py-4">${query ? "No saved bonus policies match this company." : "No bonus policies configured yet."}</td></tr>`;
+      if (window.lucide?.createIcons) window.lucide.createIcons();
       revealRowsOnScroll(tbody, "tr.scroll-reveal-item");
     }
 
