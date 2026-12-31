@@ -1996,6 +1996,120 @@
     // ==========================================
     // 4. EVENT LISTENERS
     // ==========================================
+    // Coverage comparison is intentionally independent of the active booking session.
+    let coverageComparison = null;
+
+    function coverageCustomerKey(code) {
+      const value = String(code ?? "").trim();
+      return value ? stripLeadingZeros(value) : "";
+    }
+
+    function coverageCustomerCity(customer) {
+      return String(customer?.city || customer?.customer_city || customer?.City || "").trim() || "Unassigned";
+    }
+
+    function renderCoverageComparison() {
+      const host = document.getElementById("coverage-results");
+      const citySelect = document.getElementById("coverage-city-filter");
+      if (!host || !citySelect || !coverageComparison) return;
+      const customersByCode = new Map();
+      (state.customers || []).forEach(customer => {
+        const code = coverageCustomerKey(customer.customer_code);
+        if (code && !customersByCode.has(code)) customersByCode.set(code, customer);
+      });
+      const cities = [...new Set([...customersByCode.values()].map(coverageCustomerCity))]
+        .sort((a,b) => a.localeCompare(b, undefined, { sensitivity:"base" }));
+      const selectedCity = citySelect.value;
+      citySelect.innerHTML = '<option value="">All cities</option>' + cities.map(city =>
+        `<option value="${escapeMapText(city)}">${escapeMapText(city)}</option>`).join("");
+      citySelect.value = cities.includes(selectedCity) ? selectedCity : "";
+
+      const bookingSources = new Map();
+      const unmatched = new Map();
+      coverageComparison.records.forEach(record => {
+        const code = coverageCustomerKey(record.customer_code);
+        if (!code) return;
+        if (customersByCode.has(code)) {
+          if (!bookingSources.has(code)) bookingSources.set(code, new Set());
+          bookingSources.get(code).add(record.filename);
+        } else {
+          if (!unmatched.has(code)) unmatched.set(code, new Set());
+          unmatched.get(code).add(record.filename);
+        }
+      });
+
+      const allCustomers = [...customersByCode.entries()].map(([code, customer]) => ({
+        code, customer, city:coverageCustomerCity(customer), files:bookingSources.get(code) || new Set()
+      }));
+      const visible = citySelect.value ? allCustomers.filter(row => row.city === citySelect.value) : allCustomers;
+      const covered = visible.filter(row => row.files.size);
+      const untouched = visible.filter(row => !row.files.size);
+      const rate = visible.length ? covered.length / visible.length * 100 : 0;
+      const cityLabel = citySelect.value || "All cities";
+      document.getElementById("coverage-total").textContent = visible.length.toLocaleString();
+      document.getElementById("coverage-covered").textContent = covered.length.toLocaleString();
+      document.getElementById("coverage-untouched").textContent = untouched.length.toLocaleString();
+      document.getElementById("coverage-rate").textContent = rate.toFixed(1) + "%";
+      document.getElementById("coverage-progress-text").textContent = `${covered.length.toLocaleString()} of ${visible.length.toLocaleString()} customers covered · ${cityLabel}`;
+      document.getElementById("coverage-progress-bar").style.width = rate + "%";
+      document.getElementById("coverage-covered-count").textContent = covered.length.toLocaleString();
+      document.getElementById("coverage-untouched-count").textContent = untouched.length.toLocaleString();
+      document.getElementById("coverage-unmatched-count").textContent = unmatched.size.toLocaleString();
+
+      document.getElementById("coverage-covered-body").innerHTML = covered.length ? covered
+        .sort((a,b) => String(a.customer.customer_name || "").localeCompare(String(b.customer.customer_name || "")))
+        .map(row => `<tr><td class="font-mono">${escapeMapText(row.customer.customer_code || row.code)}</td><td>${escapeMapText(row.customer.customer_name || "Unknown customer")}</td><td>${escapeMapText(row.city)}</td><td>${escapeMapText([...row.files].sort().join(", "))}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="text-muted">No covered customers in this selection.</td></tr>';
+      document.getElementById("coverage-untouched-body").innerHTML = untouched.length ? untouched
+        .sort((a,b) => String(a.customer.customer_name || "").localeCompare(String(b.customer.customer_name || "")))
+        .map(row => `<tr><td class="font-mono">${escapeMapText(row.customer.customer_code || row.code)}</td><td>${escapeMapText(row.customer.customer_name || "Unknown customer")}</td><td>${escapeMapText(row.city)}</td></tr>`).join("")
+        : '<tr><td colspan="3" class="text-muted">No untouched customers in this selection.</td></tr>';
+      document.getElementById("coverage-unmatched-body").innerHTML = unmatched.size ? [...unmatched.entries()]
+        .sort((a,b) => a[0].localeCompare(b[0], undefined, {numeric:true}))
+        .map(([code, files]) => `<tr><td class="font-mono">${escapeMapText(code)}</td><td>${escapeMapText([...files].sort().join(", "))}</td></tr>`).join("")
+        : '<tr><td colspan="2" class="text-muted">All booking customer codes match the saved customer catalog.</td></tr>';
+      host.hidden = false;
+    }
+
+    async function runCoverageComparison(files) {
+      const status = document.getElementById("coverage-file-status");
+      const host = document.getElementById("coverage-results");
+      if (!files.length) {
+        coverageComparison = null;
+        host.hidden = true;
+        status.textContent = "No comparison files selected.";
+        return;
+      }
+      if (!state.customers.length) {
+        host.hidden = true;
+        status.textContent = "No customer catalog is saved in this browser. Import the customer CSV first.";
+        showToast("Import your customer catalog before comparing coverage.", true);
+        return;
+      }
+      status.textContent = `Reading ${files.length} booking file(s)…`;
+      try {
+        const parsedFiles = [];
+        const records = [];
+        for (const file of files) {
+          const parsed = await parseOMFContent(file.name, await file.text());
+          if (!parsed.masterRecords.length) {
+            throw new Error(`No SOMASTER customer records were found in "${file.name}".`);
+          }
+          parsedFiles.push({ filename:file.name, fileHash:parsed.fileHash, count:parsed.masterRecords.length });
+          parsed.masterRecords.forEach(record => records.push({ customer_code:record.customer_code, filename:file.name }));
+        }
+        coverageComparison = { files:parsedFiles, records };
+        status.textContent = parsedFiles.map(file => `${file.filename} · ${file.count.toLocaleString()} orders`).join("  |  ");
+        renderCoverageComparison();
+      } catch (error) {
+        coverageComparison = null;
+        host.hidden = true;
+        status.textContent = error.message || "Could not read the selected booking files.";
+        showToast("Coverage comparison could not be completed.", true);
+        console.error("Coverage comparison failed:", error);
+      }
+    }
+
     function activateTab(tab) {
       document.querySelectorAll(".tab-panel").forEach(p => { p.classList.add("hidden"); p.style.display = "none"; });
       const activePanel = document.getElementById(`tab-${tab}`);
@@ -2079,6 +2193,10 @@
     });
 
     document.getElementById("brief-summary-search")?.addEventListener("input", renderBriefSummary);
+    document.getElementById("coverage-omf-files")?.addEventListener("change", event => {
+      runCoverageComparison(Array.from(event.target.files || []));
+    });
+    document.getElementById("coverage-city-filter")?.addEventListener("change", renderCoverageComparison);
 
     document.getElementById("input-products").addEventListener("change", async (e) => {
       const file = e.target.files[0];
