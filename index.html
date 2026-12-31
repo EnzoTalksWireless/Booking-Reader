@@ -242,7 +242,10 @@
         </div>
         <div class="surface surface-pad coverage-upload-card">
           <label class="kpi-label" for="coverage-omf-files">Booking files (.omf / .txt)</label>
-          <input id="coverage-omf-files" type="file" accept=".omf,.txt" multiple style="width:100%;margin-top:8px;">
+          <div class="coverage-upload-controls">
+            <input id="coverage-omf-files" type="file" accept=".omf,.txt" multiple>
+            <button id="btn-clear-coverage-files" type="button" class="btn-secondary">Clear files</button>
+          </div>
           <p class="page-desc" style="margin:8px 0 0;">Select one or several files together. Coverage is combined across all selected files, and the source file names are retained in the results.</p>
           <div id="coverage-file-status" class="text-muted" aria-live="polite" style="margin-top:10px;">No comparison files selected.</div>
         </div>
