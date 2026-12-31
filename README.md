@@ -12,6 +12,7 @@ A browser-based workspace for importing, reviewing, validating, analyzing, and e
 - **Browse bookings** — Review one order at a time, navigate between invoices, filter by imported file or company, and optionally show bonus items only.
 - **Bonus policies** — Create quantity-based bonus tiers, configure a separate FOC product when applicable, set effective dates, and import name-based bonus policies from CSV.
 - **Sales analysis** — Review sales trends and summaries, including product and route analysis.
+- **Compare coverage** — Compare one or multiple uploaded OMF files against the customer catalog saved in this browser, grouped by city, to identify covered and untouched customers and unmatched booking codes.
 - **Validation** — Identify booking records whose customer or product codes do not match the imported master catalogs.
 - **Excel export** — Download a workbook containing booking summary, booking details, customer summary, and product summary sheets.
 - **Local storage management** — Review and clear saved master data or the current booking session.
