@@ -1713,3 +1713,31 @@ label:has(:disabled) {
   .coverage-progress-label { align-items:flex-start; flex-direction:column; gap:4px; }
   .coverage-table-wrap { max-height:55vh; }
 }
+
+
+/* Compare Coverage upload controls */
+.coverage-upload-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.coverage-upload-controls input[type="file"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+}
+.coverage-upload-controls #btn-clear-coverage-files {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .coverage-upload-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .coverage-upload-controls #btn-clear-coverage-files {
+    align-self: flex-start;
+  }
+}
