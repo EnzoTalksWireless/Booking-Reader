@@ -1999,6 +1999,19 @@
     // Coverage comparison is intentionally independent of the active booking session.
     let coverageComparison = null;
 
+    function clearCoverageComparison() {
+      coverageComparison = null;
+      const fileInput = document.getElementById("coverage-omf-files");
+      const citySelect = document.getElementById("coverage-city-filter");
+      const host = document.getElementById("coverage-results");
+      const status = document.getElementById("coverage-file-status");
+      if (fileInput) fileInput.value = "";
+      if (citySelect) citySelect.innerHTML = '<option value="">All cities</option>';
+      if (host) host.hidden = true;
+      if (status) status.textContent = "No comparison files selected.";
+      showToast("Comparison files cleared.");
+    }
+
     function coverageCustomerKey(code) {
       const value = String(code ?? "").trim();
       return value ? stripLeadingZeros(value) : "";
@@ -2196,6 +2209,7 @@
     document.getElementById("coverage-omf-files")?.addEventListener("change", event => {
       runCoverageComparison(Array.from(event.target.files || []));
     });
+    document.getElementById("btn-clear-coverage-files")?.addEventListener("click", clearCoverageComparison);
     document.getElementById("coverage-city-filter")?.addEventListener("change", renderCoverageComparison);
 
     document.getElementById("input-products").addEventListener("change", async (e) => {
